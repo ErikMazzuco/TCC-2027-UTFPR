@@ -1,34 +1,129 @@
-# Plataforma educacional gamificada de conceitos fitness
+<div align="center">
 
-Protótipo do TCC de Ciência da Computação (UTFPR, Medianeira): um aplicativo
-Flutter que organiza conceitos fitness em trilhas de aprendizagem.
+# FitTrilha
 
-O conteúdo é introdutório e não substitui a orientação de profissionais
-habilitados.
+**Aprenda os conceitos por trás do treino, um módulo de cada vez.**
+
+Plataforma educacional gamificada para apoio ao aprendizado de conceitos fitness.<br>
+Trabalho de Conclusão de Curso em Ciência da Computação, UTFPR Medianeira.
+
+![Flutter 3.47.9](https://img.shields.io/badge/Flutter-3.47.9-0B6E4F?logo=flutter&logoColor=white)
+![Dart 3.13.7](https://img.shields.io/badge/Dart-3.13.7-0B6E4F?logo=dart&logoColor=white)
+![Status: em desenvolvimento](https://img.shields.io/badge/status-em%20desenvolvimento-E0A526)
+
+<br>
+
+<img src="docs/capturas/login.png" width="30%" alt="Tela de login com campo para o nome e botão Entrar">
+&nbsp;
+<img src="docs/capturas/trilha.png" width="30%" alt="Trilha com o módulo 1 aberto e o módulo 2 bloqueado">
+&nbsp;
+<img src="docs/capturas/modulo.png" width="30%" alt="Detalhes do módulo 1 com objetivo e tópicos">
+
+</div>
+
+## Por que este projeto existe
+
+Muita gente começa na academia sem conhecer o básico: como os músculos funcionam, por que o descanso importa, o que significam os termos que os profissionais usam. Essa falta de base pode gerar insegurança e diminuir a motivação para continuar.
+
+Os aplicativos fitness analisados no TCC usam gamificação para **incentivar ou monitorar o exercício**. O FitTrilha usa gamificação para **ensinar os conceitos**, organizados em trilhas de aprendizagem.
+
+## Como a trilha funciona
+
+Uma trilha é uma sequência de módulos. Cada módulo trata de um tema e tem um objetivo de aprendizagem. Este é o ciclo planejado:
+
+```mermaid
+flowchart LR
+    A[Abrir o módulo] --> B[Estudar o conteúdo]
+    B --> C[Responder ao quiz]
+    C --> D[Ver a explicação<br>de cada resposta]
+    D --> E{Atingiu o<br>mínimo?}
+    E -- Sim --> F[Próximo módulo<br>liberado]
+    E -- Não --> B
+```
+
+Três decisões, baseadas na literatura do TCC, guiam o projeto:
+
+- **O foco é o seu progresso.** Competição acentuada pode causar estresse em apps fitness, então a evolução individual vem antes de qualquer ranking.
+- **Errar também ensina.** O feedback traz uma explicação curta do conceito, e não só "certo" ou "errado".
+- **Ponto precisa ter motivo.** Toda mecânica de jogo deve estar ligada a um objetivo de aprendizagem.
+
+## Roadmap
+
+- [x] Login local pelo nome
+- [x] Tela inicial com perfil e trilha
+- [x] Módulo 1 com objetivo e tópicos
+- [x] Módulo 2 bloqueado, com aviso de "Lança em breve"
+- [ ] Lições do módulo 1
+- [ ] Quizzes com feedback explicativo
+- [ ] Banco de dados local (SQLite com Drift)
+- [ ] Progresso salvo e desbloqueio de módulos
+- [ ] Desafios, níveis e conquistas
+- [ ] Avaliação técnica: testes funcionais, inspeção heurística e checklist de requisitos
 
 ## Como rodar
 
-Versões usadas: Flutter 3.47.9 e Dart 3.13.7.
+Você precisa do [Flutter](https://docs.flutter.dev/get-started/install) (versão usada: 3.47.9) e do Google Chrome.
 
-```
+```bash
+git clone https://github.com/ErikMazzuco/TCC-2027-UTFPR.git
+cd TCC-2027-UTFPR
 flutter pub get
 flutter run -d chrome
 ```
 
-Testes:
+Para rodar os testes:
 
-```
+```bash
 flutter test
 ```
 
-## Organização
+<details>
+<summary><b>Rodar no Android ou no Windows</b></summary>
 
-- `lib/interface`: telas e tema
-- `lib/dominio`: modelos e regras de negócio
-- `lib/dados`: conteúdo da trilha (futuramente, o banco local)
+<br>
 
-## Estado atual
+O projeto já inclui as duas plataformas, mas até agora só foi testado no Chrome. Cada uma exige uma instalação extra:
 
-- Entrada local pelo nome, sem senha e sem servidor
-- Trilha com o módulo 1 aberto e o módulo 2 bloqueado ("Lança em breve")
-- Ainda não há quizzes, progresso nem dados salvos entre sessões
+| Plataforma | O que instalar |
+| --- | --- |
+| Android | Android Studio, com o Android SDK |
+| Windows | Visual Studio, com "Desenvolvimento para desktop com C++" |
+
+O comando `flutter doctor` mostra o que ainda falta na sua máquina.
+
+</details>
+
+## Arquitetura
+
+O código é separado em camadas, para que telas, regras e dados possam evoluir sem se misturar.
+
+```
+lib/
+├── main.dart        ponto de entrada
+├── app.dart         configuração e nome do app
+├── interface/       telas, componentes e tema
+│   ├── login/
+│   └── inicio/
+├── dominio/         modelos e regras de negócio
+└── dados/           conteúdo da trilha (futuramente, o banco local)
+```
+
+| Tecnologia | Uso | Situação |
+| --- | --- | --- |
+| Flutter e Dart | Interface e lógica do app | Em uso |
+| SQLite e Drift | Conteúdo, respostas, conquistas e progresso | Planejado |
+
+O protótipo é pensado para funcionar **offline**: sem servidor, sem conta e sem senha. Autenticação remota e sincronização entre dispositivos estão fora do escopo do TCC.
+
+## Sobre o TCC
+
+**Desenvolvimento de uma plataforma educacional gamificada para apoio ao aprendizado de conceitos fitness**
+
+| Autor | Erik Matheus Mazzuco |
+| --- | --- |
+| Orientador | Prof. Dr. Everton Coimbra de Araujo |
+| Curso | Bacharelado em Ciência da Computação |
+| Instituição | Universidade Tecnológica Federal do Paraná (UTFPR), Medianeira |
+
+> [!IMPORTANT]
+> O conteúdo do FitTrilha é introdutório e educacional. Ele não prescreve treinos nem dietas e não substitui a orientação de profissionais habilitados.
