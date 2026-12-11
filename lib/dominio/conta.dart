@@ -1,10 +1,22 @@
+import 'dart:typed_data';
+
+import 'rede_social.dart';
+
 /// Pessoa que usa o app neste aparelho.
 class Conta {
-  const Conta({required this.id, required this.nome, required this.email});
+  const Conta({
+    required this.id,
+    required this.nome,
+    required this.email,
+    this.foto,
+    this.redes = const {},
+  });
 
   final int id;
   final String nome;
   final String email;
+  final Uint8List? foto;
+  final Map<RedeSocial, String> redes;
 
   String get primeiroNome => nome.split(RegExp(r'\s+')).first;
 }

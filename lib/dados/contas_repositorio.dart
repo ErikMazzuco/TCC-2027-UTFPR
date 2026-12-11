@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../dominio/conta.dart';
+import '../dominio/rede_social.dart';
 import 'banco/banco.dart';
 import 'protetor_senha.dart';
 
@@ -65,6 +66,38 @@ class ContasRepositorio {
     return _paraConta(usuario);
   }
 
+  /// Grava o perfil inteiro: foto nula e redes ausentes são apagadas.
+  Future<Conta> atualizarPerfil(
+    int contaId, {
+    required String nome,
+    required Uint8List? foto,
+    required Map<RedeSocial, String> redes,
+  }) {
+    return _banco.transaction(() async {
+      final alteradas =
+          await (_banco.update(
+            _banco.usuarios,
+          )..where((u) => u.id.equals(contaId))).writeReturning(
+            UsuariosCompanion(nome: Value(nome.trim()), foto: Value(foto)),
+          );
+      await (_banco.delete(
+        _banco.redesSociais,
+      )..where((r) => r.usuarioId.equals(contaId))).go();
+      for (final MapEntry(key: rede, value: link) in redes.entries) {
+        await _banco
+            .into(_banco.redesSociais)
+            .insert(
+              RedesSociaisCompanion.insert(
+                usuarioId: contaId,
+                rede: rede,
+                link: link,
+              ),
+            );
+      }
+      return _paraConta(alteradas.single);
+    });
+  }
+
   Future<void> sair() => _banco.delete(_banco.sessoes).go();
 
   Future<LinhaUsuario?> _buscar(String email) {
@@ -81,6 +114,15 @@ class ContasRepositorio {
         );
   }
 
-  Conta _paraConta(LinhaUsuario usuario) =>
-      Conta(id: usuario.id, nome: usuario.nome, email: usuario.email);
+  Future<Conta> _paraConta(LinhaUsuario usuario) async {
+    final consulta = _banco.select(_banco.redesSociais)
+      ..where((r) => r.usuarioId.equals(usuario.id));
+    return Conta(
+      id: usuario.id,
+      nome: usuario.nome,
+      email: usuario.email,
+      foto: usuario.foto,
+      redes: {for (final linha in await consulta.get()) linha.rede: linha.link},
+    );
+  }
 }

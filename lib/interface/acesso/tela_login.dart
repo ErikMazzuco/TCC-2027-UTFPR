@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../dados/contas_repositorio.dart';
 import '../../dominio/conta.dart';
-import 'campos.dart';
+import '../formulario.dart';
+import 'campo_senha.dart';
 import 'estrutura_acesso.dart';
 import 'tela_criar_conta.dart';
 

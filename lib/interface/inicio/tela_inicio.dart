@@ -1,24 +1,76 @@
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
+import '../../dados/conquistas_repositorio.dart';
+import '../../dados/contas_repositorio.dart';
 import '../../dados/trilha_inicial.dart';
+import '../../dominio/conquista.dart';
 import '../../dominio/conta.dart';
 import '../../dominio/modulo.dart';
+import '../perfil/avatar.dart';
+import '../perfil/tela_perfil.dart';
 import '../tema.dart';
 import 'item_trilha.dart';
 
 class TelaInicio extends StatelessWidget {
-  const TelaInicio({super.key, required this.conta, required this.aoSair});
+  const TelaInicio({
+    super.key,
+    required this.conta,
+    required this.contas,
+    required this.conquistas,
+    required this.aoAlterarConta,
+    required this.aoSair,
+  });
 
   final Conta conta;
+  final ContasRepositorio contas;
+  final ConquistasRepositorio conquistas;
+  final ValueChanged<Conta> aoAlterarConta;
   final VoidCallback aoSair;
 
-  void _abrirModulo(BuildContext context, Modulo modulo) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (_) => _DetalhesModulo(modulo: modulo),
+  void _abrirPerfil(BuildContext context, {AbaPerfil aba = AbaPerfil.sobre}) {
+    ScaffoldMessenger.of(context).clearSnackBars();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TelaPerfil(
+          conta: conta,
+          contas: contas,
+          conquistas: conquistas,
+          abaInicial: aba,
+          aoAlterarConta: aoAlterarConta,
+          aoSair: aoSair,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _abrirModulo(BuildContext context, Modulo modulo) async {
+    final conceder = modulo.numero == 1
+        ? conquistas.conceder(conta.id, Conquista.pontoDePartida)
+        : Future.value(false);
+    // O aviso espera o painel fechar, senão ficaria escondido atrás dele.
+    final (nova, _) = await (
+      conceder,
+      showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (_) => _DetalhesModulo(modulo: modulo),
+      ),
+    ).wait;
+    if (!nova || !context.mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Troféu conquistado: ${Conquista.pontoDePartida.titulo}'),
+        duration: const Duration(seconds: 6),
+        // Com um botão, o aviso ficaria na tela para sempre por padrão.
+        persist: false,
+        action: SnackBarAction(
+          label: 'Ver',
+          onPressed: () => _abrirPerfil(context, aba: AbaPerfil.trofeus),
+        ),
+      ),
     );
   }
 
@@ -33,7 +85,11 @@ class TelaInicio extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
-          _BotaoPerfil(conta: conta, aoSair: aoSair),
+          IconButton(
+            tooltip: 'Perfil',
+            onPressed: () => _abrirPerfil(context),
+            icon: AvatarConta(nome: conta.nome, foto: conta.foto, raio: 20),
+          ),
           const SizedBox(width: 12),
         ],
       ),
@@ -70,44 +126,6 @@ class TelaInicio extends StatelessWidget {
                 ],
               ),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BotaoPerfil extends StatelessWidget {
-  const _BotaoPerfil({required this.conta, required this.aoSair});
-
-  final Conta conta;
-  final VoidCallback aoSair;
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<void>(
-      tooltip: 'Perfil',
-      position: PopupMenuPosition.under,
-      itemBuilder: (_) => [
-        PopupMenuItem(
-          enabled: false,
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            textColor: Cores.tinta,
-            title: Text(conta.nome),
-            subtitle: Text(conta.email),
-          ),
-        ),
-        const PopupMenuDivider(),
-        PopupMenuItem(onTap: aoSair, child: const Text('Sair')),
-      ],
-      child: CircleAvatar(
-        backgroundColor: Cores.verde,
-        child: Text(
-          conta.nome.characters.first.toUpperCase(),
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
           ),
         ),
       ),

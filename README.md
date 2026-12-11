@@ -19,6 +19,14 @@ Trabalho de Conclusão de Curso em Ciência da Computação, UTFPR Medianeira.
 &nbsp;
 <img src="docs/capturas/modulo.png" width="30%" alt="Detalhes do módulo 1 com objetivo e tópicos">
 
+<br><br>
+
+<img src="docs/capturas/perfil.png" width="30%" alt="Perfil com foto, nome e redes sociais">
+&nbsp;
+<img src="docs/capturas/editar.png" width="30%" alt="Edição de perfil com foto, nome e links">
+&nbsp;
+<img src="docs/capturas/trofeus.png" width="30%" alt="Aba de troféus com um conquistado e três por vir">
+
 </div>
 
 ## Por que este projeto existe
@@ -42,7 +50,7 @@ flowchart LR
 ```
 
 > [!NOTE]
-> O app ainda está no começo. Hoje já dá para criar uma conta, entrar e abrir o módulo 1; lições, quizzes e desbloqueio são as próximas etapas.
+> O app ainda está no começo. Hoje já dá para criar uma conta, montar o perfil e abrir o módulo 1; lições, quizzes e desbloqueio são as próximas etapas.
 
 Três decisões, baseadas na literatura do TCC, guiam o projeto:
 
@@ -57,10 +65,12 @@ Três decisões, baseadas na literatura do TCC, guiam o projeto:
 - [x] Tela inicial com perfil e trilha
 - [x] Módulo 1 com objetivo e tópicos
 - [x] Módulo 2 bloqueado, com aviso de "Lança em breve"
+- [x] Perfil com foto e redes sociais
+- [x] Aba de troféus, com o primeiro já conquistável
 - [ ] Lições do módulo 1
 - [ ] Quizzes com feedback explicativo
 - [ ] Progresso salvo e desbloqueio de módulos
-- [ ] Desafios, níveis e conquistas
+- [ ] Desafios, níveis e os demais troféus
 - [ ] Avaliação técnica: testes funcionais, inspeção heurística e checklist de requisitos
 
 ## Como rodar
@@ -118,7 +128,8 @@ lib/
 ├── app.dart         configuração e nome do app
 ├── interface/       telas, componentes e tema
 │   ├── acesso/      login e criar conta
-│   └── inicio/      trilha e perfil
+│   ├── inicio/      trilha de módulos
+│   └── perfil/      perfil, edição e troféus
 ├── dominio/         modelos e regras de negócio
 └── dados/           banco local, contas e conteúdo da trilha
 ```
@@ -126,8 +137,8 @@ lib/
 | Tecnologia | Uso | Situação |
 | --- | --- | --- |
 | Flutter e Dart | Interface e lógica do app | Em uso |
-| SQLite e Drift | Contas e sessão | Em uso |
-| SQLite e Drift | Conteúdo, respostas, conquistas e progresso | Planejado |
+| SQLite e Drift | Contas, sessão, perfil e troféus | Em uso |
+| SQLite e Drift | Conteúdo, respostas e progresso | Planejado |
 
 O protótipo é pensado para funcionar **offline**, sem servidor. Autenticação remota e sincronização entre dispositivos estão fora do escopo do TCC.
 
@@ -135,6 +146,7 @@ O protótipo é pensado para funcionar **offline**, sem servidor. Autenticação
 
 - Cada conta existe só no aparelho (ou navegador) em que foi criada.
 - A senha nunca é gravada. O banco guarda um hash com sal aleatório: Argon2id no Android e no Windows, PBKDF2-HMAC-SHA256 no navegador.
+- Foto, redes sociais e troféus também ficam só no aparelho. A foto é reduzida e perde os dados ocultos do arquivo, como a localização.
 - Sem servidor, não há como recuperar uma senha esquecida.
 - O banco não é criptografado: as contas separam os perfis no app, mas não protegem os dados de quem tem acesso ao aparelho.
 

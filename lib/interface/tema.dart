@@ -6,6 +6,8 @@ abstract final class Cores {
   static const tintaSuave = Color(0xFF52655B);
   static const verde = Color(0xFF0B6E4F);
   static const verdeEscuro = Color(0xFF084F39);
+  static const trofeu = Color(0xFFF2B632);
+  static const trofeuEscuro = Color(0xFFC88A0A);
   static const bloqueado = Color(0xFFDCE3DC);
   static const bloqueadoEscuro = Color(0xFFC3CDC4);
 }

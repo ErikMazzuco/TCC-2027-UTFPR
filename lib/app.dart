@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'dados/conquistas_repositorio.dart';
 import 'dados/contas_repositorio.dart';
 import 'dominio/conta.dart';
 import 'interface/acesso/tela_login.dart';
@@ -10,9 +11,10 @@ import 'interface/tema.dart';
 const nomeDoApp = 'FitTrilha';
 
 class App extends StatefulWidget {
-  const App({super.key, required this.contas});
+  const App({super.key, required this.contas, required this.conquistas});
 
   final ContasRepositorio contas;
+  final ConquistasRepositorio conquistas;
 
   @override
   State<App> createState() => _AppState();
@@ -55,7 +57,13 @@ class _AppState extends State<App> {
               aoEntrar: (conta) => setState(() => _conta = conta),
             );
           }
-          return TelaInicio(conta: conta, aoSair: _sair);
+          return TelaInicio(
+            conta: conta,
+            contas: widget.contas,
+            conquistas: widget.conquistas,
+            aoAlterarConta: (conta) => setState(() => _conta = conta),
+            aoSair: _sair,
+          );
         },
       ),
     );

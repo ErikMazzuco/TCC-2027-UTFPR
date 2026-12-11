@@ -37,6 +37,9 @@ dependencies:
   drift: 2.35.4
   drift_flutter: ^0.3.1
   cryptography: ^2.9.0
+  image_picker: ^1.2.4
+  url_launcher: ^6.3.3
+  font_awesome_flutter: ^11.0.0
 
 dev_dependencies:
   flutter_test:
