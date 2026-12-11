@@ -2,21 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../dados/trilha_inicial.dart';
+import '../../dominio/conta.dart';
 import '../../dominio/modulo.dart';
-import '../login/tela_login.dart';
 import '../tema.dart';
 import 'item_trilha.dart';
 
 class TelaInicio extends StatelessWidget {
-  const TelaInicio({super.key, required this.nomeUsuario});
+  const TelaInicio({super.key, required this.conta, required this.aoSair});
 
-  final String nomeUsuario;
-
-  void _sair(BuildContext context) {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const TelaLogin()),
-    );
-  }
+  final Conta conta;
+  final VoidCallback aoSair;
 
   void _abrirModulo(BuildContext context, Modulo modulo) {
     showModalBottomSheet<void>(
@@ -38,7 +33,7 @@ class TelaInicio extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
-          _BotaoPerfil(nome: nomeUsuario, aoSair: () => _sair(context)),
+          _BotaoPerfil(conta: conta, aoSair: aoSair),
           const SizedBox(width: 12),
         ],
       ),
@@ -51,7 +46,7 @@ class TelaInicio extends StatelessWidget {
               child: Column(
                 children: [
                   Text(
-                    'Olá, $nomeUsuario!',
+                    'Olá, ${conta.primeiroNome}!',
                     textAlign: TextAlign.center,
                     style: textos.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w800,
@@ -83,9 +78,9 @@ class TelaInicio extends StatelessWidget {
 }
 
 class _BotaoPerfil extends StatelessWidget {
-  const _BotaoPerfil({required this.nome, required this.aoSair});
+  const _BotaoPerfil({required this.conta, required this.aoSair});
 
-  final String nome;
+  final Conta conta;
   final VoidCallback aoSair;
 
   @override
@@ -96,7 +91,12 @@ class _BotaoPerfil extends StatelessWidget {
       itemBuilder: (_) => [
         PopupMenuItem(
           enabled: false,
-          child: Text(nome, style: const TextStyle(color: Cores.tinta)),
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            textColor: Cores.tinta,
+            title: Text(conta.nome),
+            subtitle: Text(conta.email),
+          ),
         ),
         const PopupMenuDivider(),
         PopupMenuItem(onTap: aoSair, child: const Text('Sair')),
@@ -104,7 +104,7 @@ class _BotaoPerfil extends StatelessWidget {
       child: CircleAvatar(
         backgroundColor: Cores.verde,
         child: Text(
-          nome.characters.first.toUpperCase(),
+          conta.nome.characters.first.toUpperCase(),
           style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w700,

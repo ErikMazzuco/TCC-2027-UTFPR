@@ -13,7 +13,7 @@ Trabalho de Conclusão de Curso em Ciência da Computação, UTFPR Medianeira.
 
 <br>
 
-<img src="docs/capturas/login.png" width="30%" alt="Tela de login com campo para o nome e botão Entrar">
+<img src="docs/capturas/login.png" width="30%" alt="Tela de login com e-mail, senha e opção de criar conta">
 &nbsp;
 <img src="docs/capturas/trilha.png" width="30%" alt="Trilha com o módulo 1 aberto e o módulo 2 bloqueado">
 &nbsp;
@@ -42,7 +42,7 @@ flowchart LR
 ```
 
 > [!NOTE]
-> O app ainda está no começo. Hoje já dá para entrar e abrir o módulo 1; lições, quizzes e desbloqueio são as próximas etapas.
+> O app ainda está no começo. Hoje já dá para criar uma conta, entrar e abrir o módulo 1; lições, quizzes e desbloqueio são as próximas etapas.
 
 Três decisões, baseadas na literatura do TCC, guiam o projeto:
 
@@ -52,13 +52,13 @@ Três decisões, baseadas na literatura do TCC, guiam o projeto:
 
 ## Roadmap
 
-- [x] Login local pelo nome
+- [x] Banco de dados local (SQLite com Drift)
+- [x] Criar conta, entrar e continuar conectado
 - [x] Tela inicial com perfil e trilha
 - [x] Módulo 1 com objetivo e tópicos
 - [x] Módulo 2 bloqueado, com aviso de "Lança em breve"
 - [ ] Lições do módulo 1
 - [ ] Quizzes com feedback explicativo
-- [ ] Banco de dados local (SQLite com Drift)
 - [ ] Progresso salvo e desbloqueio de módulos
 - [ ] Desafios, níveis e conquistas
 - [ ] Avaliação técnica: testes funcionais, inspeção heurística e checklist de requisitos
@@ -77,10 +77,19 @@ flutter run -d chrome
 > [!TIP]
 > Com o app aberto, aperte `r` no terminal para ver suas mudanças na hora e `q` para sair.
 
+> [!WARNING]
+> No Windows, se o `flutter pub get` pedir o "Modo de Desenvolvedor", ative-o nas configurações do sistema ou apenas rode o comando de novo: o aviso não impede o uso no Chrome.
+
 Para rodar os testes:
 
 ```bash
 flutter test
+```
+
+Se você mudar as tabelas do banco, gere o código do Drift de novo:
+
+```bash
+dart run build_runner build
 ```
 
 <details>
@@ -108,18 +117,26 @@ lib/
 ├── main.dart        ponto de entrada
 ├── app.dart         configuração e nome do app
 ├── interface/       telas, componentes e tema
-│   ├── login/
-│   └── inicio/
+│   ├── acesso/      login e criar conta
+│   └── inicio/      trilha e perfil
 ├── dominio/         modelos e regras de negócio
-└── dados/           conteúdo da trilha (futuramente, o banco local)
+└── dados/           banco local, contas e conteúdo da trilha
 ```
 
 | Tecnologia | Uso | Situação |
 | --- | --- | --- |
 | Flutter e Dart | Interface e lógica do app | Em uso |
+| SQLite e Drift | Contas e sessão | Em uso |
 | SQLite e Drift | Conteúdo, respostas, conquistas e progresso | Planejado |
 
-O protótipo é pensado para funcionar **offline**: sem servidor, sem conta e sem senha. Autenticação remota e sincronização entre dispositivos estão fora do escopo do TCC.
+O protótipo é pensado para funcionar **offline**, sem servidor. Autenticação remota e sincronização entre dispositivos estão fora do escopo do TCC.
+
+### Contas e senhas
+
+- Cada conta existe só no aparelho (ou navegador) em que foi criada.
+- A senha nunca é gravada. O banco guarda um hash com sal aleatório: Argon2id no Android e no Windows, PBKDF2-HMAC-SHA256 no navegador.
+- Sem servidor, não há como recuperar uma senha esquecida.
+- O banco não é criptografado: as contas separam os perfis no app, mas não protegem os dados de quem tem acesso ao aparelho.
 
 ## Quem faz
 

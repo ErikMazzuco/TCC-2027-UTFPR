@@ -1,0 +1,5 @@
+# Porta fixa: no navegador o banco fica preso ao endereço, então uma porta
+# diferente a cada execução faria as contas "sumirem".
+server:
+  host: localhost
+  port: 5050
