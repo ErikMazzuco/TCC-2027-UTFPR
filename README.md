@@ -41,6 +41,9 @@ flowchart LR
     E -- Não --> B
 ```
 
+> [!NOTE]
+> O app ainda está no começo. Hoje já dá para entrar e abrir o módulo 1; lições, quizzes e desbloqueio são as próximas etapas.
+
 Três decisões, baseadas na literatura do TCC, guiam o projeto:
 
 - **O foco é o seu progresso.** Competição acentuada pode causar estresse em apps fitness, então a evolução individual vem antes de qualquer ranking.
@@ -70,6 +73,9 @@ cd TCC-2027-UTFPR
 flutter pub get
 flutter run -d chrome
 ```
+
+> [!TIP]
+> Com o app aberto, aperte `r` no terminal para ver suas mudanças na hora e `q` para sair.
 
 Para rodar os testes:
 
@@ -115,15 +121,39 @@ lib/
 
 O protótipo é pensado para funcionar **offline**: sem servidor, sem conta e sem senha. Autenticação remota e sincronização entre dispositivos estão fora do escopo do TCC.
 
-## Sobre o TCC
+## Quem faz
 
-**Desenvolvimento de uma plataforma educacional gamificada para apoio ao aprendizado de conceitos fitness**
+<div align="center">
 
-| Autor | Erik Matheus Mazzuco |
-| --- | --- |
-| Orientador | Prof. Dr. Everton Coimbra de Araujo |
-| Curso | Bacharelado em Ciência da Computação |
-| Instituição | Universidade Tecnológica Federal do Paraná (UTFPR), Medianeira |
+**Desenvolvimento de uma plataforma educacional gamificada<br>para apoio ao aprendizado de conceitos fitness**
+
+Bacharelado em Ciência da Computação<br>
+Universidade Tecnológica Federal do Paraná (UTFPR), Medianeira
+
+<table>
+  <tr>
+    <td align="center" width="300">
+      <a href="https://github.com/ErikMazzuco"><img src="docs/equipe/erik.png" width="140" alt="Foto de Erik Matheus Mazzuco"></a>
+      <br><br>
+      <b>Erik Matheus Mazzuco</b>
+      <br>
+      Autor
+      <br><br>
+      <a href="https://github.com/ErikMazzuco"><img src="https://img.shields.io/badge/ErikMazzuco-14291F?logo=github&logoColor=white" alt="GitHub: ErikMazzuco"></a>
+    </td>
+    <td align="center" width="300">
+      <a href="https://github.com/evertonfoz"><img src="docs/equipe/everton.png" width="140" alt="Foto de Everton Coimbra de Araújo"></a>
+      <br><br>
+      <b>Prof. Dr. Everton Coimbra de Araújo</b>
+      <br>
+      Orientador
+      <br><br>
+      <a href="https://github.com/evertonfoz"><img src="https://img.shields.io/badge/evertonfoz-14291F?logo=github&logoColor=white" alt="GitHub: evertonfoz"></a>
+    </td>
+  </tr>
+</table>
+
+</div>
 
 > [!IMPORTANT]
 > O conteúdo do FitTrilha é introdutório e educacional. Ele não prescreve treinos nem dietas e não substitui a orientação de profissionais habilitados.
