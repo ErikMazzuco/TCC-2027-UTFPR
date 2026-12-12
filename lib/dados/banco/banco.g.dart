@@ -1248,6 +1248,280 @@ class ConquistasObtidasCompanion extends UpdateCompanion<LinhaConquista> {
   }
 }
 
+class $LicoesConcluidasTable extends LicoesConcluidas
+    with TableInfo<$LicoesConcluidasTable, LinhaLicaoConcluida> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LicoesConcluidasTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _usuarioIdMeta = const VerificationMeta(
+    'usuarioId',
+  );
+  @override
+  late final GeneratedColumn<int> usuarioId = GeneratedColumn<int>(
+    'usuario_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES usuarios (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _licaoMeta = const VerificationMeta('licao');
+  @override
+  late final GeneratedColumn<String> licao = GeneratedColumn<String>(
+    'licao',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _concluidaEmMeta = const VerificationMeta(
+    'concluidaEm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> concluidaEm = GeneratedColumn<DateTime>(
+    'concluida_em',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [usuarioId, licao, concluidaEm];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'licoes_concluidas';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LinhaLicaoConcluida> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('usuario_id')) {
+      context.handle(
+        _usuarioIdMeta,
+        usuarioId.isAcceptableOrUnknown(data['usuario_id']!, _usuarioIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_usuarioIdMeta);
+    }
+    if (data.containsKey('licao')) {
+      context.handle(
+        _licaoMeta,
+        licao.isAcceptableOrUnknown(data['licao']!, _licaoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_licaoMeta);
+    }
+    if (data.containsKey('concluida_em')) {
+      context.handle(
+        _concluidaEmMeta,
+        concluidaEm.isAcceptableOrUnknown(
+          data['concluida_em']!,
+          _concluidaEmMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {usuarioId, licao};
+  @override
+  LinhaLicaoConcluida map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LinhaLicaoConcluida(
+      usuarioId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}usuario_id'],
+      )!,
+      licao: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}licao'],
+      )!,
+      concluidaEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}concluida_em'],
+      )!,
+    );
+  }
+
+  @override
+  $LicoesConcluidasTable createAlias(String alias) {
+    return $LicoesConcluidasTable(attachedDatabase, alias);
+  }
+}
+
+class LinhaLicaoConcluida extends DataClass
+    implements Insertable<LinhaLicaoConcluida> {
+  final int usuarioId;
+  final String licao;
+  final DateTime concluidaEm;
+  const LinhaLicaoConcluida({
+    required this.usuarioId,
+    required this.licao,
+    required this.concluidaEm,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['usuario_id'] = Variable<int>(usuarioId);
+    map['licao'] = Variable<String>(licao);
+    map['concluida_em'] = Variable<DateTime>(concluidaEm);
+    return map;
+  }
+
+  LicoesConcluidasCompanion toCompanion(bool nullToAbsent) {
+    return LicoesConcluidasCompanion(
+      usuarioId: Value(usuarioId),
+      licao: Value(licao),
+      concluidaEm: Value(concluidaEm),
+    );
+  }
+
+  factory LinhaLicaoConcluida.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LinhaLicaoConcluida(
+      usuarioId: serializer.fromJson<int>(json['usuarioId']),
+      licao: serializer.fromJson<String>(json['licao']),
+      concluidaEm: serializer.fromJson<DateTime>(json['concluidaEm']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'usuarioId': serializer.toJson<int>(usuarioId),
+      'licao': serializer.toJson<String>(licao),
+      'concluidaEm': serializer.toJson<DateTime>(concluidaEm),
+    };
+  }
+
+  LinhaLicaoConcluida copyWith({
+    int? usuarioId,
+    String? licao,
+    DateTime? concluidaEm,
+  }) => LinhaLicaoConcluida(
+    usuarioId: usuarioId ?? this.usuarioId,
+    licao: licao ?? this.licao,
+    concluidaEm: concluidaEm ?? this.concluidaEm,
+  );
+  LinhaLicaoConcluida copyWithCompanion(LicoesConcluidasCompanion data) {
+    return LinhaLicaoConcluida(
+      usuarioId: data.usuarioId.present ? data.usuarioId.value : this.usuarioId,
+      licao: data.licao.present ? data.licao.value : this.licao,
+      concluidaEm: data.concluidaEm.present
+          ? data.concluidaEm.value
+          : this.concluidaEm,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LinhaLicaoConcluida(')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('licao: $licao, ')
+          ..write('concluidaEm: $concluidaEm')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(usuarioId, licao, concluidaEm);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LinhaLicaoConcluida &&
+          other.usuarioId == this.usuarioId &&
+          other.licao == this.licao &&
+          other.concluidaEm == this.concluidaEm);
+}
+
+class LicoesConcluidasCompanion extends UpdateCompanion<LinhaLicaoConcluida> {
+  final Value<int> usuarioId;
+  final Value<String> licao;
+  final Value<DateTime> concluidaEm;
+  final Value<int> rowid;
+  const LicoesConcluidasCompanion({
+    this.usuarioId = const Value.absent(),
+    this.licao = const Value.absent(),
+    this.concluidaEm = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LicoesConcluidasCompanion.insert({
+    required int usuarioId,
+    required String licao,
+    this.concluidaEm = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : usuarioId = Value(usuarioId),
+       licao = Value(licao);
+  static Insertable<LinhaLicaoConcluida> custom({
+    Expression<int>? usuarioId,
+    Expression<String>? licao,
+    Expression<DateTime>? concluidaEm,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (usuarioId != null) 'usuario_id': usuarioId,
+      if (licao != null) 'licao': licao,
+      if (concluidaEm != null) 'concluida_em': concluidaEm,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LicoesConcluidasCompanion copyWith({
+    Value<int>? usuarioId,
+    Value<String>? licao,
+    Value<DateTime>? concluidaEm,
+    Value<int>? rowid,
+  }) {
+    return LicoesConcluidasCompanion(
+      usuarioId: usuarioId ?? this.usuarioId,
+      licao: licao ?? this.licao,
+      concluidaEm: concluidaEm ?? this.concluidaEm,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (usuarioId.present) {
+      map['usuario_id'] = Variable<int>(usuarioId.value);
+    }
+    if (licao.present) {
+      map['licao'] = Variable<String>(licao.value);
+    }
+    if (concluidaEm.present) {
+      map['concluida_em'] = Variable<DateTime>(concluidaEm.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LicoesConcluidasCompanion(')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('licao: $licao, ')
+          ..write('concluidaEm: $concluidaEm, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$Banco extends GeneratedDatabase {
   _$Banco(QueryExecutor e) : super(e);
   $BancoManager get managers => $BancoManager(this);
@@ -1256,6 +1530,9 @@ abstract class _$Banco extends GeneratedDatabase {
   late final $RedesSociaisTable redesSociais = $RedesSociaisTable(this);
   late final $ConquistasObtidasTable conquistasObtidas =
       $ConquistasObtidasTable(this);
+  late final $LicoesConcluidasTable licoesConcluidas = $LicoesConcluidasTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1265,6 +1542,7 @@ abstract class _$Banco extends GeneratedDatabase {
     sessoes,
     redesSociais,
     conquistasObtidas,
+    licoesConcluidas,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1288,6 +1566,13 @@ abstract class _$Banco extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('conquistas_obtidas', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'usuarios',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('licoes_concluidas', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -1367,6 +1652,26 @@ final class $$UsuariosTableReferences
 
     final cache = $_typedResult.readTableOrNull(
       _conquistasObtidasRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$LicoesConcluidasTable, List<LinhaLicaoConcluida>>
+  _licoesConcluidasRefsTable(_$Banco db) => MultiTypedResultKey.fromTable(
+    db.licoesConcluidas,
+    aliasName: 'usuarios__id__licoes_concluidas__usuario_id',
+  );
+
+  $$LicoesConcluidasTableProcessedTableManager get licoesConcluidasRefs {
+    final manager = $$LicoesConcluidasTableTableManager(
+      $_db,
+      $_db.licoesConcluidas,
+    ).filter((f) => f.usuarioId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _licoesConcluidasRefsTable($_db),
     );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
@@ -1489,6 +1794,31 @@ class $$UsuariosTableFilterComposer extends Composer<_$Banco, $UsuariosTable> {
           }) => $$ConquistasObtidasTableFilterComposer(
             $db: $db,
             $table: $db.conquistasObtidas,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> licoesConcluidasRefs(
+    Expression<bool> Function($$LicoesConcluidasTableFilterComposer f) f,
+  ) {
+    final $$LicoesConcluidasTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.licoesConcluidas,
+      getReferencedColumn: (t) => t.usuarioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LicoesConcluidasTableFilterComposer(
+            $db: $db,
+            $table: $db.licoesConcluidas,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -1660,6 +1990,31 @@ class $$UsuariosTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> licoesConcluidasRefs<T extends Object>(
+    Expression<T> Function($$LicoesConcluidasTableAnnotationComposer a) f,
+  ) {
+    final $$LicoesConcluidasTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.licoesConcluidas,
+      getReferencedColumn: (t) => t.usuarioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LicoesConcluidasTableAnnotationComposer(
+            $db: $db,
+            $table: $db.licoesConcluidas,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$UsuariosTableTableManager
@@ -1679,6 +2034,7 @@ class $$UsuariosTableTableManager
             bool sessoesRefs,
             bool redesSociaisRefs,
             bool conquistasObtidasRefs,
+            bool licoesConcluidasRefs,
           })
         > {
   $$UsuariosTableTableManager(_$Banco db, $UsuariosTable table)
@@ -1745,6 +2101,7 @@ class $$UsuariosTableTableManager
                 sessoesRefs = false,
                 redesSociaisRefs = false,
                 conquistasObtidasRefs = false,
+                licoesConcluidasRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -1752,6 +2109,7 @@ class $$UsuariosTableTableManager
                     if (sessoesRefs) db.sessoes,
                     if (redesSociaisRefs) db.redesSociais,
                     if (conquistasObtidasRefs) db.conquistasObtidas,
+                    if (licoesConcluidasRefs) db.licoesConcluidas,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -1816,6 +2174,26 @@ class $$UsuariosTableTableManager
                           referencedColumn: 'usuario_id',
                           typedResults: items,
                         ),
+                      if (licoesConcluidasRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LinhaUsuario,
+                          $UsuariosTable,
+                          LinhaLicaoConcluida,
+                          $LicoesConcluidasTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsuariosTableReferences
+                              ._licoesConcluidasRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsuariosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).licoesConcluidasRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'usuario_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -1840,6 +2218,7 @@ typedef $$UsuariosTableProcessedTableManager =
         bool sessoesRefs,
         bool redesSociaisRefs,
         bool conquistasObtidasRefs,
+        bool licoesConcluidasRefs,
       })
     >;
 typedef $$SessoesTableCreateCompanionBuilder = SessoesCompanion Function({
@@ -2647,6 +3026,292 @@ typedef $$ConquistasObtidasTableProcessedTableManager =
       LinhaConquista,
       PrefetchHooks Function({bool usuarioId})
     >;
+typedef $$LicoesConcluidasTableCreateCompanionBuilder =
+    LicoesConcluidasCompanion Function({
+      required int usuarioId,
+      required String licao,
+      Value<DateTime> concluidaEm,
+      Value<int> rowid,
+    });
+typedef $$LicoesConcluidasTableUpdateCompanionBuilder =
+    LicoesConcluidasCompanion Function({
+      Value<int> usuarioId,
+      Value<String> licao,
+      Value<DateTime> concluidaEm,
+      Value<int> rowid,
+    });
+
+final class $$LicoesConcluidasTableReferences
+    extends
+        BaseReferences<_$Banco, $LicoesConcluidasTable, LinhaLicaoConcluida> {
+  $$LicoesConcluidasTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $UsuariosTable _usuarioIdTable(_$Banco db) =>
+      db.usuarios.createAlias('licoes_concluidas__usuario_id__usuarios__id');
+
+  $$UsuariosTableProcessedTableManager get usuarioId {
+    final $_column = $_itemColumn<int>('usuario_id')!;
+
+    final manager = $$UsuariosTableTableManager(
+      $_db,
+      $_db.usuarios,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_usuarioIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$LicoesConcluidasTableFilterComposer
+    extends Composer<_$Banco, $LicoesConcluidasTable> {
+  $$LicoesConcluidasTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get licao => $composableBuilder(
+    column: $table.licao,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get concluidaEm => $composableBuilder(
+    column: $table.concluidaEm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsuariosTableFilterComposer get usuarioId {
+    final $$UsuariosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableFilterComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LicoesConcluidasTableOrderingComposer
+    extends Composer<_$Banco, $LicoesConcluidasTable> {
+  $$LicoesConcluidasTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get licao => $composableBuilder(
+    column: $table.licao,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get concluidaEm => $composableBuilder(
+    column: $table.concluidaEm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsuariosTableOrderingComposer get usuarioId {
+    final $$UsuariosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableOrderingComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LicoesConcluidasTableAnnotationComposer
+    extends Composer<_$Banco, $LicoesConcluidasTable> {
+  $$LicoesConcluidasTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get licao =>
+      $composableBuilder(column: $table.licao, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get concluidaEm => $composableBuilder(
+    column: $table.concluidaEm,
+    builder: (column) => column,
+  );
+
+  $$UsuariosTableAnnotationComposer get usuarioId {
+    final $$UsuariosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LicoesConcluidasTableTableManager
+    extends
+        RootTableManager<
+          _$Banco,
+          $LicoesConcluidasTable,
+          LinhaLicaoConcluida,
+          $$LicoesConcluidasTableFilterComposer,
+          $$LicoesConcluidasTableOrderingComposer,
+          $$LicoesConcluidasTableAnnotationComposer,
+          $$LicoesConcluidasTableCreateCompanionBuilder,
+          $$LicoesConcluidasTableUpdateCompanionBuilder,
+          (LinhaLicaoConcluida, $$LicoesConcluidasTableReferences),
+          LinhaLicaoConcluida,
+          PrefetchHooks Function({bool usuarioId})
+        > {
+  $$LicoesConcluidasTableTableManager(_$Banco db, $LicoesConcluidasTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LicoesConcluidasTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LicoesConcluidasTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LicoesConcluidasTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> usuarioId = const Value.absent(),
+                Value<String> licao = const Value.absent(),
+                Value<DateTime> concluidaEm = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LicoesConcluidasCompanion(
+                usuarioId: usuarioId,
+                licao: licao,
+                concluidaEm: concluidaEm,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int usuarioId,
+                required String licao,
+                Value<DateTime> concluidaEm = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LicoesConcluidasCompanion.insert(
+                usuarioId: usuarioId,
+                licao: licao,
+                concluidaEm: concluidaEm,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LicoesConcluidasTable, LinhaLicaoConcluida>(
+                    table,
+                  ),
+                  $$LicoesConcluidasTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({usuarioId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (usuarioId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.usuarioId,
+                        referencedTable: $$LicoesConcluidasTableReferences
+                            ._usuarioIdTable(db),
+                        referencedColumn: $$LicoesConcluidasTableReferences
+                            ._usuarioIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$LicoesConcluidasTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Banco,
+      $LicoesConcluidasTable,
+      LinhaLicaoConcluida,
+      $$LicoesConcluidasTableFilterComposer,
+      $$LicoesConcluidasTableOrderingComposer,
+      $$LicoesConcluidasTableAnnotationComposer,
+      $$LicoesConcluidasTableCreateCompanionBuilder,
+      $$LicoesConcluidasTableUpdateCompanionBuilder,
+      (LinhaLicaoConcluida, $$LicoesConcluidasTableReferences),
+      LinhaLicaoConcluida,
+      PrefetchHooks Function({bool usuarioId})
+    >;
 
 class $BancoManager {
   final _$Banco _db;
@@ -2659,4 +3324,6 @@ class $BancoManager {
       $$RedesSociaisTableTableManager(_db, _db.redesSociais);
   $$ConquistasObtidasTableTableManager get conquistasObtidas =>
       $$ConquistasObtidasTableTableManager(_db, _db.conquistasObtidas);
+  $$LicoesConcluidasTableTableManager get licoesConcluidas =>
+      $$LicoesConcluidasTableTableManager(_db, _db.licoesConcluidas);
 }

@@ -7,7 +7,7 @@
 enum Conquista {
   pontoDePartida(
     'Ponto de partida',
-    'Abra o módulo 1 e conheça o objetivo dele.',
+    'Conheça o objetivo do módulo 1 ou conclua a primeira lição.',
   ),
   primeiraResposta(
     'Primeira resposta',

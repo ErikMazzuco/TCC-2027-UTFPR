@@ -9,7 +9,7 @@ class Modulo {
     required this.titulo,
     required this.objetivo,
     required this.status,
-    this.topicos = const [],
+    this.licoes = const [],
   });
 
   final int numero;
@@ -18,7 +18,50 @@ class Modulo {
   /// Escrito com verbo + complemento (Anderson e Krathwohl, 2001).
   final String objetivo;
   final StatusModulo status;
-  final List<String> topicos;
+
+  /// Na ordem em que são liberadas.
+  final List<Licao> licoes;
 
   bool get disponivel => status == StatusModulo.disponivel;
+
+  /// Primeira lição ainda não concluída, ou nulo se todas já foram.
+  Licao? licaoAtual(Set<String> concluidas) {
+    for (final licao in licoes) {
+      if (!concluidas.contains(licao.id)) return licao;
+    }
+    return null;
+  }
+
+  /// Uma lição abre quando a anterior é concluída. As já concluídas continuam
+  /// abertas para revisão.
+  SituacaoLicao situacao(Licao licao, Set<String> concluidas) {
+    if (concluidas.contains(licao.id)) return SituacaoLicao.concluida;
+    return licaoAtual(concluidas) == licao
+        ? SituacaoLicao.atual
+        : SituacaoLicao.bloqueada;
+  }
+}
+
+enum SituacaoLicao { concluida, atual, bloqueada }
+
+class Licao {
+  const Licao({
+    required this.id,
+    required this.titulo,
+    required this.paginas,
+    required this.fonte,
+  });
+
+  /// Gravado no banco quando a lição é concluída: não mude os que já existem.
+  final String id;
+  final String titulo;
+  final List<PaginaLicao> paginas;
+  final String fonte;
+}
+
+class PaginaLicao {
+  const PaginaLicao(this.titulo, this.texto);
+
+  final String titulo;
+  final String texto;
 }

@@ -3,21 +3,25 @@ import 'package:flutter/material.dart';
 import '../../app.dart';
 import '../../dados/conquistas_repositorio.dart';
 import '../../dados/contas_repositorio.dart';
+import '../../dados/progresso_repositorio.dart';
 import '../../dados/trilha_inicial.dart';
 import '../../dominio/conquista.dart';
 import '../../dominio/conta.dart';
 import '../../dominio/modulo.dart';
+import '../licao/tela_licao.dart';
 import '../perfil/avatar.dart';
 import '../perfil/tela_perfil.dart';
-import '../tema.dart';
-import 'item_trilha.dart';
+import 'caminho_licoes.dart';
+import 'cartao_modulo.dart';
+import 'detalhes_modulo.dart';
 
-class TelaInicio extends StatelessWidget {
+class TelaInicio extends StatefulWidget {
   const TelaInicio({
     super.key,
     required this.conta,
     required this.contas,
     required this.conquistas,
+    required this.progresso,
     required this.aoAlterarConta,
     required this.aoSair,
   });
@@ -25,59 +29,129 @@ class TelaInicio extends StatelessWidget {
   final Conta conta;
   final ContasRepositorio contas;
   final ConquistasRepositorio conquistas;
+  final ProgressoRepositorio progresso;
   final ValueChanged<Conta> aoAlterarConta;
   final VoidCallback aoSair;
 
-  void _abrirPerfil(BuildContext context, {AbaPerfil aba = AbaPerfil.sobre}) {
+  @override
+  State<TelaInicio> createState() => _TelaInicioState();
+}
+
+class _TelaInicioState extends State<TelaInicio> {
+  final _chaveAtual = GlobalKey();
+
+  /// Lições concluídas. Nulo enquanto o banco não responde.
+  Set<String>? _concluidas;
+  bool _falhou = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _carregar();
+  }
+
+  Future<void> _carregar() async {
+    try {
+      final concluidas = await widget.progresso.concluidas(widget.conta.id);
+      if (!mounted) return;
+      setState(() => _concluidas = concluidas);
+      if (concluidas.isNotEmpty) _rolarAteAtual();
+    } catch (e) {
+      debugPrint('$e');
+      if (mounted) setState(() => _falhou = true);
+    }
+  }
+
+  void _rolarAteAtual() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final alvo = _chaveAtual.currentContext;
+      if (alvo == null) return;
+      Scrollable.ensureVisible(
+        alvo,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeInOut,
+      );
+    });
+  }
+
+  void _avisar(String texto, {SnackBarAction? acao}) {
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(texto),
+          duration: Duration(seconds: acao == null ? 4 : 6),
+          // Com um botão, o aviso ficaria na tela para sempre por padrão.
+          persist: false,
+          action: acao,
+        ),
+      );
+  }
+
+  void _abrirPerfil({AbaPerfil aba = AbaPerfil.sobre}) {
     ScaffoldMessenger.of(context).clearSnackBars();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => TelaPerfil(
-          conta: conta,
-          contas: contas,
-          conquistas: conquistas,
+          conta: widget.conta,
+          contas: widget.contas,
+          conquistas: widget.conquistas,
           abaInicial: aba,
-          aoAlterarConta: aoAlterarConta,
-          aoSair: aoSair,
+          aoAlterarConta: widget.aoAlterarConta,
+          aoSair: widget.aoSair,
         ),
       ),
     );
   }
 
-  Future<void> _abrirModulo(BuildContext context, Modulo modulo) async {
-    final conceder = modulo.numero == 1
-        ? conquistas.conceder(conta.id, Conquista.pontoDePartida)
-        : Future.value(false);
-    // O aviso espera o painel fechar, senão ficaria escondido atrás dele.
-    final (nova, _) = await (
-      conceder,
-      showModalBottomSheet<void>(
-        context: context,
-        showDragHandle: true,
-        isScrollControlled: true,
-        builder: (_) => _DetalhesModulo(modulo: modulo),
-      ),
-    ).wait;
-    if (!nova || !context.mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Troféu conquistado: ${Conquista.pontoDePartida.titulo}'),
-        duration: const Duration(seconds: 6),
-        // Com um botão, o aviso ficaria na tela para sempre por padrão.
-        persist: false,
-        action: SnackBarAction(
-          label: 'Ver',
-          onPressed: () => _abrirPerfil(context, aba: AbaPerfil.trofeus),
-        ),
+  Future<void> _darPontoDePartida() async {
+    const trofeu = Conquista.pontoDePartida;
+    final novo = await widget.conquistas.conceder(widget.conta.id, trofeu);
+    if (!novo || !mounted) return;
+    _avisar(
+      'Troféu conquistado: ${trofeu.titulo}',
+      acao: SnackBarAction(
+        label: 'Ver',
+        onPressed: () => _abrirPerfil(aba: AbaPerfil.trofeus),
       ),
     );
+  }
+
+  Future<void> _abrirModulo(Modulo modulo) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => DetalhesModulo(modulo: modulo),
+    );
+    if (mounted) await _darPontoDePartida();
+  }
+
+  Future<void> _abrirLicao(Licao licao) async {
+    ScaffoldMessenger.of(context).clearSnackBars();
+    final terminou = await Navigator.of(context).push(
+      MaterialPageRoute<bool>(
+        fullscreenDialog: true,
+        builder: (_) => TelaLicao(licao: licao),
+      ),
+    );
+    if (terminou != true || !mounted) return;
+
+    try {
+      await widget.progresso.concluir(widget.conta.id, licao);
+      if (!mounted) return;
+      setState(() => _concluidas = {...?_concluidas, licao.id});
+      _rolarAteAtual();
+      await _darPontoDePartida();
+    } catch (e) {
+      debugPrint('$e');
+      if (mounted) _avisar('Não foi possível salvar a lição. Tente de novo.');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final textos = Theme.of(context).textTheme;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -87,42 +161,32 @@ class TelaInicio extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Perfil',
-            onPressed: () => _abrirPerfil(context),
-            icon: AvatarConta(nome: conta.nome, foto: conta.foto, raio: 20),
+            onPressed: _abrirPerfil,
+            icon: AvatarConta(
+              nome: widget.conta.nome,
+              foto: widget.conta.foto,
+              raio: 20,
+            ),
           ),
           const SizedBox(width: 12),
         ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 40),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Olá, ${conta.primeiroNome}!',
-                    textAlign: TextAlign.center,
-                    style: textos.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                    'Olá, ${widget.conta.primeiroNome}!',
+                    style: Theme.of(context).textTheme.headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.w800),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Sua trilha de aprendizagem',
-                    style: textos.bodyLarge?.copyWith(color: Cores.tintaSuave),
-                  ),
-                  const SizedBox(height: 32),
-                  for (final (indice, modulo) in trilhaInicial.indexed) ...[
-                    if (indice > 0) const ConectorTrilha(),
-                    ItemTrilha(
-                      modulo: modulo,
-                      aoTocar: modulo.disponivel
-                          ? () => _abrirModulo(context, modulo)
-                          : null,
-                    ),
-                  ],
+                  const SizedBox(height: 16),
+                  ..._trilha(),
                 ],
               ),
             ),
@@ -131,56 +195,40 @@ class TelaInicio extends StatelessWidget {
       ),
     );
   }
-}
 
-class _DetalhesModulo extends StatelessWidget {
-  const _DetalhesModulo({required this.modulo});
-
-  final Modulo modulo;
-
-  @override
-  Widget build(BuildContext context) {
-    final textos = Theme.of(context).textTheme;
-
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Módulo ${modulo.numero}',
-              style: textos.labelLarge?.copyWith(color: Cores.verde),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              modulo.titulo,
-              style: textos.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 16),
-            Text('Objetivo', style: textos.titleSmall),
-            const SizedBox(height: 4),
-            Text(modulo.objetivo, style: textos.bodyLarge),
-            const SizedBox(height: 16),
-            Text('O que você vai ver', style: textos.titleSmall),
-            for (final topico in modulo.topicos)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(
-                  Icons.menu_book_outlined,
-                  color: Cores.verde,
-                ),
-                title: Text(topico),
-              ),
-            const SizedBox(height: 8),
-            Text(
-              'As lições deste módulo ainda estão em construção.',
-              style: textos.bodyMedium?.copyWith(color: Cores.tintaSuave),
-            ),
-          ],
+  List<Widget> _trilha() {
+    final concluidas = _concluidas;
+    if (_falhou) {
+      return [
+        const Text('Não foi possível carregar seu progresso.'),
+        const SizedBox(height: 16),
+        OutlinedButton(
+          onPressed: () {
+            setState(() => _falhou = false);
+            _carregar();
+          },
+          child: const Text('Tentar de novo'),
         ),
-      ),
-    );
+      ];
+    }
+    if (concluidas == null) return const [];
+
+    return [
+      for (final modulo in trilhaInicial) ...[
+        CartaoModulo(
+          modulo: modulo,
+          concluidas: concluidas,
+          aoTocar: modulo.disponivel ? () => _abrirModulo(modulo) : null,
+        ),
+        if (modulo.licoes.isNotEmpty)
+          CaminhoLicoes(
+            modulo: modulo,
+            concluidas: concluidas,
+            chaveAtual: _chaveAtual,
+            aoAbrir: _abrirLicao,
+            aoTocarBloqueada: _avisar,
+          ),
+      ],
+    ];
   }
 }

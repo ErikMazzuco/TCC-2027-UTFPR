@@ -9,12 +9,14 @@ import 'package:plataforma_fitness/app.dart';
 import 'package:plataforma_fitness/dados/banco/banco.dart';
 import 'package:plataforma_fitness/dados/conquistas_repositorio.dart';
 import 'package:plataforma_fitness/dados/contas_repositorio.dart';
+import 'package:plataforma_fitness/dados/progresso_repositorio.dart';
 import 'package:plataforma_fitness/dominio/rede_social.dart';
 import 'package:plataforma_fitness/interface/perfil/foto.dart';
 import 'package:plataforma_fitness/interface/perfil/tela_editar_perfil.dart';
 
 late ContasRepositorio contas;
 late ConquistasRepositorio conquistas;
+late ProgressoRepositorio progresso;
 
 Finder campo(String rotulo) => find.widgetWithText(TextFormField, rotulo);
 
@@ -39,7 +41,12 @@ Future<void> tocar(WidgetTester tester, Finder alvo) async {
 
 Future<void> abrir(WidgetTester tester) async {
   await tester.pumpWidget(
-    App(key: UniqueKey(), contas: contas, conquistas: conquistas),
+    App(
+      key: UniqueKey(),
+      contas: contas,
+      conquistas: conquistas,
+      progresso: progresso,
+    ),
   );
 }
 
@@ -77,6 +84,7 @@ void main() {
     addTearDown(banco.close);
     contas = ContasRepositorio(banco);
     conquistas = ConquistasRepositorio(banco);
+    progresso = ProgressoRepositorio(banco);
   });
 
   testWidgets('criar conta leva à trilha com os dois módulos', (tester) async {
@@ -294,6 +302,86 @@ void main() {
     await tester.tap(find.byTooltip('Editar perfil'));
     await tester.pumpAndSettle();
     expect(campo(RedeSocial.site.nome), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  /// Passa por todas as páginas da lição aberta e conclui.
+  Future<void> concluirLicao(WidgetTester tester) async {
+    while (find.text('Continuar').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Continuar'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('Concluir lição'));
+  }
+
+  testWidgets('concluir uma lição libera a próxima e fica salvo', (
+    tester,
+  ) async {
+    await criarAna(tester);
+    await esperar(tester, find.text('Comece aqui'));
+
+    await tocar(tester, find.text('Onde ela acontece'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Conclua "O que é atividade física" para abrir esta lição.'),
+      findsOneWidget,
+    );
+
+    await tocar(tester, find.text('O que é atividade física'));
+    await tester.pumpAndSettle();
+    expect(find.text('Corpo em movimento'), findsOneWidget);
+    await concluirLicao(tester);
+    await esperar(tester, find.text('1 de 5 lições concluídas'));
+    expect(find.text('Concluída'), findsOneWidget);
+    expect(find.text('Continue aqui'), findsOneWidget);
+
+    await tocar(tester, find.text('Onde ela acontece'));
+    await tester.pumpAndSettle();
+    expect(find.text('No tempo livre'), findsOneWidget);
+    await tester.tap(find.byTooltip('Fechar lição'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 de 5 lições concluídas'), findsOneWidget);
+
+    await abrir(tester);
+    await esperar(tester, find.text('1 de 5 lições concluídas'));
+  });
+
+  testWidgets('dá para terminar todas as lições do módulo', (tester) async {
+    await criarAna(tester);
+    await esperar(tester, find.text('Comece aqui'));
+    for (final (i, titulo) in [
+      'O que é atividade física',
+      'Onde ela acontece',
+      'Leve, moderada ou vigorosa',
+      'O que é exercício físico',
+      'As capacidades físicas',
+    ].indexed) {
+      await tocar(tester, find.text(titulo));
+      await tester.pumpAndSettle();
+      await concluirLicao(tester);
+      await esperar(tester, find.text('${i + 1} de 5 lições concluídas'));
+    }
+
+    expect(find.text('Concluída'), findsNWidgets(5));
+    await tocar(tester, find.text('Quiz do módulo'));
+    await esperar(tester, find.text('O quiz deste módulo chega em breve.'));
+  });
+
+  testWidgets('trilha e lição cabem em celular pequeno com letra grande', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 480);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await criarAna(tester);
+    await esperar(tester, find.text('Comece aqui'));
+    await tocar(tester, find.text('Comece aqui'));
+    await tester.pumpAndSettle();
+    await concluirLicao(tester);
+    await esperar(tester, find.text('Continue aqui'));
     expect(tester.takeException(), isNull);
   });
 }

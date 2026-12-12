@@ -55,12 +55,32 @@ class Sessoes extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Usuarios, Sessoes, RedesSociais, ConquistasObtidas])
+@DataClassName('LinhaLicaoConcluida')
+class LicoesConcluidas extends Table {
+  IntColumn get usuarioId =>
+      integer().references(Usuarios, #id, onDelete: KeyAction.cascade)();
+  TextColumn get licao => text()();
+  DateTimeColumn get concluidaEm =>
+      dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {usuarioId, licao};
+}
+
+@DriftDatabase(
+  tables: [
+    Usuarios,
+    Sessoes,
+    RedesSociais,
+    ConquistasObtidas,
+    LicoesConcluidas,
+  ],
+)
 class Banco extends _$Banco {
   Banco([QueryExecutor? conexao]) : super(conexao ?? _abrir());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -71,6 +91,8 @@ class Banco extends _$Banco {
         await migrador.createTable(redesSociais);
         await migrador.createTable(conquistasObtidas);
       }
+      // Versão 3: progresso nas lições.
+      if (de < 3) await migrador.createTable(licoesConcluidas);
     },
     // O SQLite só respeita as chaves estrangeiras se isto estiver ligado.
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

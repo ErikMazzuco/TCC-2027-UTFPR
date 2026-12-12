@@ -15,9 +15,9 @@ Trabalho de Conclusão de Curso em Ciência da Computação, UTFPR Medianeira.
 
 <img src="docs/capturas/login.png" width="30%" alt="Tela de login com e-mail, senha e opção de criar conta">
 &nbsp;
-<img src="docs/capturas/trilha.png" width="30%" alt="Trilha com o módulo 1 aberto e o módulo 2 bloqueado">
+<img src="docs/capturas/trilha.png" width="30%" alt="Trilha ondulada com lições concluídas, a lição atual e as próximas">
 &nbsp;
-<img src="docs/capturas/modulo.png" width="30%" alt="Detalhes do módulo 1 com objetivo e tópicos">
+<img src="docs/capturas/licao.png" width="30%" alt="Página de uma lição com texto curto e botão Continuar">
 
 <br><br>
 
@@ -50,7 +50,7 @@ flowchart LR
 ```
 
 > [!NOTE]
-> O app ainda está no começo. Hoje já dá para criar uma conta, montar o perfil e abrir o módulo 1; lições, quizzes e desbloqueio são as próximas etapas.
+> O app ainda está no começo. Hoje já dá para criar uma conta, montar o perfil e estudar as cinco lições do módulo 1, que são liberadas uma a uma. O quiz e o desbloqueio do módulo 2 são as próximas etapas.
 
 Três decisões, baseadas na literatura do TCC, guiam o projeto:
 
@@ -63,13 +63,13 @@ Três decisões, baseadas na literatura do TCC, guiam o projeto:
 - [x] Banco de dados local (SQLite com Drift)
 - [x] Criar conta, entrar e continuar conectado
 - [x] Tela inicial com perfil e trilha
-- [x] Módulo 1 com objetivo e tópicos
+- [x] Módulo 1 com objetivo e cinco lições
+- [x] Trilha interativa, com progresso salvo e lições liberadas em ordem
 - [x] Módulo 2 bloqueado, com aviso de "Lança em breve"
 - [x] Perfil com foto e redes sociais
 - [x] Aba de troféus, com o primeiro já conquistável
-- [ ] Lições do módulo 1
 - [ ] Quizzes com feedback explicativo
-- [ ] Progresso salvo e desbloqueio de módulos
+- [ ] Desbloqueio do módulo 2 pelo desempenho no quiz
 - [ ] Desafios, níveis e os demais troféus
 - [ ] Avaliação técnica: testes funcionais, inspeção heurística e checklist de requisitos
 
@@ -133,7 +133,8 @@ lib/
 ├── app.dart         configuração e nome do app
 ├── interface/       telas, componentes e tema
 │   ├── acesso/      login e criar conta
-│   ├── inicio/      trilha de módulos
+│   ├── inicio/      trilha de módulos e lições
+│   ├── licao/       páginas de cada lição
 │   └── perfil/      perfil, edição e troféus
 ├── dominio/         modelos e regras de negócio
 └── dados/           banco local, contas e conteúdo da trilha
@@ -142,10 +143,14 @@ lib/
 | Tecnologia | Uso | Situação |
 | --- | --- | --- |
 | Flutter e Dart | Interface e lógica do app | Em uso |
-| SQLite e Drift | Contas, sessão, perfil e troféus | Em uso |
-| SQLite e Drift | Conteúdo, respostas e progresso | Planejado |
+| SQLite e Drift | Contas, sessão, perfil, troféus e progresso | Em uso |
+| SQLite e Drift | Conteúdo das trilhas e respostas dos quizzes | Planejado |
 
 O protótipo é pensado para funcionar **offline**, sem servidor. Autenticação remota e sincronização entre dispositivos estão fora do escopo do TCC.
+
+### Conteúdo das lições
+
+Os textos do módulo 1 são adaptados do [Guia de Atividade Física para a População Brasileira](https://bvsms.saude.gov.br/bvs/publicacoes/guia_atividade_fisica_populacao_brasileira.pdf) (Ministério da Saúde, 2021). Cada lição mostra a fonte e a página na última tela.
 
 ### Contas e senhas
 
