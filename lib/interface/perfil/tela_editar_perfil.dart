@@ -32,6 +32,7 @@ class TelaEditarPerfil extends StatefulWidget {
 class _TelaEditarPerfilState extends State<TelaEditarPerfil>
     with EnvioDeFormulario {
   late final _nome = TextEditingController(text: widget.conta.nome);
+  late final _email = TextEditingController(text: widget.conta.email);
   late final _links = {
     for (final rede in RedeSocial.values)
       rede: TextEditingController(text: widget.conta.redes[rede]),
@@ -41,6 +42,7 @@ class _TelaEditarPerfilState extends State<TelaEditarPerfil>
   @override
   void dispose() {
     _nome.dispose();
+    _email.dispose();
     for (final controlador in _links.values) {
       controlador.dispose();
     }
@@ -53,6 +55,7 @@ class _TelaEditarPerfilState extends State<TelaEditarPerfil>
         if (controlador.text.trim().isNotEmpty) rede: controlador.text.trim(),
     };
     return _nome.text.trim() != widget.conta.nome ||
+        normalizarEmail(_email.text) != widget.conta.email ||
         !identical(_foto, widget.conta.foto) ||
         !mapEquals(textos, widget.conta.redes);
   }
@@ -79,6 +82,7 @@ class _TelaEditarPerfilState extends State<TelaEditarPerfil>
       final conta = await widget.contas.atualizarPerfil(
         widget.conta.id,
         nome: _nome.text,
+        email: _email.text,
         foto: _foto,
         redes: {
           for (final MapEntry(key: rede, value: controlador) in _links.entries)
@@ -169,6 +173,19 @@ class _TelaEditarPerfilState extends State<TelaEditarPerfil>
                         textCapitalization: TextCapitalization.words,
                         textInputAction: TextInputAction.next,
                         validator: validarNome,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _email,
+                        decoration: const InputDecoration(
+                          labelText: 'E-mail',
+                          helperText: 'É com ele que você entra no app.',
+                          prefixIcon: Icon(Icons.mail_outline),
+                        ),
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        autocorrect: false,
+                        validator: validarEmail,
                       ),
                       const SizedBox(height: 28),
                       Text(

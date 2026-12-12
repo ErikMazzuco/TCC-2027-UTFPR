@@ -106,10 +106,11 @@ void main() {
     await esperar(tester, find.text('Olá, Ana!'));
     await sair(tester);
 
-    await tester.enterText(campo('E-mail'), 'ana@email.com');
+    // O e-mail já vem preenchido depois de sair.
+    expect(find.text('ana@email.com'), findsOneWidget);
     await tester.enterText(campo('Senha'), 'errada');
     await tocar(tester, find.widgetWithText(FilledButton, 'Entrar'));
-    await esperar(tester, find.text('E-mail ou senha incorretos.'));
+    await esperar(tester, find.text('Senha incorreta.'));
 
     await tester.enterText(campo('Senha'), 'senha-a1');
     await tocar(tester, find.widgetWithText(FilledButton, 'Entrar'));

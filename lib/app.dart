@@ -24,13 +24,20 @@ class _AppState extends State<App> {
   late Future<void> _abertura = _abrir();
   Conta? _conta;
 
+  /// Preenche o login depois de sair, para a pessoa só digitar a senha.
+  String? _ultimoEmail;
+
   Future<void> _abrir() async {
     _conta = await widget.contas.contaAtual();
   }
 
   Future<void> _sair() async {
     await widget.contas.sair();
-    if (mounted) setState(() => _conta = null);
+    if (!mounted) return;
+    setState(() {
+      _ultimoEmail = _conta?.email;
+      _conta = null;
+    });
   }
 
   @override
@@ -54,6 +61,7 @@ class _AppState extends State<App> {
           if (conta == null) {
             return TelaLogin(
               contas: widget.contas,
+              emailInicial: _ultimoEmail,
               aoEntrar: (conta) => setState(() => _conta = conta),
             );
           }

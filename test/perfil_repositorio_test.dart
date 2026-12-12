@@ -7,6 +7,7 @@ import 'package:plataforma_fitness/dados/banco/banco.dart';
 import 'package:plataforma_fitness/dados/conquistas_repositorio.dart';
 import 'package:plataforma_fitness/dados/contas_repositorio.dart';
 import 'package:plataforma_fitness/dominio/conquista.dart';
+import 'package:plataforma_fitness/dominio/conta.dart';
 import 'package:plataforma_fitness/dominio/rede_social.dart';
 
 /// Estrutura da versão 1 do banco, com uma conta conectada.
@@ -41,6 +42,7 @@ void main() {
     await contas.atualizarPerfil(
       ana.id,
       nome: 'Ana Lima',
+      email: 'ana@email.com',
       foto: Uint8List.fromList([1, 2, 3]),
       redes: {
         RedeSocial.github: 'https://github.com/ana',
@@ -55,6 +57,7 @@ void main() {
     await contas.atualizarPerfil(
       ana.id,
       nome: 'Ana Lima',
+      email: 'ana@email.com',
       foto: null,
       redes: {RedeSocial.github: 'https://github.com/outra'},
     );
@@ -62,6 +65,38 @@ void main() {
     expect(depois.foto, isNull);
     expect(depois.redes, {RedeSocial.github: 'https://github.com/outra'});
   });
+
+  test(
+    'corrigir o e-mail muda o login, sem repetir o de outra conta',
+    () async {
+      await contas.criar(
+        nome: 'Bia',
+        email: 'bia@email.com',
+        senha: 'senha-b2',
+      );
+      final ana = await contas.criar(
+        nome: 'Ana',
+        email: 'anna@email.com',
+        senha: 'senha-a1',
+      );
+      Future<void> mudarPara(String email) => contas.atualizarPerfil(
+        ana.id,
+        nome: 'Ana',
+        email: email,
+        foto: null,
+        redes: {},
+      );
+
+      await expectLater(mudarPara('BIA@email.com'), throwsA(isA<ErroConta>()));
+      await mudarPara('ana@email.com');
+      await contas.sair();
+      final entrou = await contas.entrar(
+        email: 'ana@email.com',
+        senha: 'senha-a1',
+      );
+      expect(entrou.id, ana.id);
+    },
+  );
 
   test('troféu é ganho uma vez só e pertence a uma conta', () async {
     final ana = await contas.criar(
@@ -96,6 +131,7 @@ void main() {
     final alterada = await repositorio.atualizarPerfil(
       ana.id,
       nome: 'Ana',
+      email: 'ana@email.com',
       foto: Uint8List.fromList([9]),
       redes: {RedeSocial.site: 'https://ana.dev'},
     );

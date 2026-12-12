@@ -66,14 +66,19 @@ void main() {
     await criarAna();
     await contas.sair();
 
-    const recusa = 'E-mail ou senha incorretos.';
     await expectLater(
       contas.entrar(email: 'ana@email.com', senha: 'errada'),
-      falhaCom(recusa),
+      falhaCom('Senha incorreta.'),
     );
     await expectLater(
       contas.entrar(email: 'ninguem@email.com', senha: 'senha-a1'),
-      falhaCom(recusa),
+      throwsA(
+        isA<ErroConta>().having(
+          (e) => e.mensagem,
+          'mensagem',
+          contains('Não há conta com este e-mail'),
+        ),
+      ),
     );
     expect(await contas.contaAtual(), isNull);
 

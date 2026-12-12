@@ -9,6 +9,10 @@ import 'protetor_senha.dart';
 class ContasRepositorio {
   ContasRepositorio(this._banco);
 
+  static const _emailRepetido = ErroConta(
+    'Já existe uma conta com este e-mail.',
+  );
+
   final Banco _banco;
 
   Future<Conta?> contaAtual() async {
@@ -29,9 +33,7 @@ class ContasRepositorio {
     required String senha,
   }) async {
     final emailNormalizado = normalizarEmail(email);
-    if (await _buscar(emailNormalizado) != null) {
-      throw const ErroConta('Já existe uma conta com este e-mail.');
-    }
+    if (await _buscar(emailNormalizado) != null) throw _emailRepetido;
 
     final protegida = await protegerSenha(senha);
     return _banco.transaction(() async {
@@ -53,14 +55,19 @@ class ContasRepositorio {
 
   Future<Conta> entrar({required String email, required String senha}) async {
     final usuario = await _buscar(normalizarEmail(email));
-    final correta =
-        usuario != null &&
-        await senhaConfere(senha, (
-          hash: usuario.hashSenha,
-          sal: usuario.salSenha,
-          esquema: usuario.esquemaSenha,
-        ));
-    if (!correta) throw const ErroConta('E-mail ou senha incorretos.');
+    // As contas são só deste aparelho, então dizer qual dos dois está errado
+    // ajuda a pessoa sem expor nada a desconhecidos.
+    if (usuario == null) {
+      throw const ErroConta(
+        'Não há conta com este e-mail neste aparelho. Confira se digitou certo.',
+      );
+    }
+    final correta = await senhaConfere(senha, (
+      hash: usuario.hashSenha,
+      sal: usuario.salSenha,
+      esquema: usuario.esquemaSenha,
+    ));
+    if (!correta) throw const ErroConta('Senha incorreta.');
 
     await _conectar(usuario.id);
     return _paraConta(usuario);
@@ -70,15 +77,24 @@ class ContasRepositorio {
   Future<Conta> atualizarPerfil(
     int contaId, {
     required String nome,
+    required String email,
     required Uint8List? foto,
     required Map<RedeSocial, String> redes,
   }) {
+    final emailNormalizado = normalizarEmail(email);
     return _banco.transaction(() async {
+      final dono = await _buscar(emailNormalizado);
+      if (dono != null && dono.id != contaId) throw _emailRepetido;
+
       final alteradas =
           await (_banco.update(
             _banco.usuarios,
           )..where((u) => u.id.equals(contaId))).writeReturning(
-            UsuariosCompanion(nome: Value(nome.trim()), foto: Value(foto)),
+            UsuariosCompanion(
+              nome: Value(nome.trim()),
+              email: Value(emailNormalizado),
+              foto: Value(foto),
+            ),
           );
       await (_banco.delete(
         _banco.redesSociais,

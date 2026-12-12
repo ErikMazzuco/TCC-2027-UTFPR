@@ -81,8 +81,13 @@ Você precisa do [Flutter](https://docs.flutter.dev/get-started/install) (versã
 git clone https://github.com/ErikMazzuco/TCC-2027-UTFPR.git
 cd TCC-2027-UTFPR
 flutter pub get
-flutter run -d chrome
+.\rodar.bat
 ```
+
+> [!IMPORTANT]
+> No Windows, prefira o `rodar.bat` ao `flutter run -d chrome`. O Flutter abre o Chrome com um perfil temporário, e as contas criadas podem sumir quando o terminal é fechado. O `rodar.bat` guarda tudo na pasta `.perfil-chrome`, que não vai para o Git.
+
+No macOS ou no Linux, use `flutter run -d chrome` e encerre com `q`.
 
 > [!TIP]
 > Com o app aberto, aperte `r` no terminal para ver suas mudanças na hora e `q` para sair.

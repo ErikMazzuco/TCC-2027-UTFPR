@@ -53,3 +53,6 @@ app.*.map.json
 *.keystore
 key.properties
 .claude/settings.local.json
+
+# Contas usadas ao testar no Chrome (rodar.bat)
+/.perfil-chrome/

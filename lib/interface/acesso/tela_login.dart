@@ -8,17 +8,23 @@ import 'estrutura_acesso.dart';
 import 'tela_criar_conta.dart';
 
 class TelaLogin extends StatefulWidget {
-  const TelaLogin({super.key, required this.contas, required this.aoEntrar});
+  const TelaLogin({
+    super.key,
+    required this.contas,
+    required this.aoEntrar,
+    this.emailInicial,
+  });
 
   final ContasRepositorio contas;
   final ValueChanged<Conta> aoEntrar;
+  final String? emailInicial;
 
   @override
   State<TelaLogin> createState() => _TelaLoginState();
 }
 
 class _TelaLoginState extends State<TelaLogin> with EnvioDeFormulario {
-  final _email = TextEditingController();
+  late final _email = TextEditingController(text: widget.emailInicial);
   final _senha = TextEditingController();
 
   @override
