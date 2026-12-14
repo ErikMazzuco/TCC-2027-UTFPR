@@ -224,3 +224,14 @@ Excelente. Agora, preciso que você crie uma branch para tudo que fizemos, faça
 - Branch `everton/revisao-orientacao-tcc` criada a partir de `main`.
 - Regras de governança (1 Issue por funcionalidade/ajuste/correção/mudança, manutenção do `CHANGELOG.md` e envio de atualizações semanais ao orientador) registradas em [AGENTS.md](../../AGENTS.md), [CLAUDE.md](../../CLAUDE.md), [CHANGELOG.md](../../CHANGELOG.md) e no documento de orientações [orientacoes-para-erik.md](orientacoes-para-erik.md).
 - Commit e push realizados na branch `everton/revisao-orientacao-tcc`.
+
+---
+
+## Prompt 15 — 2026-12-14 11:22
+
+```text
+Gere uma versão PDF das orientações
+```
+
+**Resultado:**
+- Gerado o PDF diagramado em `docs/everton/orientacoes-para-erik.pdf` (5 páginas A4 com cabeçalho institucional UTFPR/FitTrilha, emblema oficial, blocos de código, callouts e tabela de rastreabilidade) a partir de `docs/everton/orientacoes-para-erik.md`, validado visualmente e publicado na branch `everton/revisao-orientacao-tcc`.
