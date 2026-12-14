@@ -3,14 +3,16 @@ import 'dart:ui' as ui;
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:plataforma_fitness/app.dart';
 import 'package:plataforma_fitness/dados/banco/banco.dart';
 import 'package:plataforma_fitness/dados/conquistas_repositorio.dart';
 import 'package:plataforma_fitness/dados/contas_repositorio.dart';
 import 'package:plataforma_fitness/dados/progresso_repositorio.dart';
+import 'package:plataforma_fitness/dados/trilha_inicial.dart';
 import 'package:plataforma_fitness/dominio/rede_social.dart';
+import 'package:plataforma_fitness/interface/inicio/detalhes_modulo.dart';
 import 'package:plataforma_fitness/interface/perfil/foto.dart';
 import 'package:plataforma_fitness/interface/perfil/tela_editar_perfil.dart';
 
@@ -19,6 +21,11 @@ late ConquistasRepositorio conquistas;
 late ProgressoRepositorio progresso;
 
 Finder campo(String rotulo) => find.widgetWithText(TextFormField, rotulo);
+
+Finder aba(String rotulo) => find.descendant(
+  of: find.byType(NavigationBar),
+  matching: find.text(rotulo),
+);
 
 /// Espera o banco e o hash da senha, que rodam fora do relógio do teste.
 Future<void> esperar(WidgetTester tester, Finder alvo) async {
@@ -50,9 +57,27 @@ Future<void> abrir(WidgetTester tester) async {
   );
 }
 
+Future<void> pularOnboardingSeNecessario(WidgetTester tester) async {
+  for (var i = 0; i < 300; i++) {
+    if (find.text('Pular').evaluate().isNotEmpty ||
+        find.text('Primeira vez aqui?').evaluate().isNotEmpty) {
+      break;
+    }
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  await tester.pumpAndSettle();
+  if (find.text('Pular').evaluate().isNotEmpty) {
+    await tocar(tester, find.text('Pular'));
+    await esperar(tester, find.text('Primeira vez aqui?'));
+  }
+}
+
 Future<void> abrirCriarConta(WidgetTester tester) async {
   await abrir(tester);
-  await esperar(tester, find.text('Primeira vez aqui?'));
+  await pularOnboardingSeNecessario(tester);
   await tocar(tester, find.widgetWithText(OutlinedButton, 'Criar conta'));
   await tester.pumpAndSettle();
 }
@@ -60,20 +85,94 @@ Future<void> abrirCriarConta(WidgetTester tester) async {
 Future<void> criarAna(
   WidgetTester tester, {
   String repetir = 'senha-a1',
+  bool aceitarLgpd = true,
 }) async {
   await abrirCriarConta(tester);
   await tester.enterText(campo('Nome'), 'Ana Lima');
   await tester.enterText(campo('E-mail'), 'ana@email.com');
   await tester.enterText(campo('Senha'), 'senha-a1');
   await tester.enterText(campo('Repita a senha'), repetir);
+  if (aceitarLgpd) {
+    await tocar(tester, find.byType(Checkbox));
+  }
   await tocar(tester, find.widgetWithText(FilledButton, 'Criar conta'));
 }
 
-Future<void> sair(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Perfil'));
+Future<void> irParaTrilha(WidgetTester tester) async {
+  await tester.tap(aba('Trilha'));
   await tester.pumpAndSettle();
+}
+
+Future<void> irParaPerfil(WidgetTester tester) async {
+  await tester.tap(aba('Perfil'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> irParaTrofeus(WidgetTester tester) async {
+  await tester.tap(aba('Troféus'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> irParaInicio(WidgetTester tester) async {
+  await tester.tap(aba('Início'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> sair(WidgetTester tester) async {
+  await irParaPerfil(tester);
   await tocar(tester, find.text('Sair da conta'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(TextButton, 'Sair'));
   await esperar(tester, find.text('Primeira vez aqui?'));
+}
+
+/// Passa por todas as páginas da lição aberta e conclui.
+Future<void> concluirLicao(WidgetTester tester) async {
+  while (find.text('Continuar').evaluate().isNotEmpty) {
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(find.text('Concluir lição'));
+}
+
+Future<void> concluirTodasLicoesModulo1(WidgetTester tester) async {
+  final modulo1 = trilhaInicial.first;
+  for (final (i, licao) in modulo1.licoes.indexed) {
+    await tocar(tester, find.text(licao.titulo));
+    await tester.pumpAndSettle();
+    await concluirLicao(tester);
+    await esperar(tester, find.text('${i + 1} de 5 lições concluídas'));
+  }
+}
+
+/// Responde todas as perguntas do quiz; quando [errarPrimeira] é verdadeiro,
+/// erra deliberadamente a pergunta 1 e acerta as demais (4/5).
+Future<void> responderQuizModulo1(
+  WidgetTester tester, {
+  bool errarPrimeira = false,
+}) async {
+  final quiz = trilhaInicial.first.quiz!;
+  for (final (i, pergunta) in quiz.perguntas.indexed) {
+    final indice = errarPrimeira && i == 0
+        ? (pergunta.indiceCorreta == 0 ? 1 : 0)
+        : pergunta.indiceCorreta;
+    await tocar(tester, find.text(pergunta.alternativas[indice].texto));
+    await tester.pumpAndSettle();
+    await tocar(tester, find.text('Confirmar resposta'));
+    await tester.pumpAndSettle();
+
+    if (errarPrimeira && i == 0) {
+      expect(find.text('Vamos revisar este conceito'), findsOneWidget);
+    } else {
+      expect(find.text('Resposta correta!'), findsOneWidget);
+    }
+
+    final rotuloAvancar = i == quiz.perguntas.length - 1
+        ? 'Ver resultado'
+        : 'Próxima pergunta';
+    await tocar(tester, find.text(rotuloAvancar));
+    await tester.pumpAndSettle();
+  }
 }
 
 void main() {
@@ -87,16 +186,65 @@ void main() {
     progresso = ProgressoRepositorio(banco);
   });
 
-  testWidgets('criar conta leva à trilha com os dois módulos', (tester) async {
-    await criarAna(tester);
-    await esperar(tester, find.text('Olá, Ana!'));
+  testWidgets(
+    'primeiro acesso exibe onboarding completo, cabe em celular pequeno e não repete',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 480);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    expect(find.text('Módulo 1'), findsOneWidget);
-    expect(find.text('Módulo 2'), findsOneWidget);
-    expect(find.text('Lança em breve'), findsOneWidget);
-  });
+      await abrir(tester);
+      await esperar(tester, find.text('Aprendizado conceitual'));
 
-  testWidgets('criar conta aponta os campos com problema', (tester) async {
+      await tocar(tester, find.text('Próximo'));
+      await esperar(tester, find.text('Gamificação no seu ritmo'));
+
+      await tocar(tester, find.text('Próximo'));
+      await esperar(tester, find.text('Offline e conforme a LGPD'));
+      await tocar(tester, find.text('Começar'));
+      await esperar(tester, find.text('Primeira vez aqui?'));
+
+      // Reabrir vai direto ao login, sem repetir onboarding.
+      await abrir(tester);
+      await esperar(tester, find.text('Primeira vez aqui?'));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'criar conta leva ao início com navegação livre entre Início, Trilha, Troféus e Perfil',
+    (tester) async {
+      await criarAna(tester);
+      await esperar(tester, find.text('Olá, Ana!'));
+
+      expect(find.text('Nível 1'), findsOneWidget);
+      expect(find.text('Módulo 1'), findsOneWidget);
+      expect(find.text('Módulo 2'), findsOneWidget);
+      expect(find.text('Lança em breve'), findsOneWidget);
+
+      // Entra na trilha pelo botão do Dashboard e volta pelo botão Voltar.
+      await tocar(tester, find.text('Ver trilha completa'));
+      await esperar(tester, find.text('Comece aqui'));
+      await tester.tap(find.byTooltip('Voltar ao início'));
+      await esperar(tester, find.text('Olá, Ana!'));
+
+      // Navegação direta pelas abas inferiores.
+      await irParaTrilha(tester);
+      expect(find.text('Comece aqui'), findsOneWidget);
+      await irParaTrofeus(tester);
+      expect(find.text('0 de 4 conquistados'), findsOneWidget);
+      await irParaPerfil(tester);
+      expect(find.text('Ana Lima'), findsOneWidget);
+      await irParaInicio(tester);
+      expect(find.text('Olá, Ana!'), findsOneWidget);
+    },
+  );
+
+  testWidgets('criar conta aponta campos inválidos e exige consentimento LGPD', (
+    tester,
+  ) async {
     await abrirCriarConta(tester);
     await tester.enterText(campo('E-mail'), 'ana');
     await tester.enterText(campo('Senha'), 'curta');
@@ -107,6 +255,15 @@ void main() {
     expect(find.textContaining('Confira o e-mail'), findsOneWidget);
     expect(find.text('Use pelo menos 8 caracteres'), findsOneWidget);
     expect(find.text('As senhas não são iguais'), findsOneWidget);
+    expect(
+      find.textContaining('Aceite o Aviso de Privacidade (LGPD)'),
+      findsOneWidget,
+    );
+
+    // Permite ler o Aviso de Privacidade completo antes de aceitar.
+    await tocar(tester, find.text('Ler Aviso de Privacidade'));
+    await esperar(tester, find.text('Aviso de Privacidade'));
+    expect(find.textContaining('Lei nº 13.709/2018'), findsOneWidget);
   });
 
   testWidgets('sair, errar a senha e entrar de novo', (tester) async {
@@ -133,7 +290,9 @@ void main() {
     await esperar(tester, find.text('Olá, Ana!'));
   });
 
-  testWidgets('módulo 1 abre e módulo 2 está bloqueado', (tester) async {
+  testWidgets('módulo 1 abre detalhes com aviso educativo e módulo 2 bloqueado', (
+    tester,
+  ) async {
     await criarAna(tester);
     await esperar(tester, find.text('Olá, Ana!'));
 
@@ -144,6 +303,13 @@ void main() {
     await tocar(tester, find.text('Módulo 1'));
     await tester.pumpAndSettle();
     expect(find.text('Objetivo'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(DetalhesModulo),
+        matching: find.textContaining('Não substitui a orientação'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('telas de acesso cabem em celular pequeno', (tester) async {
@@ -157,11 +323,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('editar o perfil atualiza o perfil e a trilha', (tester) async {
+  testWidgets('editar o perfil atualiza o perfil e o início', (tester) async {
     await criarAna(tester);
     await esperar(tester, find.text('Olá, Ana!'));
-    await tester.tap(find.byTooltip('Perfil'));
-    await tester.pumpAndSettle();
+    await irParaPerfil(tester);
     await tocar(tester, find.text('Adicionar redes'));
     await tester.pumpAndSettle();
 
@@ -176,16 +341,42 @@ void main() {
     await esperar(tester, find.text('Bia Souza'));
     expect(find.text('github.com/bia'), findsOneWidget);
 
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await irParaInicio(tester);
     expect(find.text('Olá, Bia!'), findsOneWidget);
+  });
+
+  testWidgets('central LGPD permite exportar dados e excluir conta local', (
+    tester,
+  ) async {
+    await criarAna(tester);
+    await esperar(tester, find.text('Olá, Ana!'));
+
+    await irParaPerfil(tester);
+    await tocar(tester, find.text('Privacidade e dados (LGPD)'));
+    await esperar(tester, find.text('Resumo dos seus dados neste aparelho'));
+    expect(find.textContaining('Registrado em'), findsOneWidget);
+
+    await tocar(tester, find.text('Exportar meus dados (JSON)'));
+    await esperar(tester, find.text('Seus dados (JSON)'));
+    await tocar(tester, find.text('Fechar'));
+    await tester.pumpAndSettle();
+
+    await tocar(tester, find.text('Excluir minha conta e dados'));
+    await esperar(tester, find.text('Excluir conta e dados?'));
+    await tocar(tester, find.text('Excluir definitivamente'));
+    await esperar(tester, find.text('Primeira vez aqui?'));
+
+    // Tentar entrar de novo confirma que a conta foi apagada do aparelho.
+    await tester.enterText(campo('E-mail'), 'ana@email.com');
+    await tester.enterText(campo('Senha'), 'senha-a1');
+    await tocar(tester, find.widgetWithText(FilledButton, 'Entrar'));
+    await esperar(tester, find.textContaining('Não há conta com este e-mail'));
   });
 
   testWidgets('voltar com alterações pede confirmação', (tester) async {
     await criarAna(tester);
     await esperar(tester, find.text('Olá, Ana!'));
-    await tester.tap(find.byTooltip('Perfil'));
-    await tester.pumpAndSettle();
+    await irParaPerfil(tester);
     await tester.tap(find.byTooltip('Editar perfil'));
     await tester.pumpAndSettle();
 
@@ -202,12 +393,9 @@ void main() {
   testWidgets('abrir o módulo 1 dá o troféu, e só uma vez', (tester) async {
     await criarAna(tester);
     await esperar(tester, find.text('Olá, Ana!'));
-    await tester.tap(find.byTooltip('Perfil'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Troféus'));
+    await irParaTrofeus(tester);
     await esperar(tester, find.text('0 de 4 conquistados'));
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await irParaInicio(tester);
 
     await tocar(tester, find.text('Módulo 1'));
     await tester.pumpAndSettle();
@@ -218,9 +406,8 @@ void main() {
     await esperar(tester, find.text('1 de 4 conquistados'));
     expect(find.textContaining('Conquistado em'), findsOneWidget);
     expect(aviso, findsNothing);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
 
+    await irParaInicio(tester);
     await tocar(tester, find.text('Módulo 1'));
     await tester.pumpAndSettle();
     await tester.tapAt(const Offset(10, 10));
@@ -288,36 +475,28 @@ void main() {
     });
   });
 
-  testWidgets('perfil cabe em celular pequeno', (tester) async {
+  testWidgets('perfil e troféus cabem em celular pequeno', (tester) async {
     tester.view.physicalSize = const Size(320, 480);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
     await criarAna(tester);
     await esperar(tester, find.text('Olá, Ana!'));
-    await tester.tap(find.byTooltip('Perfil'));
-    await tester.pumpAndSettle();
-    await tocar(tester, find.text('Troféus'));
+    await irParaTrofeus(tester);
     await esperar(tester, find.text('0 de 4 conquistados'));
+    await irParaPerfil(tester);
     await tester.tap(find.byTooltip('Editar perfil'));
     await tester.pumpAndSettle();
     expect(campo(RedeSocial.site.nome), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  /// Passa por todas as páginas da lição aberta e conclui.
-  Future<void> concluirLicao(WidgetTester tester) async {
-    while (find.text('Continuar').evaluate().isNotEmpty) {
-      await tester.tap(find.text('Continuar'));
-      await tester.pumpAndSettle();
-    }
-    await tester.tap(find.text('Concluir lição'));
-  }
-
-  testWidgets('concluir uma lição libera a próxima e fica salvo', (
+  testWidgets('concluir uma lição libera a próxima, exibe síntese e fica salvo', (
     tester,
   ) async {
     await criarAna(tester);
+    await esperar(tester, find.text('Olá, Ana!'));
+    await irParaTrilha(tester);
     await esperar(tester, find.text('Comece aqui'));
 
     await tocar(tester, find.text('Onde ela acontece'));
@@ -329,8 +508,24 @@ void main() {
 
     await tocar(tester, find.text('O que é atividade física'));
     await tester.pumpAndSettle();
+    expect(find.text('Objetivo desta lição'), findsOneWidget);
     expect(find.text('Corpo em movimento'), findsOneWidget);
-    await concluirLicao(tester);
+    expect(find.text('1/3'), findsOneWidget);
+
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    // Na página 2, tentar fechar pede confirmação (prevenção de erros).
+    await tester.tap(find.byTooltip('Fechar lição'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sair da lição?'), findsOneWidget);
+    await tester.tap(find.text('Continuar lendo'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Para lembrar'), findsOneWidget);
+    await tester.tap(find.text('Concluir lição'));
+
     await esperar(tester, find.text('1 de 5 lições concluídas'));
     expect(find.text('Concluída'), findsOneWidget);
     expect(find.text('Continue aqui'), findsOneWidget);
@@ -346,42 +541,87 @@ void main() {
     await esperar(tester, find.text('1 de 5 lições concluídas'));
   });
 
-  testWidgets('dá para terminar todas as lições do módulo', (tester) async {
-    await criarAna(tester);
-    await esperar(tester, find.text('Comece aqui'));
-    for (final (i, titulo) in [
-      'O que é atividade física',
-      'Onde ela acontece',
-      'Leve, moderada ou vigorosa',
-      'O que é exercício físico',
-      'As capacidades físicas',
-    ].indexed) {
-      await tocar(tester, find.text(titulo));
+  testWidgets(
+    'terminar lições libera quiz com feedback explicativo, troféus e persistência',
+    (tester) async {
+      await criarAna(tester);
+      await esperar(tester, find.text('Olá, Ana!'));
+      await irParaTrilha(tester);
+      await esperar(tester, find.text('Comece aqui'));
+
+      // Quiz fica bloqueado antes de concluir todas as lições.
+      await tocar(tester, find.text('Quiz do módulo'));
+      await esperar(
+        tester,
+        find.text('Conclua todas as lições do módulo para liberar o quiz.'),
+      );
+
+      await concluirTodasLicoesModulo1(tester);
+      expect(find.text('Concluída'), findsNWidgets(5));
+      expect(find.text('Responder agora'), findsOneWidget);
+
+      await tocar(tester, find.text('Quiz do módulo'));
       await tester.pumpAndSettle();
-      await concluirLicao(tester);
-      await esperar(tester, find.text('${i + 1} de 5 lições concluídas'));
-    }
 
-    expect(find.text('Concluída'), findsNWidgets(5));
-    await tocar(tester, find.text('Quiz do módulo'));
-    await esperar(tester, find.text('O quiz deste módulo chega em breve.'));
-  });
+      // Primeira tentativa: erra a primeira (4/5 -> aprovado com revisão).
+      await responderQuizModulo1(tester, errarPrimeira: true);
+      await esperar(tester, find.text('Módulo concluído!'));
+      expect(find.text('Você acertou 4 de 5 perguntas.'), findsOneWidget);
+      expect(find.text('Vale revisar na trilha'), findsOneWidget);
+      expect(find.text('O que é atividade física'), findsOneWidget);
 
-  testWidgets('trilha e lição cabem em celular pequeno com letra grande', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 480);
-    tester.view.devicePixelRatio = 1;
-    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
-    addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      // Refaz o quiz e gabarita (5/5).
+      await tocar(tester, find.text('Refazer quiz'));
+      await tester.pumpAndSettle();
+      await responderQuizModulo1(tester, errarPrimeira: false);
+      await esperar(tester, find.text('Excelente domínio!'));
+      expect(find.text('Você acertou 5 de 5 perguntas.'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget); // 2 tentativas salvas
 
-    await criarAna(tester);
-    await esperar(tester, find.text('Comece aqui'));
-    await tocar(tester, find.text('Comece aqui'));
-    await tester.pumpAndSettle();
-    await concluirLicao(tester);
-    await esperar(tester, find.text('Continue aqui'));
-    expect(tester.takeException(), isNull);
-  });
+      await tocar(tester, find.text('Voltar para a trilha'));
+      await esperar(tester, find.text('Aprovado (5/5)'));
+      expect(find.text('Quiz 5/5'), findsOneWidget);
+
+      // Volta ao início em 1 toque e vê o Nível 4 atualizado.
+      await tester.tap(find.byTooltip('Voltar ao início'));
+      await esperar(tester, find.text('Nível 4'));
+
+      // Todos os 4 troféus conquistados e salvos na aba Troféus.
+      await irParaTrofeus(tester);
+      await esperar(tester, find.text('4 de 4 conquistados'));
+
+      // Reabrir o app abre no Início (não fica preso na trilha) preservando tudo.
+      await abrir(tester);
+      await esperar(tester, find.text('Olá, Ana!'));
+      expect(find.text('Nível 4'), findsOneWidget);
+      await irParaTrilha(tester);
+      await esperar(tester, find.text('Aprovado (5/5)'));
+    },
+  );
+
+  testWidgets(
+    'início, trilha, lição e quiz cabem em celular pequeno com letra grande',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 480);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await criarAna(tester);
+      await esperar(tester, find.text('Olá, Ana!'));
+      await irParaTrilha(tester);
+      await esperar(tester, find.text('Comece aqui'));
+      await concluirTodasLicoesModulo1(tester);
+      await tocar(tester, find.text('Quiz do módulo'));
+      await tester.pumpAndSettle();
+      await responderQuizModulo1(tester);
+      await esperar(tester, find.text('Excelente domínio!'));
+      await tocar(tester, find.text('Voltar para a trilha'));
+      await esperar(tester, find.text('Aprovado (5/5)'));
+      await irParaInicio(tester);
+      await esperar(tester, find.text('Olá, Ana!'));
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

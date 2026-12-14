@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../dados/contas_repositorio.dart';
 import '../../dominio/conta.dart';
 import '../formulario.dart';
+import '../onboarding/tela_onboarding.dart';
+import '../privacidade/tela_privacidade.dart';
 import 'campo_senha.dart';
 import 'estrutura_acesso.dart';
 import 'tela_criar_conta.dart';
@@ -53,6 +55,23 @@ class _TelaLoginState extends State<TelaLogin> with EnvioDeFormulario {
     if (conta != null && mounted) widget.aoEntrar(conta);
   }
 
+  void _abrirPrivacidade() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const TelaPrivacidade.aviso()),
+    );
+  }
+
+  void _reverOnboarding() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => TelaOnboarding(
+          rotuloFinal: 'Voltar ao login',
+          aoConcluir: () => Navigator.of(context).pop(),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return EstruturaAcesso(
@@ -60,6 +79,7 @@ class _TelaLoginState extends State<TelaLogin> with EnvioDeFormulario {
       descricao: 'Acesse sua trilha de aprendizagem.',
       formulario: Form(
         key: formulario,
+        autovalidateMode: modoValidacao,
         child: AutofillGroup(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -97,6 +117,21 @@ class _TelaLoginState extends State<TelaLogin> with EnvioDeFormulario {
               OutlinedButton(
                 onPressed: enviando ? null : _criarConta,
                 child: const Text('Criar conta'),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 4,
+                children: [
+                  TextButton(
+                    onPressed: enviando ? null : _reverOnboarding,
+                    child: const Text('Conhecer o app'),
+                  ),
+                  TextButton(
+                    onPressed: enviando ? null : _abrirPrivacidade,
+                    child: const Text('Privacidade (LGPD)'),
+                  ),
+                ],
               ),
             ],
           ),

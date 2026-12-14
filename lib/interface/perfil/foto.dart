@@ -18,37 +18,45 @@ Future<Uint8List?> escolherFotoDoAparelho() async {
 /// localização de onde a foto foi tirada, não vão junto. Lança uma exceção se
 /// o arquivo não for uma imagem.
 Future<Uint8List> prepararFoto(Uint8List original) async {
-  final buffer = await ui.ImmutableBuffer.fromUint8List(original);
-  final codec = await ui.instantiateImageCodecWithSize(
-    buffer,
-    getTargetSize: (largura, altura) {
-      final escala = min(1, _lado / min(largura, altura));
-      return ui.TargetImageSize(
-        width: max(1, (largura * escala).round()),
-        height: max(1, (altura * escala).round()),
-      );
-    },
-  );
-  final imagem = (await codec.getNextFrame()).image;
-  final menor = min(imagem.width, imagem.height).toDouble();
+  ui.ImmutableBuffer? buffer;
+  ui.Codec? codec;
+  ui.Image? imagem;
+  ui.Image? quadrada;
+  try {
+    buffer = await ui.ImmutableBuffer.fromUint8List(original);
+    codec = await ui.instantiateImageCodecWithSize(
+      buffer,
+      getTargetSize: (largura, altura) {
+        final escala = min(1.0, _lado / min(largura, altura));
+        return ui.TargetImageSize(
+          width: max(1, (largura * escala).round()),
+          height: max(1, (altura * escala).round()),
+        );
+      },
+    );
+    imagem = (await codec.getNextFrame()).image;
+    final menor = min(imagem.width, imagem.height).toDouble();
 
-  final gravador = ui.PictureRecorder();
-  ui.Canvas(gravador).drawImageRect(
-    imagem,
-    ui.Rect.fromLTWH(
-      (imagem.width - menor) / 2,
-      (imagem.height - menor) / 2,
-      menor,
-      menor,
-    ),
-    ui.Rect.fromLTWH(0, 0, _lado.toDouble(), _lado.toDouble()),
-    ui.Paint()..filterQuality = ui.FilterQuality.medium,
-  );
-  final quadrada = await gravador.endRecording().toImage(_lado, _lado);
-  final png = await quadrada.toByteData(format: ui.ImageByteFormat.png);
-
-  imagem.dispose();
-  quadrada.dispose();
-  codec.dispose();
-  return png!.buffer.asUint8List();
+    final gravador = ui.PictureRecorder();
+    ui.Canvas(gravador).drawImageRect(
+      imagem,
+      ui.Rect.fromLTWH(
+        (imagem.width - menor) / 2,
+        (imagem.height - menor) / 2,
+        menor,
+        menor,
+      ),
+      ui.Rect.fromLTWH(0, 0, _lado.toDouble(), _lado.toDouble()),
+      ui.Paint()..filterQuality = ui.FilterQuality.medium,
+    );
+    quadrada = await gravador.endRecording().toImage(_lado, _lado);
+    final png = await quadrada.toByteData(format: ui.ImageByteFormat.png);
+    return png!.buffer.asUint8List();
+  } finally {
+    quadrada?.dispose();
+    imagem?.dispose();
+    codec?.dispose();
+    // instantiateImageCodecWithSize assume a posse do buffer quando tem sucesso.
+    if (codec == null) buffer?.dispose();
+  }
 }

@@ -1,0 +1,122 @@
+import 'dart:convert';
+
+import 'conquista.dart';
+import 'conta.dart';
+import 'quiz.dart';
+
+/// Versão vigente do Aviso de Privacidade registrado no consentimento (LGPD).
+const versaoAvisoPrivacidade = '1.0 (2026)';
+
+/// Seção estruturada do Aviso de Privacidade em linguagem clara (Art. 6º LGPD).
+class SecaoPrivacidade {
+  const SecaoPrivacidade({required this.titulo, required this.conteudo});
+
+  final String titulo;
+  final String conteudo;
+}
+
+/// Conteúdo do Aviso de Privacidade adequado à Lei nº 13.709/2018 (LGPD)
+/// para um protótipo educacional offline.
+const secoesPrivacidadeLgpd = <SecaoPrivacidade>[
+  SecaoPrivacidade(
+    titulo: '1. Finalidade e contexto acadêmico',
+    conteudo:
+        'O FitTrilha é um protótipo educacional gamificado desenvolvido como '
+        'Trabalho de Conclusão de Curso (TCC) em Ciência da Computação na '
+        'UTFPR — Câmpus Medianeira. Seu propósito é exclusivamente apoiar o '
+        'aprendizado introdutório de conceitos fitness, sem substituir '
+        'orientação individual de profissionais habilitados.',
+  ),
+  SecaoPrivacidade(
+    titulo: '2. Dados pessoais tratados e finalidade (Art. 6º)',
+    conteudo:
+        '• Nome: exibir sua saudação e identificar seu perfil no aplicativo.\n'
+        '• E-mail: identificar sua conta local para entrada no aplicativo.\n'
+        '• Senha: nunca é armazenada em texto puro; guardamos apenas um hash '
+        'criptográfico com sal aleatório (Argon2id ou PBKDF2).\n'
+        '• Foto de perfil (opcional): exibida no seu perfil; é recortada e '
+        'redesenhada localmente para remover metadados ocultos (como localização).\n'
+        '• Links de redes sociais (opcionais): exibidos apenas quando você '
+        'escolhe informá-los.\n'
+        '• Progresso, quizzes e troféus: registrar sua evolução educacional '
+        'individual na trilha.',
+  ),
+  SecaoPrivacidade(
+    titulo: '3. Armazenamento 100% local e offline',
+    conteudo:
+        'Todos os dados ficam armazenados exclusivamente no banco SQLite local '
+        'deste aparelho (ou navegador). O aplicativo não envia dados para '
+        'servidores externos, não compartilha informações com terceiros e não '
+        'utiliza rastreadores de publicidade ou analytics remotos.',
+  ),
+  SecaoPrivacidade(
+    titulo: '4. Base legal e consentimento (Art. 7º, I e Art. 8º)',
+    conteudo:
+        'O tratamento dos seus dados ocorre mediante seu consentimento livre, '
+        'informado e inequívoco fornecido no momento da criação da conta. '
+        'Registramos localmente a data e a versão deste aviso aceitas por você.',
+  ),
+  SecaoPrivacidade(
+    titulo: '5. Seus direitos como titular (Art. 18 da LGPD)',
+    conteudo:
+        'A qualquer momento, na tela Perfil > Privacidade e dados (LGPD), você '
+        'pode:\n'
+        '• Consultar quais dados estão armazenados neste aparelho;\n'
+        '• Corrigir seu nome, e-mail, foto ou redes sociais;\n'
+        '• Exportar uma cópia estruturada (JSON) dos seus dados;\n'
+        '• Revogar o consentimento e excluir definitivamente sua conta e todo '
+        'o histórico salvo neste aparelho.',
+  ),
+];
+
+/// Gera uma cópia estruturada em JSON dos dados pessoais e educacionais da
+/// conta para atender ao direito de acesso e portabilidade (Art. 18, II e V).
+///
+/// Credenciais sensíveis (hash e sal de senha) nunca são incluídas.
+String gerarExportacaoDadosLgpd({
+  required Conta conta,
+  required Set<String> licoesConcluidas,
+  required Map<String, ResultadoQuiz> resultadosQuiz,
+  required Map<Conquista, DateTime> conquistas,
+}) {
+  final dados = <String, Object?>{
+    'aplicativo': 'FitTrilha',
+    'exportadoEm': DateTime.now().toIso8601String(),
+    'versaoPrivacidadeVigente': versaoAvisoPrivacidade,
+    'conta': {
+      'nome': conta.nome,
+      'email': conta.email,
+      'possuiFoto': conta.foto != null,
+      'redesSociais': {
+        for (final entry in conta.redes.entries) entry.key.name: entry.value,
+      },
+      'consentimentoLgpd': {
+        'registradoEm': conta.consentimentoLgpdEm?.toIso8601String(),
+        'versaoAviso': conta.versaoPrivacidade,
+      },
+    },
+    'progressoEducacional': {
+      'licoesConcluidas': licoesConcluidas.toList()..sort(),
+      'quizzes': [
+        for (final r in resultadosQuiz.values)
+          {
+            'quizId': r.quizId,
+            'melhorAcertos': r.melhorAcertos,
+            'totalPerguntas': r.totalPerguntas,
+            'tentativas': r.tentativas,
+            'aprovado': r.aprovado,
+            'atualizadoEm': r.atualizadoEm.toIso8601String(),
+          },
+      ],
+      'trofeus': [
+        for (final entry in conquistas.entries)
+          {
+            'id': entry.key.name,
+            'titulo': entry.key.titulo,
+            'obtidoEm': entry.value.toIso8601String(),
+          },
+      ],
+    },
+  };
+  return const JsonEncoder.withIndent('  ').convert(dados);
+}

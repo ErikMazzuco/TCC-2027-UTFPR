@@ -20,6 +20,12 @@ class Usuarios extends Table {
 
   /// PNG quadrado já reduzido. Nulo quando a pessoa não escolheu foto.
   BlobColumn get foto => blob().nullable()();
+
+  /// Registro do consentimento informado (LGPD, Art. 8º, § 2º).
+  DateTimeColumn get consentimentoLgpdEm => dateTime().nullable()();
+
+  /// Versão do Aviso de Privacidade aceita pela pessoa.
+  TextColumn get versaoPrivacidade => text().nullable()();
 }
 
 @DataClassName('LinhaRede')
@@ -67,6 +73,35 @@ class LicoesConcluidas extends Table {
   Set<Column<Object>> get primaryKey => {usuarioId, licao};
 }
 
+/// Desempenho consolidado nos quizzes. A chave composta (usuarioId, quiz)
+/// impede registros duplicados ao refazer o quiz (Seção 3.2.6 do TCC).
+@DataClassName('LinhaResultadoQuiz')
+class ResultadosQuiz extends Table {
+  IntColumn get usuarioId =>
+      integer().references(Usuarios, #id, onDelete: KeyAction.cascade)();
+  TextColumn get quiz => text()();
+  IntColumn get melhorAcertos => integer()();
+  IntColumn get totalPerguntas => integer()();
+  IntColumn get tentativas => integer()();
+  BoolColumn get aprovado => boolean()();
+  DateTimeColumn get atualizadoEm =>
+      dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {usuarioId, quiz};
+}
+
+/// Preferências locais do aplicativo neste aparelho (sempre id 1).
+@DataClassName('LinhaConfiguracaoApp')
+class ConfiguracoesApp extends Table {
+  IntColumn get id => integer().check(const CustomExpression<bool>('id = 1'))();
+  BoolColumn get onboardingConcluido =>
+      boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 @DriftDatabase(
   tables: [
     Usuarios,
@@ -74,13 +109,15 @@ class LicoesConcluidas extends Table {
     RedesSociais,
     ConquistasObtidas,
     LicoesConcluidas,
+    ResultadosQuiz,
+    ConfiguracoesApp,
   ],
 )
 class Banco extends _$Banco {
   Banco([QueryExecutor? conexao]) : super(conexao ?? _abrir());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -93,6 +130,14 @@ class Banco extends _$Banco {
       }
       // Versão 3: progresso nas lições.
       if (de < 3) await migrador.createTable(licoesConcluidas);
+      // Versão 4: desempenho consolidado nos quizzes.
+      if (de < 4) await migrador.createTable(resultadosQuiz);
+      // Versão 5: onboarding e registro de consentimento LGPD.
+      if (de < 5) {
+        await migrador.createTable(configuracoesApp);
+        await migrador.addColumn(usuarios, usuarios.consentimentoLgpdEm);
+        await migrador.addColumn(usuarios, usuarios.versaoPrivacidade);
+      }
     },
     // O SQLite só respeita as chaves estrangeiras se isto estiver ligado.
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

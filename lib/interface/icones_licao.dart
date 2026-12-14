@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ícone de cada lição, usado na trilha e dentro dela.
 IconData iconeDaLicao(String id) => switch (id) {

@@ -10,6 +10,8 @@ class Conta {
     required this.email,
     this.foto,
     this.redes = const {},
+    this.consentimentoLgpdEm,
+    this.versaoPrivacidade,
   });
 
   final int id;
@@ -17,6 +19,8 @@ class Conta {
   final String email;
   final Uint8List? foto;
   final Map<RedeSocial, String> redes;
+  final DateTime? consentimentoLgpdEm;
+  final String? versaoPrivacidade;
 
   String get primeiroNome => nome.split(RegExp(r'\s+')).first;
 }

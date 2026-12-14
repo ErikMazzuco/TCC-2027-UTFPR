@@ -1,13 +1,20 @@
 import '../dominio/modulo.dart';
+import '../dominio/quiz.dart';
 
 const _guia =
     'Guia de Atividade Física para a População Brasileira '
     '(Ministério da Saúde, 2021)';
 
-/// Esboço da trilha. Os temas e a ordem definitivos serão justificados no
-/// modelo de trilhas (Seção 3.2.3).
+/// Aviso educativo obrigatório segundo o escopo do TCC (Seções 2.4 e 3.2.3).
+const avisoEducativoTcc =
+    'Conteúdo introdutório com finalidade educativa, baseado em referências '
+    'oficiais de saúde. Não substitui a orientação individual de profissionais '
+    'habilitados.';
+
+/// Trilha inicial do protótipo. Os temas e critérios de progressão seguem a
+/// organização pedagógica descrita na Seção 2.3 e 3.2.3 do TCC.
 ///
-/// Os textos são adaptados da fonte indicada em cada lição.
+/// Os textos são adaptados da fonte indicada em cada lição e pergunta.
 const trilhaInicial = <Modulo>[
   Modulo(
     numero: 1,
@@ -18,6 +25,13 @@ const trilhaInicial = <Modulo>[
       Licao(
         id: 'm1-atividade-fisica',
         titulo: 'O que é atividade física',
+        objetivo:
+            'Reconhecer a atividade física como qualquer movimento voluntário '
+            'com gasto de energia acima do repouso.',
+        pontoChave:
+            'Atividade física vai muito além da academia: qualquer movimento '
+            'voluntário do corpo que gasta mais energia que o repouso já traz '
+            'benefícios para a saúde.',
         fonte: '$_guia, p. 7 e 8.',
         paginas: [
           PaginaLicao(
@@ -43,6 +57,12 @@ const trilhaInicial = <Modulo>[
       Licao(
         id: 'm1-dominios',
         titulo: 'Onde ela acontece',
+        objetivo:
+            'Identificar os quatro domínios do cotidiano em que a atividade '
+            'física pode acontecer.',
+        pontoChave:
+            'A atividade física acontece em quatro domínios: tempo livre, '
+            'deslocamento, trabalho ou estudo e tarefas domésticas.',
         fonte: '$_guia, p. 7 e 8.',
         paginas: [
           PaginaLicao(
@@ -71,6 +91,13 @@ const trilhaInicial = <Modulo>[
       Licao(
         id: 'm1-intensidade',
         titulo: 'Leve, moderada ou vigorosa',
+        objetivo:
+            'Diferenciar atividades leves, moderadas e vigorosas usando sinais '
+            'de esforço e respiração.',
+        pontoChave:
+            'A intensidade indica o esforço exigido: na leve dá para cantar '
+            '(1–4/10); na moderada conversa-se com dificuldade (5–6/10); na '
+            'vigorosa não dá para conversar (7–8/10).',
         fonte: '$_guia, p. 8.',
         paginas: [
           PaginaLicao(
@@ -100,6 +127,13 @@ const trilhaInicial = <Modulo>[
       Licao(
         id: 'm1-exercicio-fisico',
         titulo: 'O que é exercício físico',
+        objetivo:
+            'Explicar por que todo exercício físico é atividade física, mas '
+            'nem toda atividade física é exercício.',
+        pontoChave:
+            'Exercício físico é uma atividade física planejada, estruturada e '
+            'repetitiva, feita com o objetivo de melhorar ou manter as '
+            'capacidades físicas e o peso adequado.',
         fonte: '$_guia, p. 9.',
         paginas: [
           PaginaLicao(
@@ -123,6 +157,13 @@ const trilhaInicial = <Modulo>[
       Licao(
         id: 'm1-capacidades',
         titulo: 'As capacidades físicas',
+        objetivo:
+            'Associar aptidão cardiorrespiratória, força, flexibilidade e '
+            'equilíbrio a situações do cotidiano.',
+        pontoChave:
+            'As quatro capacidades físicas básicas — aptidão '
+            'cardiorrespiratória, força, flexibilidade e equilíbrio — apoiam '
+            'desde carregar sacolas até manter a postura no dia a dia.',
         fonte: '$_guia, p. 9.',
         paginas: [
           PaginaLicao(
@@ -146,6 +187,186 @@ const trilhaInicial = <Modulo>[
         ],
       ),
     ],
+    quiz: QuizModulo(
+      id: 'm1-quiz',
+      titulo: 'Quiz do módulo 1',
+      objetivo:
+          'Verificar a compreensão dos conceitos de atividade física, domínios, '
+          'intensidade, exercício físico e capacidades físicas.',
+      minimoAcertos: 4,
+      perguntas: [
+        PerguntaQuiz(
+          id: 'm1-q1',
+          licaoRelacionadaId: 'm1-atividade-fisica',
+          enunciado: 'O que caracteriza uma atividade física?',
+          alternativas: [
+            AlternativaQuiz(
+              'Apenas esportes ou treinos feitos em academia.',
+              feedback: 'Esportes e treinos são exemplos, mas não os únicos.',
+            ),
+            AlternativaQuiz(
+              'Qualquer movimento voluntário do corpo que gaste mais energia '
+              'do que o repouso.',
+            ),
+            AlternativaQuiz(
+              'Somente atividades que deixam a pessoa muito ofegante.',
+              feedback:
+                  'Atividades leves também contam e já trazem benefícios.',
+            ),
+            AlternativaQuiz(
+              'Apenas práticas orientadas em competições esportivas.',
+              feedback:
+                  'Caminhar, dançar ou limpar a casa também são atividades '
+                  'físicas.',
+            ),
+          ],
+          indiceCorreta: 1,
+          explicacao:
+              'Atividade física é qualquer movimento voluntário do corpo que '
+              'aumenta o gasto de energia acima do repouso — incluindo ações '
+              'do cotidiano como caminhar ou subir escadas.',
+          fonte: '$_guia, p. 7 e 8.',
+        ),
+        PerguntaQuiz(
+          id: 'm1-q2',
+          licaoRelacionadaId: 'm1-dominios',
+          enunciado:
+              'Ir de bicicleta de casa até a faculdade ou o trabalho é um '
+              'exemplo de atividade física em qual domínio?',
+          alternativas: [
+            AlternativaQuiz(
+              'No tempo livre.',
+              feedback:
+                  'Tempo livre envolve atividades escolhidas por lazer.',
+            ),
+            AlternativaQuiz(
+              'Nas tarefas domésticas.',
+              feedback:
+                  'Tarefas domésticas envolvem cuidar do lar e da família.',
+            ),
+            AlternativaQuiz('No deslocamento.'),
+            AlternativaQuiz(
+              'No trabalho ou no estudo.',
+              feedback:
+                  'Esse domínio refere-se às atividades executadas durante a '
+                  'jornada, e não ao trajeto.',
+            ),
+          ],
+          indiceCorreta: 2,
+          explicacao:
+              'O deslocamento ocorre quando você se movimenta para ir de um '
+              'lugar a outro — a pé, de bicicleta, de skate ou manejando a '
+              'cadeira de rodas.',
+          fonte: '$_guia, p. 7 e 8.',
+        ),
+        PerguntaQuiz(
+          id: 'm1-q3',
+          licaoRelacionadaId: 'm1-intensidade',
+          enunciado:
+              'Durante uma atividade, a respiração fica mais rápida que o '
+              'normal: você consegue conversar com dificuldade, mas não '
+              'consegue cantar. Essa intensidade é:',
+          alternativas: [
+            AlternativaQuiz(
+              'Leve (esforço de 1 a 4 em 10).',
+              feedback:
+                  'Na intensidade leve, ainda é possível conversar normalmente '
+                  'e até cantar.',
+            ),
+            AlternativaQuiz('Moderada (esforço de 5 a 6 em 10).'),
+            AlternativaQuiz(
+              'Vigorosa (esforço de 7 a 8 em 10).',
+              feedback:
+                  'Na intensidade vigorosa, o esforço é tão alto que não dá '
+                  'nem para conversar.',
+            ),
+            AlternativaQuiz(
+              'Repouso (esforço 0 em 10).',
+              feedback:
+                  'Em repouso não há aumento perceptível da respiração.',
+            ),
+          ],
+          indiceCorreta: 1,
+          explicacao:
+              'Na intensidade moderada (5 e 6 na escala de 0 a 10), os '
+              'batimentos e a respiração aumentam a ponto de dificultar a '
+              'conversa e impedir de cantar.',
+          fonte: '$_guia, p. 8.',
+        ),
+        PerguntaQuiz(
+          id: 'm1-q4',
+          licaoRelacionadaId: 'm1-exercicio-fisico',
+          enunciado:
+              'Qual frase explica corretamente a relação entre atividade '
+              'física e exercício físico?',
+          alternativas: [
+            AlternativaQuiz(
+              'Os dois termos têm exatamente o mesmo significado.',
+              feedback:
+                  'O exercício é um subtipo mais específico de atividade '
+                  'física.',
+            ),
+            AlternativaQuiz(
+              'Toda atividade física é um exercício físico planejado.',
+              feedback:
+                  'Tarefas como varrer a casa são atividades físicas, mas não '
+                  'são exercícios planejados.',
+            ),
+            AlternativaQuiz(
+              'Exercício físico não gasta energia acima do repouso.',
+              feedback:
+                  'Como todo exercício é atividade física, ele também gasta '
+                  'mais energia que o repouso.',
+            ),
+            AlternativaQuiz(
+              'Todo exercício físico é uma atividade física planejada, '
+              'estruturada e repetitiva, mas nem toda atividade física é '
+              'exercício.',
+            ),
+          ],
+          indiceCorreta: 3,
+          explicacao:
+              'Todo exercício físico é atividade física — porém planejada, '
+              'estruturada e repetitiva para manter ou melhorar capacidades '
+              'físicas e o peso adequado.',
+          fonte: '$_guia, p. 9.',
+        ),
+        PerguntaQuiz(
+          id: 'm1-q5',
+          licaoRelacionadaId: 'm1-capacidades',
+          enunciado:
+              'Qual capacidade física ajuda principalmente a se vestir ou '
+              'agachar para pegar um objeto no chão sem dificuldade?',
+          alternativas: [
+            AlternativaQuiz(
+              'Força.',
+              feedback:
+                  'A força ajuda principalmente a carregar objetos, como '
+                  'sacolas de supermercado.',
+            ),
+            AlternativaQuiz(
+              'Aptidão cardiorrespiratória.',
+              feedback:
+                  'A aptidão cardiorrespiratória ajuda a fazer atividades do '
+                  'dia a dia sem ficar cansado.',
+            ),
+            AlternativaQuiz('Flexibilidade.'),
+            AlternativaQuiz(
+              'Equilíbrio.',
+              feedback:
+                  'O equilíbrio atua principalmente para manter a postura e '
+                  'sustentar o corpo.',
+            ),
+          ],
+          indiceCorreta: 2,
+          explicacao:
+              'A flexibilidade favorece a amplitude dos movimentos, '
+              'facilitando ações cotidianas como se vestir ou agachar para '
+              'pegar algo no chão.',
+          fonte: '$_guia, p. 9.',
+        ),
+      ],
+    ),
   ),
   Modulo(
     numero: 2,

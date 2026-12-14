@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app.dart';
+import '../marca_app.dart';
 import '../tema.dart';
 
 /// Moldura das telas de login e de criar conta: topo verde com a marca e o
@@ -22,6 +23,7 @@ class EstruturaAcesso extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
+    final margemInferior = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
       backgroundColor: Cores.verde,
@@ -40,7 +42,12 @@ class EstruturaAcesso extends StatelessWidget {
                     ? BorderRadius.circular(28)
                     : const BorderRadius.vertical(top: Radius.circular(28)),
               ),
-              padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
+              padding: EdgeInsets.fromLTRB(
+                24,
+                28,
+                24,
+                32 + (larga ? 0 : margemInferior),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -72,6 +79,7 @@ class EstruturaAcesso extends StatelessWidget {
             );
 
             return SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               child: Center(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
@@ -113,23 +121,7 @@ class _Marca extends StatelessWidget {
             padding: const EdgeInsets.only(top: 36, bottom: 28),
             child: Column(
               children: [
-                // Mesmo botão em relevo dos módulos da trilha.
-                Container(
-                  width: 84,
-                  height: 84,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                    boxShadow: [
-                      BoxShadow(color: Cores.verdeEscuro, offset: Offset(0, 6)),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.fitness_center,
-                    size: 38,
-                    color: Cores.verde,
-                  ),
-                ),
+                const EmblemaApp(tamanho: 84, bordaClara: true),
                 const SizedBox(height: 18),
                 Text(
                   nomeDoApp,

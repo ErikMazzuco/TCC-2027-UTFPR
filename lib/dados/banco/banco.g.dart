@@ -93,6 +93,29 @@ class $UsuariosTable extends Usuarios
     type: DriftSqlType.blob,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _consentimentoLgpdEmMeta =
+      const VerificationMeta('consentimentoLgpdEm');
+  @override
+  late final GeneratedColumn<DateTime> consentimentoLgpdEm =
+      GeneratedColumn<DateTime>(
+        'consentimento_lgpd_em',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _versaoPrivacidadeMeta = const VerificationMeta(
+    'versaoPrivacidade',
+  );
+  @override
+  late final GeneratedColumn<String> versaoPrivacidade =
+      GeneratedColumn<String>(
+        'versao_privacidade',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -103,6 +126,8 @@ class $UsuariosTable extends Usuarios
     esquemaSenha,
     criadoEm,
     foto,
+    consentimentoLgpdEm,
+    versaoPrivacidade,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -163,6 +188,24 @@ class $UsuariosTable extends Usuarios
         foto.isAcceptableOrUnknown(data['foto']!, _fotoMeta),
       );
     }
+    if (data.containsKey('consentimento_lgpd_em')) {
+      context.handle(
+        _consentimentoLgpdEmMeta,
+        consentimentoLgpdEm.isAcceptableOrUnknown(
+          data['consentimento_lgpd_em']!,
+          _consentimentoLgpdEmMeta,
+        ),
+      );
+    }
+    if (data.containsKey('versao_privacidade')) {
+      context.handle(
+        _versaoPrivacidadeMeta,
+        versaoPrivacidade.isAcceptableOrUnknown(
+          data['versao_privacidade']!,
+          _versaoPrivacidadeMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -206,6 +249,14 @@ class $UsuariosTable extends Usuarios
         DriftSqlType.blob,
         data['${effectivePrefix}foto'],
       ),
+      consentimentoLgpdEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}consentimento_lgpd_em'],
+      ),
+      versaoPrivacidade: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}versao_privacidade'],
+      ),
     );
   }
 
@@ -231,6 +282,12 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
 
   /// PNG quadrado já reduzido. Nulo quando a pessoa não escolheu foto.
   final Uint8List? foto;
+
+  /// Registro do consentimento informado (LGPD, Art. 8º, § 2º).
+  final DateTime? consentimentoLgpdEm;
+
+  /// Versão do Aviso de Privacidade aceita pela pessoa.
+  final String? versaoPrivacidade;
   const LinhaUsuario({
     required this.id,
     required this.nome,
@@ -240,6 +297,8 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
     required this.esquemaSenha,
     required this.criadoEm,
     this.foto,
+    this.consentimentoLgpdEm,
+    this.versaoPrivacidade,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -258,6 +317,12 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
     if (!nullToAbsent || foto != null) {
       map['foto'] = Variable<Uint8List>(foto);
     }
+    if (!nullToAbsent || consentimentoLgpdEm != null) {
+      map['consentimento_lgpd_em'] = Variable<DateTime>(consentimentoLgpdEm);
+    }
+    if (!nullToAbsent || versaoPrivacidade != null) {
+      map['versao_privacidade'] = Variable<String>(versaoPrivacidade);
+    }
     return map;
   }
 
@@ -271,6 +336,12 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
       esquemaSenha: Value(esquemaSenha),
       criadoEm: Value(criadoEm),
       foto: foto == null && nullToAbsent ? const Value.absent() : Value(foto),
+      consentimentoLgpdEm: consentimentoLgpdEm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(consentimentoLgpdEm),
+      versaoPrivacidade: versaoPrivacidade == null && nullToAbsent
+          ? const Value.absent()
+          : Value(versaoPrivacidade),
     );
   }
 
@@ -290,6 +361,12 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
       ),
       criadoEm: serializer.fromJson<DateTime>(json['criadoEm']),
       foto: serializer.fromJson<Uint8List?>(json['foto']),
+      consentimentoLgpdEm: serializer.fromJson<DateTime?>(
+        json['consentimentoLgpdEm'],
+      ),
+      versaoPrivacidade: serializer.fromJson<String?>(
+        json['versaoPrivacidade'],
+      ),
     );
   }
   @override
@@ -306,6 +383,8 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
       ),
       'criadoEm': serializer.toJson<DateTime>(criadoEm),
       'foto': serializer.toJson<Uint8List?>(foto),
+      'consentimentoLgpdEm': serializer.toJson<DateTime?>(consentimentoLgpdEm),
+      'versaoPrivacidade': serializer.toJson<String?>(versaoPrivacidade),
     };
   }
 
@@ -318,6 +397,8 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
     EsquemaSenha? esquemaSenha,
     DateTime? criadoEm,
     Value<Uint8List?> foto = const Value.absent(),
+    Value<DateTime?> consentimentoLgpdEm = const Value.absent(),
+    Value<String?> versaoPrivacidade = const Value.absent(),
   }) => LinhaUsuario(
     id: id ?? this.id,
     nome: nome ?? this.nome,
@@ -327,6 +408,12 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
     esquemaSenha: esquemaSenha ?? this.esquemaSenha,
     criadoEm: criadoEm ?? this.criadoEm,
     foto: foto.present ? foto.value : this.foto,
+    consentimentoLgpdEm: consentimentoLgpdEm.present
+        ? consentimentoLgpdEm.value
+        : this.consentimentoLgpdEm,
+    versaoPrivacidade: versaoPrivacidade.present
+        ? versaoPrivacidade.value
+        : this.versaoPrivacidade,
   );
   LinhaUsuario copyWithCompanion(UsuariosCompanion data) {
     return LinhaUsuario(
@@ -340,6 +427,12 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
           : this.esquemaSenha,
       criadoEm: data.criadoEm.present ? data.criadoEm.value : this.criadoEm,
       foto: data.foto.present ? data.foto.value : this.foto,
+      consentimentoLgpdEm: data.consentimentoLgpdEm.present
+          ? data.consentimentoLgpdEm.value
+          : this.consentimentoLgpdEm,
+      versaoPrivacidade: data.versaoPrivacidade.present
+          ? data.versaoPrivacidade.value
+          : this.versaoPrivacidade,
     );
   }
 
@@ -353,7 +446,9 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
           ..write('salSenha: $salSenha, ')
           ..write('esquemaSenha: $esquemaSenha, ')
           ..write('criadoEm: $criadoEm, ')
-          ..write('foto: $foto')
+          ..write('foto: $foto, ')
+          ..write('consentimentoLgpdEm: $consentimentoLgpdEm, ')
+          ..write('versaoPrivacidade: $versaoPrivacidade')
           ..write(')'))
         .toString();
   }
@@ -368,6 +463,8 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
     esquemaSenha,
     criadoEm,
     $driftBlobEquality.hash(foto),
+    consentimentoLgpdEm,
+    versaoPrivacidade,
   );
   @override
   bool operator ==(Object other) =>
@@ -380,7 +477,9 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
           $driftBlobEquality.equals(other.salSenha, this.salSenha) &&
           other.esquemaSenha == this.esquemaSenha &&
           other.criadoEm == this.criadoEm &&
-          $driftBlobEquality.equals(other.foto, this.foto));
+          $driftBlobEquality.equals(other.foto, this.foto) &&
+          other.consentimentoLgpdEm == this.consentimentoLgpdEm &&
+          other.versaoPrivacidade == this.versaoPrivacidade);
 }
 
 class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
@@ -392,6 +491,8 @@ class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
   final Value<EsquemaSenha> esquemaSenha;
   final Value<DateTime> criadoEm;
   final Value<Uint8List?> foto;
+  final Value<DateTime?> consentimentoLgpdEm;
+  final Value<String?> versaoPrivacidade;
   const UsuariosCompanion({
     this.id = const Value.absent(),
     this.nome = const Value.absent(),
@@ -401,6 +502,8 @@ class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
     this.esquemaSenha = const Value.absent(),
     this.criadoEm = const Value.absent(),
     this.foto = const Value.absent(),
+    this.consentimentoLgpdEm = const Value.absent(),
+    this.versaoPrivacidade = const Value.absent(),
   });
   UsuariosCompanion.insert({
     this.id = const Value.absent(),
@@ -411,6 +514,8 @@ class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
     required EsquemaSenha esquemaSenha,
     this.criadoEm = const Value.absent(),
     this.foto = const Value.absent(),
+    this.consentimentoLgpdEm = const Value.absent(),
+    this.versaoPrivacidade = const Value.absent(),
   }) : nome = Value(nome),
        email = Value(email),
        hashSenha = Value(hashSenha),
@@ -425,6 +530,8 @@ class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
     Expression<String>? esquemaSenha,
     Expression<DateTime>? criadoEm,
     Expression<Uint8List>? foto,
+    Expression<DateTime>? consentimentoLgpdEm,
+    Expression<String>? versaoPrivacidade,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -435,6 +542,9 @@ class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
       if (esquemaSenha != null) 'esquema_senha': esquemaSenha,
       if (criadoEm != null) 'criado_em': criadoEm,
       if (foto != null) 'foto': foto,
+      if (consentimentoLgpdEm != null)
+        'consentimento_lgpd_em': consentimentoLgpdEm,
+      if (versaoPrivacidade != null) 'versao_privacidade': versaoPrivacidade,
     });
   }
 
@@ -447,6 +557,8 @@ class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
     Value<EsquemaSenha>? esquemaSenha,
     Value<DateTime>? criadoEm,
     Value<Uint8List?>? foto,
+    Value<DateTime?>? consentimentoLgpdEm,
+    Value<String?>? versaoPrivacidade,
   }) {
     return UsuariosCompanion(
       id: id ?? this.id,
@@ -457,6 +569,8 @@ class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
       esquemaSenha: esquemaSenha ?? this.esquemaSenha,
       criadoEm: criadoEm ?? this.criadoEm,
       foto: foto ?? this.foto,
+      consentimentoLgpdEm: consentimentoLgpdEm ?? this.consentimentoLgpdEm,
+      versaoPrivacidade: versaoPrivacidade ?? this.versaoPrivacidade,
     );
   }
 
@@ -489,6 +603,14 @@ class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
     if (foto.present) {
       map['foto'] = Variable<Uint8List>(foto.value);
     }
+    if (consentimentoLgpdEm.present) {
+      map['consentimento_lgpd_em'] = Variable<DateTime>(
+        consentimentoLgpdEm.value,
+      );
+    }
+    if (versaoPrivacidade.present) {
+      map['versao_privacidade'] = Variable<String>(versaoPrivacidade.value);
+    }
     return map;
   }
 
@@ -502,7 +624,9 @@ class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
           ..write('salSenha: $salSenha, ')
           ..write('esquemaSenha: $esquemaSenha, ')
           ..write('criadoEm: $criadoEm, ')
-          ..write('foto: $foto')
+          ..write('foto: $foto, ')
+          ..write('consentimentoLgpdEm: $consentimentoLgpdEm, ')
+          ..write('versaoPrivacidade: $versaoPrivacidade')
           ..write(')'))
         .toString();
   }
@@ -1522,6 +1646,708 @@ class LicoesConcluidasCompanion extends UpdateCompanion<LinhaLicaoConcluida> {
   }
 }
 
+class $ResultadosQuizTable extends ResultadosQuiz
+    with TableInfo<$ResultadosQuizTable, LinhaResultadoQuiz> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ResultadosQuizTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _usuarioIdMeta = const VerificationMeta(
+    'usuarioId',
+  );
+  @override
+  late final GeneratedColumn<int> usuarioId = GeneratedColumn<int>(
+    'usuario_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES usuarios (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _quizMeta = const VerificationMeta('quiz');
+  @override
+  late final GeneratedColumn<String> quiz = GeneratedColumn<String>(
+    'quiz',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _melhorAcertosMeta = const VerificationMeta(
+    'melhorAcertos',
+  );
+  @override
+  late final GeneratedColumn<int> melhorAcertos = GeneratedColumn<int>(
+    'melhor_acertos',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalPerguntasMeta = const VerificationMeta(
+    'totalPerguntas',
+  );
+  @override
+  late final GeneratedColumn<int> totalPerguntas = GeneratedColumn<int>(
+    'total_perguntas',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tentativasMeta = const VerificationMeta(
+    'tentativas',
+  );
+  @override
+  late final GeneratedColumn<int> tentativas = GeneratedColumn<int>(
+    'tentativas',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _aprovadoMeta = const VerificationMeta(
+    'aprovado',
+  );
+  @override
+  late final GeneratedColumn<bool> aprovado = GeneratedColumn<bool>(
+    'aprovado',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("aprovado" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _atualizadoEmMeta = const VerificationMeta(
+    'atualizadoEm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> atualizadoEm = GeneratedColumn<DateTime>(
+    'atualizado_em',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    usuarioId,
+    quiz,
+    melhorAcertos,
+    totalPerguntas,
+    tentativas,
+    aprovado,
+    atualizadoEm,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'resultados_quiz';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LinhaResultadoQuiz> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('usuario_id')) {
+      context.handle(
+        _usuarioIdMeta,
+        usuarioId.isAcceptableOrUnknown(data['usuario_id']!, _usuarioIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_usuarioIdMeta);
+    }
+    if (data.containsKey('quiz')) {
+      context.handle(
+        _quizMeta,
+        quiz.isAcceptableOrUnknown(data['quiz']!, _quizMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_quizMeta);
+    }
+    if (data.containsKey('melhor_acertos')) {
+      context.handle(
+        _melhorAcertosMeta,
+        melhorAcertos.isAcceptableOrUnknown(
+          data['melhor_acertos']!,
+          _melhorAcertosMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_melhorAcertosMeta);
+    }
+    if (data.containsKey('total_perguntas')) {
+      context.handle(
+        _totalPerguntasMeta,
+        totalPerguntas.isAcceptableOrUnknown(
+          data['total_perguntas']!,
+          _totalPerguntasMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_totalPerguntasMeta);
+    }
+    if (data.containsKey('tentativas')) {
+      context.handle(
+        _tentativasMeta,
+        tentativas.isAcceptableOrUnknown(data['tentativas']!, _tentativasMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tentativasMeta);
+    }
+    if (data.containsKey('aprovado')) {
+      context.handle(
+        _aprovadoMeta,
+        aprovado.isAcceptableOrUnknown(data['aprovado']!, _aprovadoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_aprovadoMeta);
+    }
+    if (data.containsKey('atualizado_em')) {
+      context.handle(
+        _atualizadoEmMeta,
+        atualizadoEm.isAcceptableOrUnknown(
+          data['atualizado_em']!,
+          _atualizadoEmMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {usuarioId, quiz};
+  @override
+  LinhaResultadoQuiz map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LinhaResultadoQuiz(
+      usuarioId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}usuario_id'],
+      )!,
+      quiz: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}quiz'],
+      )!,
+      melhorAcertos: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}melhor_acertos'],
+      )!,
+      totalPerguntas: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_perguntas'],
+      )!,
+      tentativas: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}tentativas'],
+      )!,
+      aprovado: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}aprovado'],
+      )!,
+      atualizadoEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}atualizado_em'],
+      )!,
+    );
+  }
+
+  @override
+  $ResultadosQuizTable createAlias(String alias) {
+    return $ResultadosQuizTable(attachedDatabase, alias);
+  }
+}
+
+class LinhaResultadoQuiz extends DataClass
+    implements Insertable<LinhaResultadoQuiz> {
+  final int usuarioId;
+  final String quiz;
+  final int melhorAcertos;
+  final int totalPerguntas;
+  final int tentativas;
+  final bool aprovado;
+  final DateTime atualizadoEm;
+  const LinhaResultadoQuiz({
+    required this.usuarioId,
+    required this.quiz,
+    required this.melhorAcertos,
+    required this.totalPerguntas,
+    required this.tentativas,
+    required this.aprovado,
+    required this.atualizadoEm,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['usuario_id'] = Variable<int>(usuarioId);
+    map['quiz'] = Variable<String>(quiz);
+    map['melhor_acertos'] = Variable<int>(melhorAcertos);
+    map['total_perguntas'] = Variable<int>(totalPerguntas);
+    map['tentativas'] = Variable<int>(tentativas);
+    map['aprovado'] = Variable<bool>(aprovado);
+    map['atualizado_em'] = Variable<DateTime>(atualizadoEm);
+    return map;
+  }
+
+  ResultadosQuizCompanion toCompanion(bool nullToAbsent) {
+    return ResultadosQuizCompanion(
+      usuarioId: Value(usuarioId),
+      quiz: Value(quiz),
+      melhorAcertos: Value(melhorAcertos),
+      totalPerguntas: Value(totalPerguntas),
+      tentativas: Value(tentativas),
+      aprovado: Value(aprovado),
+      atualizadoEm: Value(atualizadoEm),
+    );
+  }
+
+  factory LinhaResultadoQuiz.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LinhaResultadoQuiz(
+      usuarioId: serializer.fromJson<int>(json['usuarioId']),
+      quiz: serializer.fromJson<String>(json['quiz']),
+      melhorAcertos: serializer.fromJson<int>(json['melhorAcertos']),
+      totalPerguntas: serializer.fromJson<int>(json['totalPerguntas']),
+      tentativas: serializer.fromJson<int>(json['tentativas']),
+      aprovado: serializer.fromJson<bool>(json['aprovado']),
+      atualizadoEm: serializer.fromJson<DateTime>(json['atualizadoEm']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'usuarioId': serializer.toJson<int>(usuarioId),
+      'quiz': serializer.toJson<String>(quiz),
+      'melhorAcertos': serializer.toJson<int>(melhorAcertos),
+      'totalPerguntas': serializer.toJson<int>(totalPerguntas),
+      'tentativas': serializer.toJson<int>(tentativas),
+      'aprovado': serializer.toJson<bool>(aprovado),
+      'atualizadoEm': serializer.toJson<DateTime>(atualizadoEm),
+    };
+  }
+
+  LinhaResultadoQuiz copyWith({
+    int? usuarioId,
+    String? quiz,
+    int? melhorAcertos,
+    int? totalPerguntas,
+    int? tentativas,
+    bool? aprovado,
+    DateTime? atualizadoEm,
+  }) => LinhaResultadoQuiz(
+    usuarioId: usuarioId ?? this.usuarioId,
+    quiz: quiz ?? this.quiz,
+    melhorAcertos: melhorAcertos ?? this.melhorAcertos,
+    totalPerguntas: totalPerguntas ?? this.totalPerguntas,
+    tentativas: tentativas ?? this.tentativas,
+    aprovado: aprovado ?? this.aprovado,
+    atualizadoEm: atualizadoEm ?? this.atualizadoEm,
+  );
+  LinhaResultadoQuiz copyWithCompanion(ResultadosQuizCompanion data) {
+    return LinhaResultadoQuiz(
+      usuarioId: data.usuarioId.present ? data.usuarioId.value : this.usuarioId,
+      quiz: data.quiz.present ? data.quiz.value : this.quiz,
+      melhorAcertos: data.melhorAcertos.present
+          ? data.melhorAcertos.value
+          : this.melhorAcertos,
+      totalPerguntas: data.totalPerguntas.present
+          ? data.totalPerguntas.value
+          : this.totalPerguntas,
+      tentativas: data.tentativas.present
+          ? data.tentativas.value
+          : this.tentativas,
+      aprovado: data.aprovado.present ? data.aprovado.value : this.aprovado,
+      atualizadoEm: data.atualizadoEm.present
+          ? data.atualizadoEm.value
+          : this.atualizadoEm,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LinhaResultadoQuiz(')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('quiz: $quiz, ')
+          ..write('melhorAcertos: $melhorAcertos, ')
+          ..write('totalPerguntas: $totalPerguntas, ')
+          ..write('tentativas: $tentativas, ')
+          ..write('aprovado: $aprovado, ')
+          ..write('atualizadoEm: $atualizadoEm')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    usuarioId,
+    quiz,
+    melhorAcertos,
+    totalPerguntas,
+    tentativas,
+    aprovado,
+    atualizadoEm,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LinhaResultadoQuiz &&
+          other.usuarioId == this.usuarioId &&
+          other.quiz == this.quiz &&
+          other.melhorAcertos == this.melhorAcertos &&
+          other.totalPerguntas == this.totalPerguntas &&
+          other.tentativas == this.tentativas &&
+          other.aprovado == this.aprovado &&
+          other.atualizadoEm == this.atualizadoEm);
+}
+
+class ResultadosQuizCompanion extends UpdateCompanion<LinhaResultadoQuiz> {
+  final Value<int> usuarioId;
+  final Value<String> quiz;
+  final Value<int> melhorAcertos;
+  final Value<int> totalPerguntas;
+  final Value<int> tentativas;
+  final Value<bool> aprovado;
+  final Value<DateTime> atualizadoEm;
+  final Value<int> rowid;
+  const ResultadosQuizCompanion({
+    this.usuarioId = const Value.absent(),
+    this.quiz = const Value.absent(),
+    this.melhorAcertos = const Value.absent(),
+    this.totalPerguntas = const Value.absent(),
+    this.tentativas = const Value.absent(),
+    this.aprovado = const Value.absent(),
+    this.atualizadoEm = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ResultadosQuizCompanion.insert({
+    required int usuarioId,
+    required String quiz,
+    required int melhorAcertos,
+    required int totalPerguntas,
+    required int tentativas,
+    required bool aprovado,
+    this.atualizadoEm = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : usuarioId = Value(usuarioId),
+       quiz = Value(quiz),
+       melhorAcertos = Value(melhorAcertos),
+       totalPerguntas = Value(totalPerguntas),
+       tentativas = Value(tentativas),
+       aprovado = Value(aprovado);
+  static Insertable<LinhaResultadoQuiz> custom({
+    Expression<int>? usuarioId,
+    Expression<String>? quiz,
+    Expression<int>? melhorAcertos,
+    Expression<int>? totalPerguntas,
+    Expression<int>? tentativas,
+    Expression<bool>? aprovado,
+    Expression<DateTime>? atualizadoEm,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (usuarioId != null) 'usuario_id': usuarioId,
+      if (quiz != null) 'quiz': quiz,
+      if (melhorAcertos != null) 'melhor_acertos': melhorAcertos,
+      if (totalPerguntas != null) 'total_perguntas': totalPerguntas,
+      if (tentativas != null) 'tentativas': tentativas,
+      if (aprovado != null) 'aprovado': aprovado,
+      if (atualizadoEm != null) 'atualizado_em': atualizadoEm,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ResultadosQuizCompanion copyWith({
+    Value<int>? usuarioId,
+    Value<String>? quiz,
+    Value<int>? melhorAcertos,
+    Value<int>? totalPerguntas,
+    Value<int>? tentativas,
+    Value<bool>? aprovado,
+    Value<DateTime>? atualizadoEm,
+    Value<int>? rowid,
+  }) {
+    return ResultadosQuizCompanion(
+      usuarioId: usuarioId ?? this.usuarioId,
+      quiz: quiz ?? this.quiz,
+      melhorAcertos: melhorAcertos ?? this.melhorAcertos,
+      totalPerguntas: totalPerguntas ?? this.totalPerguntas,
+      tentativas: tentativas ?? this.tentativas,
+      aprovado: aprovado ?? this.aprovado,
+      atualizadoEm: atualizadoEm ?? this.atualizadoEm,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (usuarioId.present) {
+      map['usuario_id'] = Variable<int>(usuarioId.value);
+    }
+    if (quiz.present) {
+      map['quiz'] = Variable<String>(quiz.value);
+    }
+    if (melhorAcertos.present) {
+      map['melhor_acertos'] = Variable<int>(melhorAcertos.value);
+    }
+    if (totalPerguntas.present) {
+      map['total_perguntas'] = Variable<int>(totalPerguntas.value);
+    }
+    if (tentativas.present) {
+      map['tentativas'] = Variable<int>(tentativas.value);
+    }
+    if (aprovado.present) {
+      map['aprovado'] = Variable<bool>(aprovado.value);
+    }
+    if (atualizadoEm.present) {
+      map['atualizado_em'] = Variable<DateTime>(atualizadoEm.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ResultadosQuizCompanion(')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('quiz: $quiz, ')
+          ..write('melhorAcertos: $melhorAcertos, ')
+          ..write('totalPerguntas: $totalPerguntas, ')
+          ..write('tentativas: $tentativas, ')
+          ..write('aprovado: $aprovado, ')
+          ..write('atualizadoEm: $atualizadoEm, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ConfiguracoesAppTable extends ConfiguracoesApp
+    with TableInfo<$ConfiguracoesAppTable, LinhaConfiguracaoApp> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ConfiguracoesAppTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    check: () => const CustomExpression<bool>('id = 1'),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _onboardingConcluidoMeta =
+      const VerificationMeta('onboardingConcluido');
+  @override
+  late final GeneratedColumn<bool> onboardingConcluido = GeneratedColumn<bool>(
+    'onboarding_concluido',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("onboarding_concluido" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, onboardingConcluido];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'configuracoes_app';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LinhaConfiguracaoApp> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('onboarding_concluido')) {
+      context.handle(
+        _onboardingConcluidoMeta,
+        onboardingConcluido.isAcceptableOrUnknown(
+          data['onboarding_concluido']!,
+          _onboardingConcluidoMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LinhaConfiguracaoApp map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LinhaConfiguracaoApp(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      onboardingConcluido: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}onboarding_concluido'],
+      )!,
+    );
+  }
+
+  @override
+  $ConfiguracoesAppTable createAlias(String alias) {
+    return $ConfiguracoesAppTable(attachedDatabase, alias);
+  }
+}
+
+class LinhaConfiguracaoApp extends DataClass
+    implements Insertable<LinhaConfiguracaoApp> {
+  final int id;
+  final bool onboardingConcluido;
+  const LinhaConfiguracaoApp({
+    required this.id,
+    required this.onboardingConcluido,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['onboarding_concluido'] = Variable<bool>(onboardingConcluido);
+    return map;
+  }
+
+  ConfiguracoesAppCompanion toCompanion(bool nullToAbsent) {
+    return ConfiguracoesAppCompanion(
+      id: Value(id),
+      onboardingConcluido: Value(onboardingConcluido),
+    );
+  }
+
+  factory LinhaConfiguracaoApp.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LinhaConfiguracaoApp(
+      id: serializer.fromJson<int>(json['id']),
+      onboardingConcluido: serializer.fromJson<bool>(
+        json['onboardingConcluido'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'onboardingConcluido': serializer.toJson<bool>(onboardingConcluido),
+    };
+  }
+
+  LinhaConfiguracaoApp copyWith({int? id, bool? onboardingConcluido}) =>
+      LinhaConfiguracaoApp(
+        id: id ?? this.id,
+        onboardingConcluido: onboardingConcluido ?? this.onboardingConcluido,
+      );
+  LinhaConfiguracaoApp copyWithCompanion(ConfiguracoesAppCompanion data) {
+    return LinhaConfiguracaoApp(
+      id: data.id.present ? data.id.value : this.id,
+      onboardingConcluido: data.onboardingConcluido.present
+          ? data.onboardingConcluido.value
+          : this.onboardingConcluido,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LinhaConfiguracaoApp(')
+          ..write('id: $id, ')
+          ..write('onboardingConcluido: $onboardingConcluido')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, onboardingConcluido);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LinhaConfiguracaoApp &&
+          other.id == this.id &&
+          other.onboardingConcluido == this.onboardingConcluido);
+}
+
+class ConfiguracoesAppCompanion extends UpdateCompanion<LinhaConfiguracaoApp> {
+  final Value<int> id;
+  final Value<bool> onboardingConcluido;
+  const ConfiguracoesAppCompanion({
+    this.id = const Value.absent(),
+    this.onboardingConcluido = const Value.absent(),
+  });
+  ConfiguracoesAppCompanion.insert({
+    this.id = const Value.absent(),
+    this.onboardingConcluido = const Value.absent(),
+  });
+  static Insertable<LinhaConfiguracaoApp> custom({
+    Expression<int>? id,
+    Expression<bool>? onboardingConcluido,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (onboardingConcluido != null)
+        'onboarding_concluido': onboardingConcluido,
+    });
+  }
+
+  ConfiguracoesAppCompanion copyWith({
+    Value<int>? id,
+    Value<bool>? onboardingConcluido,
+  }) {
+    return ConfiguracoesAppCompanion(
+      id: id ?? this.id,
+      onboardingConcluido: onboardingConcluido ?? this.onboardingConcluido,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (onboardingConcluido.present) {
+      map['onboarding_concluido'] = Variable<bool>(onboardingConcluido.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ConfiguracoesAppCompanion(')
+          ..write('id: $id, ')
+          ..write('onboardingConcluido: $onboardingConcluido')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$Banco extends GeneratedDatabase {
   _$Banco(QueryExecutor e) : super(e);
   $BancoManager get managers => $BancoManager(this);
@@ -1531,6 +2357,10 @@ abstract class _$Banco extends GeneratedDatabase {
   late final $ConquistasObtidasTable conquistasObtidas =
       $ConquistasObtidasTable(this);
   late final $LicoesConcluidasTable licoesConcluidas = $LicoesConcluidasTable(
+    this,
+  );
+  late final $ResultadosQuizTable resultadosQuiz = $ResultadosQuizTable(this);
+  late final $ConfiguracoesAppTable configuracoesApp = $ConfiguracoesAppTable(
     this,
   );
   @override
@@ -1543,6 +2373,8 @@ abstract class _$Banco extends GeneratedDatabase {
     redesSociais,
     conquistasObtidas,
     licoesConcluidas,
+    resultadosQuiz,
+    configuracoesApp,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1574,6 +2406,13 @@ abstract class _$Banco extends GeneratedDatabase {
       ),
       result: [TableUpdate('licoes_concluidas', kind: UpdateKind.delete)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'usuarios',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('resultados_quiz', kind: UpdateKind.delete)],
+    ),
   ]);
 }
 
@@ -1586,6 +2425,8 @@ typedef $$UsuariosTableCreateCompanionBuilder = UsuariosCompanion Function({
   required EsquemaSenha esquemaSenha,
   Value<DateTime> criadoEm,
   Value<Uint8List?> foto,
+  Value<DateTime?> consentimentoLgpdEm,
+  Value<String?> versaoPrivacidade,
 });
 typedef $$UsuariosTableUpdateCompanionBuilder = UsuariosCompanion Function({
   Value<int> id,
@@ -1596,6 +2437,8 @@ typedef $$UsuariosTableUpdateCompanionBuilder = UsuariosCompanion Function({
   Value<EsquemaSenha> esquemaSenha,
   Value<DateTime> criadoEm,
   Value<Uint8List?> foto,
+  Value<DateTime?> consentimentoLgpdEm,
+  Value<String?> versaoPrivacidade,
 });
 
 final class $$UsuariosTableReferences
@@ -1677,6 +2520,24 @@ final class $$UsuariosTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$ResultadosQuizTable, List<LinhaResultadoQuiz>>
+  _resultadosQuizRefsTable(_$Banco db) => MultiTypedResultKey.fromTable(
+    db.resultadosQuiz,
+    aliasName: 'usuarios__id__resultados_quiz__usuario_id',
+  );
+
+  $$ResultadosQuizTableProcessedTableManager get resultadosQuizRefs {
+    final manager = $$ResultadosQuizTableTableManager(
+      $_db,
+      $_db.resultadosQuiz,
+    ).filter((f) => f.usuarioId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_resultadosQuizRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$UsuariosTableFilterComposer extends Composer<_$Banco, $UsuariosTable> {
@@ -1725,6 +2586,16 @@ class $$UsuariosTableFilterComposer extends Composer<_$Banco, $UsuariosTable> {
 
   ColumnFilters<Uint8List> get foto => $composableBuilder(
     column: $table.foto,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get consentimentoLgpdEm => $composableBuilder(
+    column: $table.consentimentoLgpdEm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get versaoPrivacidade => $composableBuilder(
+    column: $table.versaoPrivacidade,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1827,6 +2698,31 @@ class $$UsuariosTableFilterComposer extends Composer<_$Banco, $UsuariosTable> {
     );
     return f(composer);
   }
+
+  Expression<bool> resultadosQuizRefs(
+    Expression<bool> Function($$ResultadosQuizTableFilterComposer f) f,
+  ) {
+    final $$ResultadosQuizTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.resultadosQuiz,
+      getReferencedColumn: (t) => t.usuarioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ResultadosQuizTableFilterComposer(
+            $db: $db,
+            $table: $db.resultadosQuiz,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$UsuariosTableOrderingComposer
@@ -1877,6 +2773,16 @@ class $$UsuariosTableOrderingComposer
     column: $table.foto,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get consentimentoLgpdEm => $composableBuilder(
+    column: $table.consentimentoLgpdEm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get versaoPrivacidade => $composableBuilder(
+    column: $table.versaoPrivacidade,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$UsuariosTableAnnotationComposer
@@ -1914,6 +2820,16 @@ class $$UsuariosTableAnnotationComposer
 
   GeneratedColumn<Uint8List> get foto =>
       $composableBuilder(column: $table.foto, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get consentimentoLgpdEm => $composableBuilder(
+    column: $table.consentimentoLgpdEm,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get versaoPrivacidade => $composableBuilder(
+    column: $table.versaoPrivacidade,
+    builder: (column) => column,
+  );
 
   Expression<T> sessoesRefs<T extends Object>(
     Expression<T> Function($$SessoesTableAnnotationComposer a) f,
@@ -2015,6 +2931,31 @@ class $$UsuariosTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> resultadosQuizRefs<T extends Object>(
+    Expression<T> Function($$ResultadosQuizTableAnnotationComposer a) f,
+  ) {
+    final $$ResultadosQuizTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.resultadosQuiz,
+      getReferencedColumn: (t) => t.usuarioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ResultadosQuizTableAnnotationComposer(
+            $db: $db,
+            $table: $db.resultadosQuiz,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$UsuariosTableTableManager
@@ -2035,6 +2976,7 @@ class $$UsuariosTableTableManager
             bool redesSociaisRefs,
             bool conquistasObtidasRefs,
             bool licoesConcluidasRefs,
+            bool resultadosQuizRefs,
           })
         > {
   $$UsuariosTableTableManager(_$Banco db, $UsuariosTable table)
@@ -2058,6 +3000,8 @@ class $$UsuariosTableTableManager
                 Value<EsquemaSenha> esquemaSenha = const Value.absent(),
                 Value<DateTime> criadoEm = const Value.absent(),
                 Value<Uint8List?> foto = const Value.absent(),
+                Value<DateTime?> consentimentoLgpdEm = const Value.absent(),
+                Value<String?> versaoPrivacidade = const Value.absent(),
               }) => UsuariosCompanion(
                 id: id,
                 nome: nome,
@@ -2067,6 +3011,8 @@ class $$UsuariosTableTableManager
                 esquemaSenha: esquemaSenha,
                 criadoEm: criadoEm,
                 foto: foto,
+                consentimentoLgpdEm: consentimentoLgpdEm,
+                versaoPrivacidade: versaoPrivacidade,
               ),
           createCompanionCallback:
               ({
@@ -2078,6 +3024,8 @@ class $$UsuariosTableTableManager
                 required EsquemaSenha esquemaSenha,
                 Value<DateTime> criadoEm = const Value.absent(),
                 Value<Uint8List?> foto = const Value.absent(),
+                Value<DateTime?> consentimentoLgpdEm = const Value.absent(),
+                Value<String?> versaoPrivacidade = const Value.absent(),
               }) => UsuariosCompanion.insert(
                 id: id,
                 nome: nome,
@@ -2087,6 +3035,8 @@ class $$UsuariosTableTableManager
                 esquemaSenha: esquemaSenha,
                 criadoEm: criadoEm,
                 foto: foto,
+                consentimentoLgpdEm: consentimentoLgpdEm,
+                versaoPrivacidade: versaoPrivacidade,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -2102,6 +3052,7 @@ class $$UsuariosTableTableManager
                 redesSociaisRefs = false,
                 conquistasObtidasRefs = false,
                 licoesConcluidasRefs = false,
+                resultadosQuizRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -2110,6 +3061,7 @@ class $$UsuariosTableTableManager
                     if (redesSociaisRefs) db.redesSociais,
                     if (conquistasObtidasRefs) db.conquistasObtidas,
                     if (licoesConcluidasRefs) db.licoesConcluidas,
+                    if (resultadosQuizRefs) db.resultadosQuiz,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -2194,6 +3146,26 @@ class $$UsuariosTableTableManager
                           referencedColumn: 'usuario_id',
                           typedResults: items,
                         ),
+                      if (resultadosQuizRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LinhaUsuario,
+                          $UsuariosTable,
+                          LinhaResultadoQuiz,
+                          $ResultadosQuizTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsuariosTableReferences
+                              ._resultadosQuizRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsuariosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).resultadosQuizRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'usuario_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -2219,6 +3191,7 @@ typedef $$UsuariosTableProcessedTableManager =
         bool redesSociaisRefs,
         bool conquistasObtidasRefs,
         bool licoesConcluidasRefs,
+        bool resultadosQuizRefs,
       })
     >;
 typedef $$SessoesTableCreateCompanionBuilder = SessoesCompanion Function({
@@ -3312,6 +4285,525 @@ typedef $$LicoesConcluidasTableProcessedTableManager =
       LinhaLicaoConcluida,
       PrefetchHooks Function({bool usuarioId})
     >;
+typedef $$ResultadosQuizTableCreateCompanionBuilder =
+    ResultadosQuizCompanion Function({
+      required int usuarioId,
+      required String quiz,
+      required int melhorAcertos,
+      required int totalPerguntas,
+      required int tentativas,
+      required bool aprovado,
+      Value<DateTime> atualizadoEm,
+      Value<int> rowid,
+    });
+typedef $$ResultadosQuizTableUpdateCompanionBuilder =
+    ResultadosQuizCompanion Function({
+      Value<int> usuarioId,
+      Value<String> quiz,
+      Value<int> melhorAcertos,
+      Value<int> totalPerguntas,
+      Value<int> tentativas,
+      Value<bool> aprovado,
+      Value<DateTime> atualizadoEm,
+      Value<int> rowid,
+    });
+
+final class $$ResultadosQuizTableReferences
+    extends BaseReferences<_$Banco, $ResultadosQuizTable, LinhaResultadoQuiz> {
+  $$ResultadosQuizTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $UsuariosTable _usuarioIdTable(_$Banco db) =>
+      db.usuarios.createAlias('resultados_quiz__usuario_id__usuarios__id');
+
+  $$UsuariosTableProcessedTableManager get usuarioId {
+    final $_column = $_itemColumn<int>('usuario_id')!;
+
+    final manager = $$UsuariosTableTableManager(
+      $_db,
+      $_db.usuarios,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_usuarioIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ResultadosQuizTableFilterComposer
+    extends Composer<_$Banco, $ResultadosQuizTable> {
+  $$ResultadosQuizTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get quiz => $composableBuilder(
+    column: $table.quiz,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get melhorAcertos => $composableBuilder(
+    column: $table.melhorAcertos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalPerguntas => $composableBuilder(
+    column: $table.totalPerguntas,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get tentativas => $composableBuilder(
+    column: $table.tentativas,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get aprovado => $composableBuilder(
+    column: $table.aprovado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get atualizadoEm => $composableBuilder(
+    column: $table.atualizadoEm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsuariosTableFilterComposer get usuarioId {
+    final $$UsuariosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableFilterComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ResultadosQuizTableOrderingComposer
+    extends Composer<_$Banco, $ResultadosQuizTable> {
+  $$ResultadosQuizTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get quiz => $composableBuilder(
+    column: $table.quiz,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get melhorAcertos => $composableBuilder(
+    column: $table.melhorAcertos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalPerguntas => $composableBuilder(
+    column: $table.totalPerguntas,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get tentativas => $composableBuilder(
+    column: $table.tentativas,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get aprovado => $composableBuilder(
+    column: $table.aprovado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get atualizadoEm => $composableBuilder(
+    column: $table.atualizadoEm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsuariosTableOrderingComposer get usuarioId {
+    final $$UsuariosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableOrderingComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ResultadosQuizTableAnnotationComposer
+    extends Composer<_$Banco, $ResultadosQuizTable> {
+  $$ResultadosQuizTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get quiz =>
+      $composableBuilder(column: $table.quiz, builder: (column) => column);
+
+  GeneratedColumn<int> get melhorAcertos => $composableBuilder(
+    column: $table.melhorAcertos,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get totalPerguntas => $composableBuilder(
+    column: $table.totalPerguntas,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get tentativas => $composableBuilder(
+    column: $table.tentativas,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get aprovado =>
+      $composableBuilder(column: $table.aprovado, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get atualizadoEm => $composableBuilder(
+    column: $table.atualizadoEm,
+    builder: (column) => column,
+  );
+
+  $$UsuariosTableAnnotationComposer get usuarioId {
+    final $$UsuariosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ResultadosQuizTableTableManager
+    extends
+        RootTableManager<
+          _$Banco,
+          $ResultadosQuizTable,
+          LinhaResultadoQuiz,
+          $$ResultadosQuizTableFilterComposer,
+          $$ResultadosQuizTableOrderingComposer,
+          $$ResultadosQuizTableAnnotationComposer,
+          $$ResultadosQuizTableCreateCompanionBuilder,
+          $$ResultadosQuizTableUpdateCompanionBuilder,
+          (LinhaResultadoQuiz, $$ResultadosQuizTableReferences),
+          LinhaResultadoQuiz,
+          PrefetchHooks Function({bool usuarioId})
+        > {
+  $$ResultadosQuizTableTableManager(_$Banco db, $ResultadosQuizTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ResultadosQuizTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ResultadosQuizTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ResultadosQuizTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> usuarioId = const Value.absent(),
+                Value<String> quiz = const Value.absent(),
+                Value<int> melhorAcertos = const Value.absent(),
+                Value<int> totalPerguntas = const Value.absent(),
+                Value<int> tentativas = const Value.absent(),
+                Value<bool> aprovado = const Value.absent(),
+                Value<DateTime> atualizadoEm = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ResultadosQuizCompanion(
+                usuarioId: usuarioId,
+                quiz: quiz,
+                melhorAcertos: melhorAcertos,
+                totalPerguntas: totalPerguntas,
+                tentativas: tentativas,
+                aprovado: aprovado,
+                atualizadoEm: atualizadoEm,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int usuarioId,
+                required String quiz,
+                required int melhorAcertos,
+                required int totalPerguntas,
+                required int tentativas,
+                required bool aprovado,
+                Value<DateTime> atualizadoEm = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ResultadosQuizCompanion.insert(
+                usuarioId: usuarioId,
+                quiz: quiz,
+                melhorAcertos: melhorAcertos,
+                totalPerguntas: totalPerguntas,
+                tentativas: tentativas,
+                aprovado: aprovado,
+                atualizadoEm: atualizadoEm,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ResultadosQuizTable, LinhaResultadoQuiz>(table),
+                  $$ResultadosQuizTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({usuarioId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (usuarioId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.usuarioId,
+                        referencedTable: $$ResultadosQuizTableReferences
+                            ._usuarioIdTable(db),
+                        referencedColumn: $$ResultadosQuizTableReferences
+                            ._usuarioIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ResultadosQuizTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Banco,
+      $ResultadosQuizTable,
+      LinhaResultadoQuiz,
+      $$ResultadosQuizTableFilterComposer,
+      $$ResultadosQuizTableOrderingComposer,
+      $$ResultadosQuizTableAnnotationComposer,
+      $$ResultadosQuizTableCreateCompanionBuilder,
+      $$ResultadosQuizTableUpdateCompanionBuilder,
+      (LinhaResultadoQuiz, $$ResultadosQuizTableReferences),
+      LinhaResultadoQuiz,
+      PrefetchHooks Function({bool usuarioId})
+    >;
+typedef $$ConfiguracoesAppTableCreateCompanionBuilder =
+    ConfiguracoesAppCompanion Function({
+      Value<int> id,
+      Value<bool> onboardingConcluido,
+    });
+typedef $$ConfiguracoesAppTableUpdateCompanionBuilder =
+    ConfiguracoesAppCompanion Function({
+      Value<int> id,
+      Value<bool> onboardingConcluido,
+    });
+
+class $$ConfiguracoesAppTableFilterComposer
+    extends Composer<_$Banco, $ConfiguracoesAppTable> {
+  $$ConfiguracoesAppTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get onboardingConcluido => $composableBuilder(
+    column: $table.onboardingConcluido,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ConfiguracoesAppTableOrderingComposer
+    extends Composer<_$Banco, $ConfiguracoesAppTable> {
+  $$ConfiguracoesAppTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get onboardingConcluido => $composableBuilder(
+    column: $table.onboardingConcluido,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ConfiguracoesAppTableAnnotationComposer
+    extends Composer<_$Banco, $ConfiguracoesAppTable> {
+  $$ConfiguracoesAppTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get onboardingConcluido => $composableBuilder(
+    column: $table.onboardingConcluido,
+    builder: (column) => column,
+  );
+}
+
+class $$ConfiguracoesAppTableTableManager
+    extends
+        RootTableManager<
+          _$Banco,
+          $ConfiguracoesAppTable,
+          LinhaConfiguracaoApp,
+          $$ConfiguracoesAppTableFilterComposer,
+          $$ConfiguracoesAppTableOrderingComposer,
+          $$ConfiguracoesAppTableAnnotationComposer,
+          $$ConfiguracoesAppTableCreateCompanionBuilder,
+          $$ConfiguracoesAppTableUpdateCompanionBuilder,
+          (
+            LinhaConfiguracaoApp,
+            BaseReferences<
+              _$Banco,
+              $ConfiguracoesAppTable,
+              LinhaConfiguracaoApp
+            >,
+          ),
+          LinhaConfiguracaoApp,
+          PrefetchHooks Function()
+        > {
+  $$ConfiguracoesAppTableTableManager(_$Banco db, $ConfiguracoesAppTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ConfiguracoesAppTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ConfiguracoesAppTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ConfiguracoesAppTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<bool> onboardingConcluido = const Value.absent(),
+              }) => ConfiguracoesAppCompanion(
+                id: id,
+                onboardingConcluido: onboardingConcluido,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<bool> onboardingConcluido = const Value.absent(),
+              }) => ConfiguracoesAppCompanion.insert(
+                id: id,
+                onboardingConcluido: onboardingConcluido,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ConfiguracoesAppTable, LinhaConfiguracaoApp>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$Banco,
+                    $ConfiguracoesAppTable,
+                    LinhaConfiguracaoApp
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ConfiguracoesAppTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Banco,
+      $ConfiguracoesAppTable,
+      LinhaConfiguracaoApp,
+      $$ConfiguracoesAppTableFilterComposer,
+      $$ConfiguracoesAppTableOrderingComposer,
+      $$ConfiguracoesAppTableAnnotationComposer,
+      $$ConfiguracoesAppTableCreateCompanionBuilder,
+      $$ConfiguracoesAppTableUpdateCompanionBuilder,
+      (
+        LinhaConfiguracaoApp,
+        BaseReferences<_$Banco, $ConfiguracoesAppTable, LinhaConfiguracaoApp>,
+      ),
+      LinhaConfiguracaoApp,
+      PrefetchHooks Function()
+    >;
 
 class $BancoManager {
   final _$Banco _db;
@@ -3326,4 +4818,8 @@ class $BancoManager {
       $$ConquistasObtidasTableTableManager(_db, _db.conquistasObtidas);
   $$LicoesConcluidasTableTableManager get licoesConcluidas =>
       $$LicoesConcluidasTableTableManager(_db, _db.licoesConcluidas);
+  $$ResultadosQuizTableTableManager get resultadosQuiz =>
+      $$ResultadosQuizTableTableManager(_db, _db.resultadosQuiz);
+  $$ConfiguracoesAppTableTableManager get configuracoesApp =>
+      $$ConfiguracoesAppTableTableManager(_db, _db.configuracoesApp);
 }

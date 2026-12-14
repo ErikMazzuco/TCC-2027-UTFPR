@@ -41,6 +41,7 @@ dependencies:
   url_launcher: ^6.3.3
   font_awesome_flutter: ^11.0.0
 
+  material_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -64,6 +65,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/icon/fittrilha_icon.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:
