@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show mapEquals;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../dados/contas_repositorio.dart';
 import '../../dominio/conta.dart';
@@ -52,7 +52,8 @@ class _TelaEditarPerfilState extends State<TelaEditarPerfil>
   bool get _alterado {
     final textos = {
       for (final MapEntry(key: rede, value: controlador) in _links.entries)
-        if (controlador.text.trim().isNotEmpty) rede: controlador.text.trim(),
+        if (controlador.text.trim().isNotEmpty)
+          rede: rede.normalizar(controlador.text) ?? controlador.text.trim(),
     };
     return _nome.text.trim() != widget.conta.nome ||
         normalizarEmail(_email.text) != widget.conta.email ||
@@ -127,12 +128,14 @@ class _TelaEditarPerfilState extends State<TelaEditarPerfil>
         appBar: AppBar(title: const Text('Editar perfil')),
         body: SafeArea(
           child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 440),
                 child: Form(
                   key: formulario,
+                  autovalidateMode: modoValidacao,
                   onChanged: () => setState(() {}),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

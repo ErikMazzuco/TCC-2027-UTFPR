@@ -1,0 +1,49 @@
+# Changelog — FitTrilha
+
+Todas as mudanças relevantes deste projeto devem ser registradas neste arquivo para facilitar o acompanhamento contínuo pelo orientador (Prof. Dr. Everton Coimbra de Araujo) e a rastreabilidade exigida no TCC.
+
+O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). **Cada item deve referenciar a Issue correspondente no GitHub** (ex.: `#12`).
+
+---
+
+## [Não publicado] — Branch `everton/revisao-orientacao-tcc`
+
+### Adicionado
+- **Suporte à plataforma iOS:** geração da estrutura `ios/` (`br.edu.utfpr.plataformaFitness`) e permissão `NSPhotoLibraryUsageDescription` em `ios/Runner/Info.plist` para seleção de foto de perfil.
+- **Identidade visual e telas de abertura:** ícone oficial do **FitTrilha** em todas as plataformas (iOS, Android, Web e Windows), Launch Screen nativa (`#0B6E4F`) para iOS e Android, e Splash Screen animada em Flutter (`TelaSplash`).
+- **Onboarding pedagógico:** fluxo inicial de 3 etapas (`TelaOnboarding`) persistido em SQLite (`ConfiguracoesApp`, schema v5), com apresentação da proposta educacional, gamificação individual sem rankings competitivos e transparência LGPD.
+- **Regularização com a LGPD (Lei nº 13.709/2018):**
+  - Aviso de Privacidade em linguagem clara (`lib/dominio/privacidade.dart` e `TelaPrivacidade`).
+  - Consentimento expresso e registrável no cadastro (`consentimentoLgpdEm` e `versaoPrivacidade` em `Usuarios`, schema v5).
+  - Central de Privacidade e Direitos no Perfil com resumo dos dados armazenados, exportação estruturada em JSON (sem credenciais sensíveis) e exclusão definitiva da conta e dados locais em cascata (`ON DELETE CASCADE`).
+- **Gamificação pedagógica do Módulo 1 (TCC 1):**
+  - Objetivos de aprendizagem e síntese *"Para lembrar"* em todas as 5 lições do Módulo 1.
+  - **Quiz do Módulo 1** (`TelaQuiz` e `lib/dominio/quiz.dart`) com 5 perguntas baseadas no *Guia de Atividade Física para a População Brasileira* (critério mínimo 4/5), confirmação em 2 passos, feedback explicativo imediato em acertos e erros e indicação das lições para revisão.
+  - Persistência consolidada de quizzes na tabela `ResultadosQuiz` (schema v4, sem duplicação em reexecuções, preservando melhor marca, tentativas e aprovação).
+  - Painel de progresso individual (`PainelProgresso`) com níveis pedagógicos (`NivelAprendizagem`) e desbloqueio real de todos os 4 troféus (`Ponto de partida`, `Primeira resposta`, `Na ponta da língua` e `Base formada`).
+  - Aviso educativo obrigatório do TCC (caráter introdutório, não substitui profissionais habilitados).
+- **Nova arquitetura de navegação principal (`NavigationBar`):** separação entre **Início** (Dashboard), **Trilha**, **Troféus** e **Perfil**, com botão **Voltar ao início** e **Ir para o topo** na Trilha.
+- **Documentação e governança para agentes e orientação:** `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md`, `docs/tcc1/tcc1-erik-matheus-mazzuco.pdf`, `docs/everton/prompts.md` e `docs/everton/orientacoes-para-erik.md`.
+- **Configuração de execução:** `.vscode/launch.json` para execução/depuração direta no editor.
+
+### Alterado
+- Migração dos imports de `package:flutter/material.dart` para `package:material_ui/material_ui.dart` (compatibilidade com Flutter 3.50.2 / eliminação de 20 avisos `deprecated_member_use`).
+- Execução do hash Argon2id em isolate separado (`compute`) em plataformas nativas (`lib/dados/protetor_senha.dart`) para manter animações fluidas durante login e cadastro.
+- Reforço das Heurísticas de Nielsen em formulários e telas: validação reativa após a 1ª tentativa falha, confirmação ao sair da conta ou fechar lição/quiz em andamento, recuperação de erro na aba de troféus, margem inferior segura no iPhone e responsividade validada em 320×480 com fonte 1,3×.
+
+### Corrigido
+- Eliminação de condição de corrida (TOCTOU) na verificação de e-mail duplicado em `ContasRepositorio.criar` e proteção contra conta inexistente em `atualizarPerfil`.
+- Proteção contra divisão por zero em `CartaoModulo` para módulos sem lições.
+- Liberação segura de recursos gráficos em `try/finally` em `lib/interface/perfil/foto.dart`.
+- Guarda de índice em `CaminhoLicoes`, comparação completa de pontos (`listEquals`) no `CustomPainter` e recarga de progresso em `didUpdateWidget` ao trocar conta.
+- Adicionado `/android/build/` ao `.gitignore`.
+
+---
+
+## [0.1.0] — Base inicial na `main` (`0ace397`)
+
+### Adicionado
+- Banco local SQLite com Drift (versões 1 a 3: usuários, sessões, perfil com foto e redes sociais, conquistas e progresso de lições).
+- Fluxo de login, criação de conta e sessão persistente offline.
+- Estrutura inicial da trilha com Módulo 1 (5 lições) e Módulo 2 (bloqueado / *Lança em breve*).
+- Perfil editável com recorte/redimensionamento de foto e aba de troféus com a conquista *Ponto de partida*.

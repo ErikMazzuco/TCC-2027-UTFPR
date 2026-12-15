@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../dominio/conta.dart';
 import 'tema.dart';
@@ -34,9 +34,22 @@ class BotaoEnviar extends StatelessWidget {
                 color: cores.errorContainer,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Text(
-                mensagem,
-                style: TextStyle(color: cores.onErrorContainer),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.error_outline,
+                    size: 20,
+                    color: cores.onErrorContainer,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      mensagem,
+                      style: TextStyle(color: cores.onErrorContainer),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -61,13 +74,26 @@ class BotaoEnviar extends StatelessWidget {
 }
 
 /// Estado de envio comum às telas com formulário.
+///
+/// Ativa validação reativa após a primeira tentativa com erro para que a pessoa
+/// veja o aviso desaparecer assim que corrigir o campo (Heurística #9 de
+/// Nielsen).
 mixin EnvioDeFormulario<T extends StatefulWidget> on State<T> {
   final formulario = GlobalKey<FormState>();
   bool enviando = false;
+  bool jaTentouEnviar = false;
   String? erro;
 
+  AutovalidateMode get modoValidacao => jaTentouEnviar
+      ? AutovalidateMode.onUserInteraction
+      : AutovalidateMode.disabled;
+
   Future<void> enviar(Future<void> Function() acao) async {
-    if (enviando || !formulario.currentState!.validate()) return;
+    if (enviando) return;
+    if (!formulario.currentState!.validate()) {
+      if (!jaTentouEnviar) setState(() => jaTentouEnviar = true);
+      return;
+    }
     setState(() {
       enviando = true;
       erro = null;

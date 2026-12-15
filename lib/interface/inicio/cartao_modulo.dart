@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../dominio/modulo.dart';
+import '../../dominio/quiz.dart';
 import '../tema.dart';
 
 /// Placa do módulo na trilha. Verde quando disponível, cinza quando não.
@@ -9,11 +10,13 @@ class CartaoModulo extends StatelessWidget {
     super.key,
     required this.modulo,
     this.concluidas = const {},
+    this.resultadoQuiz,
     this.aoTocar,
   });
 
   final Modulo modulo;
   final Set<String> concluidas;
+  final ResultadoQuiz? resultadoQuiz;
 
   /// Nulo quando o módulo ainda não está disponível.
   final VoidCallback? aoTocar;
@@ -24,9 +27,8 @@ class CartaoModulo extends StatelessWidget {
     final disponivel = modulo.disponivel;
     final tinta = disponivel ? Colors.white : Cores.tintaSuave;
     final borda = BorderRadius.circular(22);
-    final feitas = modulo.licoes
-        .where((licao) => concluidas.contains(licao.id))
-        .length;
+    final feitas = modulo.licoesFeitas(concluidas);
+    final quizAprovado = resultadoQuiz?.aprovado ?? false;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -46,6 +48,7 @@ class CartaoModulo extends StatelessWidget {
         child: Semantics(
           button: true,
           enabled: disponivel,
+          hint: disponivel ? 'Ver objetivo e lista de lições do módulo' : null,
           child: InkWell(
             onTap: aoTocar,
             child: Padding(
@@ -75,7 +78,11 @@ class CartaoModulo extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Icon(
-                        disponivel ? Icons.info_outline : Icons.lock_outline,
+                        disponivel
+                            ? (quizAprovado
+                                  ? Icons.verified_outlined
+                                  : Icons.info_outline)
+                            : Icons.lock_outline,
                         color: tinta,
                       ),
                     ],
@@ -83,7 +90,7 @@ class CartaoModulo extends StatelessWidget {
                   const SizedBox(height: 12),
                   if (disponivel) ...[
                     TweenAnimationBuilder(
-                      tween: Tween(end: feitas / modulo.licoes.length),
+                      tween: Tween(end: modulo.progressoLicoes(concluidas)),
                       duration: const Duration(milliseconds: 600),
                       builder: (_, valor, _) => ExcludeSemantics(
                         child: LinearProgressIndicator(
@@ -96,9 +103,34 @@ class CartaoModulo extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      '$feitas de ${modulo.licoes.length} lições concluídas',
-                      style: textos.bodyMedium?.copyWith(color: tinta),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          '$feitas de ${modulo.licoes.length} lições concluídas',
+                          style: textos.bodyMedium?.copyWith(color: tinta),
+                        ),
+                        if (quizAprovado && resultadoQuiz != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Cores.trofeu,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              'Quiz ${resultadoQuiz!.melhorAcertos}/${resultadoQuiz!.totalPerguntas}',
+                              style: textos.labelSmall?.copyWith(
+                                color: Cores.tinta,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ] else
                     Text(

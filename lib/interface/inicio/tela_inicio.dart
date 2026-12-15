@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app.dart';
 import '../../dados/conquistas_repositorio.dart';
@@ -8,12 +8,21 @@ import '../../dados/trilha_inicial.dart';
 import '../../dominio/conquista.dart';
 import '../../dominio/conta.dart';
 import '../../dominio/modulo.dart';
+import '../../dominio/progresso.dart';
+import '../../dominio/quiz.dart';
 import '../licao/tela_licao.dart';
+import '../perfil/aba_trofeus.dart';
 import '../perfil/avatar.dart';
+import '../perfil/tela_editar_perfil.dart';
 import '../perfil/tela_perfil.dart';
-import 'caminho_licoes.dart';
-import 'cartao_modulo.dart';
+import '../quiz/tela_quiz.dart';
+import '../tema.dart';
+import 'aba_dashboard.dart';
+import 'aba_trilha.dart';
 import 'detalhes_modulo.dart';
+
+/// Destinos principais previstos no projeto da solução (Seção 3.2.4 do TCC).
+enum AbaPrincipal { inicio, trilha, trofeus, perfil }
 
 class TelaInicio extends StatefulWidget {
   const TelaInicio({
@@ -24,6 +33,7 @@ class TelaInicio extends StatefulWidget {
     required this.progresso,
     required this.aoAlterarConta,
     required this.aoSair,
+    this.aoExcluirConta,
   });
 
   final Conta conta;
@@ -32,6 +42,7 @@ class TelaInicio extends StatefulWidget {
   final ProgressoRepositorio progresso;
   final ValueChanged<Conta> aoAlterarConta;
   final VoidCallback aoSair;
+  final VoidCallback? aoExcluirConta;
 
   @override
   State<TelaInicio> createState() => _TelaInicioState();
@@ -39,9 +50,14 @@ class TelaInicio extends StatefulWidget {
 
 class _TelaInicioState extends State<TelaInicio> {
   final _chaveAtual = GlobalKey();
+  final _rolagemTrilha = ScrollController();
+
+  AbaPrincipal _abaAtual = AbaPrincipal.inicio;
 
   /// Lições concluídas. Nulo enquanto o banco não responde.
   Set<String>? _concluidas;
+  Map<String, ResultadoQuiz> _resultadosQuiz = const {};
+  Map<Conquista, DateTime> _conquistas = const {};
   bool _falhou = false;
 
   @override
@@ -50,16 +66,77 @@ class _TelaInicioState extends State<TelaInicio> {
     _carregar();
   }
 
+  @override
+  void dispose() {
+    _rolagemTrilha.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant TelaInicio oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.conta.id != widget.conta.id) {
+      setState(() {
+        _abaAtual = AbaPrincipal.inicio;
+        _concluidas = null;
+        _resultadosQuiz = const {};
+        _conquistas = const {};
+        _falhou = false;
+      });
+      _carregar();
+    }
+  }
+
   Future<void> _carregar() async {
     try {
-      final concluidas = await widget.progresso.concluidas(widget.conta.id);
+      final (concluidas, quizzes, obtidas) = await (
+        widget.progresso.concluidas(widget.conta.id),
+        widget.progresso.resultadosQuiz(widget.conta.id),
+        widget.conquistas.obtidas(widget.conta.id),
+      ).wait;
       if (!mounted) return;
-      setState(() => _concluidas = concluidas);
-      if (concluidas.isNotEmpty) _rolarAteAtual();
+      setState(() {
+        _concluidas = concluidas;
+        _resultadosQuiz = quizzes;
+        _conquistas = obtidas;
+        _falhou = false;
+      });
     } catch (e) {
       debugPrint('$e');
       if (mounted) setState(() => _falhou = true);
     }
+  }
+
+  ResumoProgresso? get _resumo {
+    final concluidas = _concluidas;
+    if (concluidas == null) return null;
+    return ResumoProgresso.calcular(
+      trilha: trilhaInicial,
+      licoesConcluidas: concluidas,
+      resultadosQuiz: _resultadosQuiz,
+      conquistas: _conquistas,
+    );
+  }
+
+  void _irParaAba(AbaPrincipal aba) {
+    ScaffoldMessenger.of(context).clearSnackBars();
+    if (_abaAtual == aba) {
+      if (aba == AbaPrincipal.trilha) _rolarParaOTopo();
+      return;
+    }
+    setState(() => _abaAtual = aba);
+    if (aba == AbaPrincipal.trilha && (_concluidas?.isNotEmpty ?? false)) {
+      _rolarAteAtual();
+    }
+  }
+
+  void _rolarParaOTopo() {
+    if (!_rolagemTrilha.hasClients) return;
+    _rolagemTrilha.animateTo(
+      0,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   void _rolarAteAtual() {
@@ -89,33 +166,49 @@ class _TelaInicioState extends State<TelaInicio> {
       );
   }
 
-  void _abrirPerfil({AbaPerfil aba = AbaPerfil.sobre}) {
-    ScaffoldMessenger.of(context).clearSnackBars();
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => TelaPerfil(
-          conta: widget.conta,
-          contas: widget.contas,
-          conquistas: widget.conquistas,
-          abaInicial: aba,
-          aoAlterarConta: widget.aoAlterarConta,
-          aoSair: widget.aoSair,
-        ),
+  Future<void> _editarPerfil() async {
+    final alterada = await Navigator.of(context).push(
+      MaterialPageRoute<Conta>(
+        builder: (_) =>
+            TelaEditarPerfil(conta: widget.conta, contas: widget.contas),
+      ),
+    );
+    if (alterada != null && mounted) widget.aoAlterarConta(alterada);
+  }
+
+  Future<bool> _concederConquista(Conquista conquista) async {
+    try {
+      final nova = await widget.conquistas.conceder(widget.conta.id, conquista);
+      if (nova && mounted) {
+        setState(() {
+          _conquistas = {..._conquistas, conquista: DateTime.now()};
+        });
+      }
+      return nova;
+    } catch (e) {
+      debugPrint('$e');
+      return false;
+    }
+  }
+
+  void _comemorarConquistas(List<Conquista> novas) {
+    if (novas.isEmpty || !mounted) return;
+    final mensagem = novas.length == 1
+        ? 'Troféu conquistado: ${novas.single.titulo}'
+        : 'Troféus conquistados: ${novas.map((c) => c.titulo).join(', ')}';
+    _avisar(
+      mensagem,
+      acao: SnackBarAction(
+        label: 'Ver',
+        onPressed: () => _irParaAba(AbaPrincipal.trofeus),
       ),
     );
   }
 
   Future<void> _darPontoDePartida() async {
-    const trofeu = Conquista.pontoDePartida;
-    final novo = await widget.conquistas.conceder(widget.conta.id, trofeu);
-    if (!novo || !mounted) return;
-    _avisar(
-      'Troféu conquistado: ${trofeu.titulo}',
-      acao: SnackBarAction(
-        label: 'Ver',
-        onPressed: () => _abrirPerfil(aba: AbaPerfil.trofeus),
-      ),
-    );
+    if (await _concederConquista(Conquista.pontoDePartida)) {
+      _comemorarConquistas([Conquista.pontoDePartida]);
+    }
   }
 
   Future<void> _abrirModulo(Modulo modulo) async {
@@ -123,9 +216,15 @@ class _TelaInicioState extends State<TelaInicio> {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (_) => DetalhesModulo(modulo: modulo),
+      builder: (_) => DetalhesModulo(
+        modulo: modulo,
+        concluidas: _concluidas ?? const {},
+        resultadoQuiz: modulo.quiz == null
+            ? null
+            : _resultadosQuiz[modulo.quiz!.id],
+      ),
     );
-    if (mounted) await _darPontoDePartida();
+    if (mounted && modulo.numero == 1) await _darPontoDePartida();
   }
 
   Future<void> _abrirLicao(Licao licao) async {
@@ -142,7 +241,7 @@ class _TelaInicioState extends State<TelaInicio> {
       await widget.progresso.concluir(widget.conta.id, licao);
       if (!mounted) return;
       setState(() => _concluidas = {...?_concluidas, licao.id});
-      _rolarAteAtual();
+      if (_abaAtual == AbaPrincipal.trilha) _rolarAteAtual();
       await _darPontoDePartida();
     } catch (e) {
       debugPrint('$e');
@@ -150,10 +249,55 @@ class _TelaInicioState extends State<TelaInicio> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
+  Future<void> _abrirQuiz(Modulo modulo, QuizModulo quiz) async {
+    ScaffoldMessenger.of(context).clearSnackBars();
+    final conquistasNovas = <Conquista>[];
+
+    await Navigator.of(context).push(
+      MaterialPageRoute<bool>(
+        fullscreenDialog: true,
+        builder: (_) => TelaQuiz(
+          modulo: modulo,
+          quiz: quiz,
+          aoFinalizarTentativa: (acertos) async {
+            final resultado = await widget.progresso.registrarQuiz(
+              widget.conta.id,
+              quiz: quiz,
+              acertos: acertos,
+            );
+            if (mounted) {
+              setState(() {
+                _resultadosQuiz = {..._resultadosQuiz, quiz.id: resultado};
+              });
+            }
+
+            if (await _concederConquista(Conquista.primeiraResposta)) {
+              conquistasNovas.add(Conquista.primeiraResposta);
+            }
+            if (acertos == quiz.totalPerguntas &&
+                await _concederConquista(Conquista.naPontaDaLingua)) {
+              conquistasNovas.add(Conquista.naPontaDaLingua);
+            }
+            if (modulo.numero == 1 &&
+                modulo.todasLicoesConcluidas(_concluidas ?? const {}) &&
+                resultado.aprovado &&
+                await _concederConquista(Conquista.baseFormada)) {
+              conquistasNovas.add(Conquista.baseFormada);
+            }
+
+            return resultado;
+          },
+        ),
+      ),
+    );
+
+    if (!mounted) return;
+    _comemorarConquistas(conquistasNovas);
+  }
+
+  PreferredSizeWidget _construirAppBar() {
+    return switch (_abaAtual) {
+      AbaPrincipal.inicio => AppBar(
         title: const Text(
           nomeDoApp,
           style: TextStyle(fontWeight: FontWeight.w800),
@@ -161,7 +305,7 @@ class _TelaInicioState extends State<TelaInicio> {
         actions: [
           IconButton(
             tooltip: 'Perfil',
-            onPressed: _abrirPerfil,
+            onPressed: () => _irParaAba(AbaPrincipal.perfil),
             icon: AvatarConta(
               nome: widget.conta.nome,
               foto: widget.conta.foto,
@@ -171,64 +315,181 @@ class _TelaInicioState extends State<TelaInicio> {
           const SizedBox(width: 12),
         ],
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 40),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Olá, ${widget.conta.primeiroNome}!',
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 16),
-                  ..._trilha(),
-                ],
-              ),
+      AbaPrincipal.trilha => AppBar(
+        leading: IconButton(
+          tooltip: 'Voltar ao início',
+          onPressed: () => _irParaAba(AbaPrincipal.inicio),
+          icon: const Icon(Icons.arrow_back),
+        ),
+        title: const Text(
+          'Trilha',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Ir para o topo',
+            onPressed: _rolarParaOTopo,
+            icon: const Icon(Icons.vertical_align_top),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
+      AbaPrincipal.trofeus => AppBar(
+        title: const Text(
+          'Troféus',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
+      AbaPrincipal.perfil => AppBar(
+        backgroundColor: Cores.verde,
+        foregroundColor: Colors.white,
+        scrolledUnderElevation: 0,
+        title: const Text('Perfil'),
+        actions: [
+          IconButton(
+            tooltip: 'Editar perfil',
+            onPressed: _editarPerfil,
+            icon: const Icon(Icons.edit_outlined),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+    };
+  }
+
+  Widget _construirCorpo(BuildContext context) {
+    if (_abaAtual == AbaPrincipal.perfil) {
+      return CorpoPerfil(
+        conta: widget.conta,
+        contas: widget.contas,
+        conquistas: widget.conquistas,
+        progresso: widget.progresso,
+        resumoProgresso: _resumo,
+        aoAlterarConta: widget.aoAlterarConta,
+        aoEditar: _editarPerfil,
+        aoAbrirTrofeus: () => _irParaAba(AbaPrincipal.trofeus),
+        aoSair: widget.aoSair,
+        aoExcluirConta: widget.aoExcluirConta,
+      );
+    }
+
+    if (_falhou) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Não foi possível carregar seu progresso.',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                OutlinedButton(
+                  onPressed: () {
+                    setState(() => _falhou = false);
+                    _carregar();
+                  },
+                  child: const Text('Tentar de novo'),
+                ),
+              ],
             ),
+          ),
+        ),
+      );
+    }
+
+    final concluidas = _concluidas;
+    if (concluidas == null) {
+      return const Center(
+        child: CircularProgressIndicator(semanticsLabel: 'Carregando dados'),
+      );
+    }
+
+    return switch (_abaAtual) {
+      AbaPrincipal.inicio => AbaDashboard(
+        conta: widget.conta,
+        resumo: _resumo!,
+        concluidas: concluidas,
+        resultadosQuiz: _resultadosQuiz,
+        aoAbrirTrilha: () => _irParaAba(AbaPrincipal.trilha),
+        aoAbrirTrofeus: () => _irParaAba(AbaPrincipal.trofeus),
+        aoAbrirModulo: _abrirModulo,
+        aoAbrirLicao: _abrirLicao,
+        aoAbrirQuiz: _abrirQuiz,
+      ),
+      AbaPrincipal.trilha => AbaTrilha(
+        controladorRolagem: _rolagemTrilha,
+        concluidas: concluidas,
+        resultadosQuiz: _resultadosQuiz,
+        chaveAtual: _chaveAtual,
+        aoAbrirModulo: _abrirModulo,
+        aoAbrirLicao: _abrirLicao,
+        aoAbrirQuiz: _abrirQuiz,
+        aoTocarBloqueada: _avisar,
+      ),
+      AbaPrincipal.trofeus => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: AbaTrofeus(obtidas: _conquistas),
+          ),
+        ),
+      ),
+      AbaPrincipal.perfil => const SizedBox.shrink(),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: _abaAtual == AbaPrincipal.inicio,
+      onPopInvokedWithResult: (saiu, _) {
+        if (!saiu) _irParaAba(AbaPrincipal.inicio);
+      },
+      child: Scaffold(
+        appBar: _construirAppBar(),
+        body: SafeArea(
+          top: false,
+          bottom: false,
+          child: _construirCorpo(context),
+        ),
+        bottomNavigationBar: DecoratedBox(
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: Cores.bordaSuave)),
+          ),
+          child: NavigationBar(
+            selectedIndex: _abaAtual.index,
+            onDestinationSelected: (i) => _irParaAba(AbaPrincipal.values[i]),
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
+                label: 'Início',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.route_outlined),
+                selectedIcon: Icon(Icons.route),
+                label: 'Trilha',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.emoji_events_outlined),
+                selectedIcon: Icon(Icons.emoji_events),
+                label: 'Troféus',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.person_outline),
+                selectedIcon: Icon(Icons.person),
+                label: 'Perfil',
+              ),
+            ],
           ),
         ),
       ),
     );
-  }
-
-  List<Widget> _trilha() {
-    final concluidas = _concluidas;
-    if (_falhou) {
-      return [
-        const Text('Não foi possível carregar seu progresso.'),
-        const SizedBox(height: 16),
-        OutlinedButton(
-          onPressed: () {
-            setState(() => _falhou = false);
-            _carregar();
-          },
-          child: const Text('Tentar de novo'),
-        ),
-      ];
-    }
-    if (concluidas == null) return const [];
-
-    return [
-      for (final modulo in trilhaInicial) ...[
-        CartaoModulo(
-          modulo: modulo,
-          concluidas: concluidas,
-          aoTocar: modulo.disponivel ? () => _abrirModulo(modulo) : null,
-        ),
-        if (modulo.licoes.isNotEmpty)
-          CaminhoLicoes(
-            modulo: modulo,
-            concluidas: concluidas,
-            chaveAtual: _chaveAtual,
-            aoAbrir: _abrirLicao,
-            aoTocarBloqueada: _avisar,
-          ),
-      ],
-    ];
   }
 }

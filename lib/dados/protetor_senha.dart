@@ -3,12 +3,12 @@ import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:cryptography/helpers.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show compute, kIsWeb;
 
 /// Formas de proteger a senha. O nome fica salvo em cada conta: para mudar os
 /// parâmetros, crie um esquema novo em vez de alterar um existente.
 enum EsquemaSenha {
-  /// Usado em Android e Windows.
+  /// Usado em Android, iOS, macOS e Windows.
   argon2id,
 
   /// Usado no navegador, onde roda na criptografia nativa. O Argon2id em
@@ -34,6 +34,12 @@ typedef SenhaProtegida = ({
   EsquemaSenha esquema,
 });
 
+typedef _ParametrosDerivacao = ({
+  String senha,
+  Uint8List sal,
+  EsquemaSenha esquema,
+});
+
 /// Gera o hash da senha com um sal aleatório. A senha em si nunca é guardada.
 Future<SenhaProtegida> protegerSenha(String senha) async {
   const esquema = EsquemaSenha.padrao;
@@ -55,12 +61,22 @@ Future<bool> senhaConfere(String senha, SenhaProtegida salva) async {
 
 Future<Uint8List> _derivar(
   String senha,
-  List<int> sal,
+  Uint8List sal,
   EsquemaSenha esquema,
 ) async {
-  final chave = await esquema._algoritmo.deriveKeyFromPassword(
-    password: senha,
-    nonce: sal,
+  final parametros = (senha: senha, sal: sal, esquema: esquema);
+  // Em plataformas nativas, o Argon2id roda em um isolate separado para não
+  // travar as animações da interface durante o login ou cadastro.
+  if (!kIsWeb && esquema == EsquemaSenha.argon2id) {
+    return compute(_derivarNoIsolate, parametros);
+  }
+  return _derivarNoIsolate(parametros);
+}
+
+Future<Uint8List> _derivarNoIsolate(_ParametrosDerivacao p) async {
+  final chave = await p.esquema._algoritmo.deriveKeyFromPassword(
+    password: p.senha,
+    nonce: p.sal,
   );
   return Uint8List.fromList(await chave.extractBytes());
 }

@@ -1,16 +1,18 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:material_ui/material_ui.dart';
 
 import '../../dominio/modulo.dart';
+import '../../dominio/quiz.dart';
 import '../icones_licao.dart';
 import '../tema.dart';
 
 const _margem = 92.0;
 const _raio = 36.0;
 
-/// Caminho ondulado que sai da placa do módulo, passa por cada lição e chega
-/// ao módulo seguinte. O trecho já percorrido fica verde.
+/// Caminho ondulado que sai da placa do módulo, passa por cada lição e pelo
+/// quiz final até chegar ao módulo seguinte. O trecho já percorrido fica verde.
 class CaminhoLicoes extends StatelessWidget {
   const CaminhoLicoes({
     super.key,
@@ -18,29 +20,38 @@ class CaminhoLicoes extends StatelessWidget {
     required this.concluidas,
     required this.aoAbrir,
     required this.aoTocarBloqueada,
+    this.resultadoQuiz,
+    this.aoAbrirQuiz,
     this.chaveAtual,
   });
 
   final Modulo modulo;
   final Set<String> concluidas;
   final ValueChanged<Licao> aoAbrir;
+  final ResultadoQuiz? resultadoQuiz;
+  final ValueChanged<QuizModulo>? aoAbrirQuiz;
 
   /// Recebe o motivo de a parada ainda não abrir.
   final ValueChanged<String> aoTocarBloqueada;
 
-  /// Vai na lição atual, para a tela poder rolar até ela.
+  /// Vai na parada atual (próxima lição ou quiz liberado), para rolar até ela.
   final Key? chaveAtual;
 
   @override
   Widget build(BuildContext context) {
     final atual = modulo.licaoAtual(concluidas);
+    final quiz = modulo.quiz;
+    final situacaoQuiz = modulo.situacaoQuiz(concluidas, resultadoQuiz);
     final paradas = modulo.licoes.length + 1; // as lições e o quiz
-    // Cresce com a letra do aparelho, para os títulos longos caberem.
-    final passo = max(136.0, MediaQuery.textScalerOf(context).scale(120));
+    // Cresce com a letra do aparelho, para títulos e legendas longas caberem.
+    final passo = max(144.0, MediaQuery.textScalerOf(context).scale(140));
     final altura = _margem * 2 + passo * (paradas - 1);
-    final percorrido = atual == null
-        ? paradas
-        : modulo.licoes.indexOf(atual) + 1;
+
+    // Pinta os trechos até a parada ativa; o trecho após o quiz só fica verde
+    // depois da aprovação no quiz.
+    final percorrido = atual != null
+        ? modulo.licoes.indexOf(atual) + 1
+        : (situacaoQuiz == SituacaoLicao.concluida ? paradas + 1 : paradas);
 
     return LayoutBuilder(
       builder: (context, limites) {
@@ -93,14 +104,19 @@ class CaminhoLicoes extends StatelessWidget {
                         i == 0 ? 'Comece aqui' : 'Continue aqui',
                       SituacaoLicao.bloqueada => null,
                     },
-                    aoTocar: () =>
-                        modulo.situacao(licao, concluidas) ==
-                            SituacaoLicao.bloqueada
-                        ? aoTocarBloqueada(
-                            'Conclua "${modulo.licoes[i - 1].titulo}" '
-                            'para abrir esta lição.',
-                          )
-                        : aoAbrir(licao),
+                    aoTocar: () {
+                      final situacao = modulo.situacao(licao, concluidas);
+                      if (situacao == SituacaoLicao.bloqueada) {
+                        final anterior = i > 0
+                            ? modulo.licoes[i - 1].titulo
+                            : 'a lição anterior';
+                        aoTocarBloqueada(
+                          'Conclua "$anterior" para abrir esta lição.',
+                        );
+                      } else {
+                        aoAbrir(licao);
+                      }
+                    },
                   ),
                 ),
               _posicionar(
@@ -108,13 +124,28 @@ class CaminhoLicoes extends StatelessWidget {
                 largura,
                 passo,
                 _Parada(
+                  key:
+                      atual == null && situacaoQuiz == SituacaoLicao.atual
+                          ? chaveAtual
+                          : null,
                   aDireita: (paradas - 1).isOdd,
                   icone: Icons.quiz,
                   titulo: 'Quiz do módulo',
-                  situacao: SituacaoLicao.bloqueada,
-                  detalhe: 'Em breve',
-                  aoTocar: () =>
-                      aoTocarBloqueada('O quiz deste módulo chega em breve.'),
+                  situacao: situacaoQuiz,
+                  detalhe: _detalheQuiz(quiz, situacaoQuiz, resultadoQuiz),
+                  aoTocar: () {
+                    if (quiz == null) {
+                      aoTocarBloqueada('O quiz deste módulo chega em breve.');
+                      return;
+                    }
+                    if (situacaoQuiz == SituacaoLicao.bloqueada) {
+                      aoTocarBloqueada(
+                        'Conclua todas as lições do módulo para liberar o quiz.',
+                      );
+                      return;
+                    }
+                    aoAbrirQuiz?.call(quiz);
+                  },
                 ),
               ),
             ],
@@ -122,6 +153,23 @@ class CaminhoLicoes extends StatelessWidget {
         );
       },
     );
+  }
+
+  static String? _detalheQuiz(
+    QuizModulo? quiz,
+    SituacaoLicao situacao,
+    ResultadoQuiz? resultado,
+  ) {
+    if (quiz == null) return 'Em breve';
+    return switch (situacao) {
+      SituacaoLicao.concluida =>
+        'Aprovado (${resultado!.melhorAcertos}/${quiz.totalPerguntas})',
+      SituacaoLicao.atual =>
+        resultado != null
+            ? 'Melhor marca: ${resultado.melhorAcertos}/${quiz.totalPerguntas}'
+            : 'Responder agora',
+      SituacaoLicao.bloqueada => 'Libera após as lições',
+    };
   }
 
   /// O botão fica sobre a curva e o texto ocupa o lado livre.
@@ -165,6 +213,7 @@ class _Parada extends StatelessWidget {
     final textos = Theme.of(context).textTheme;
     final aberta = situacao != SituacaoLicao.bloqueada;
     final alinhamento = aDireita ? TextAlign.right : TextAlign.left;
+    final rotuloAcessivel = detalhe == null ? titulo : '$titulo. $detalhe';
 
     final botao = Container(
       width: _raio * 2,
@@ -172,7 +221,7 @@ class _Parada extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         boxShadow: [
-          // Anel que destaca a lição da vez.
+          // Anel que destaca a parada da vez.
           if (situacao == SituacaoLicao.atual)
             const BoxShadow(
               color: Cores.trofeu,
@@ -236,6 +285,7 @@ class _Parada extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
+        label: rotuloAcessivel,
         child: Row(
           children: aDireita ? [texto, espaco, botao] : [botao, espaco, texto],
         ),
@@ -280,5 +330,5 @@ class _PintorCaminho extends CustomPainter {
 
   @override
   bool shouldRepaint(_PintorCaminho antigo) =>
-      antigo.percorrido != percorrido || antigo.pontos.last != pontos.last;
+      antigo.percorrido != percorrido || !listEquals(antigo.pontos, pontos);
 }

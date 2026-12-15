@@ -8,28 +8,33 @@ enum Conquista {
   pontoDePartida(
     'Ponto de partida',
     'Conheça o objetivo do módulo 1 ou conclua a primeira lição.',
+    finalidade: 'Valorizar o início consciente da jornada de aprendizagem.',
   ),
   primeiraResposta(
     'Primeira resposta',
-    'Responda ao seu primeiro quiz.',
-    emBreve: true,
+    'Responda ao seu primeiro quiz de verificação.',
+    finalidade: 'Reduzir o receio de errar ao testar o próprio entendimento.',
   ),
   naPontaDaLingua(
     'Na ponta da língua',
     'Acerte todas as perguntas de um quiz.',
-    emBreve: true,
+    finalidade: 'Reconhecer o domínio completo dos conceitos avaliados.',
   ),
   baseFormada(
     'Base formada',
-    'Conclua o módulo 1, Fundamentos da atividade física.',
-    emBreve: true,
+    'Conclua as lições e seja aprovado no quiz do módulo 1.',
+    finalidade: 'Celebrar a consolidação dos fundamentos da atividade física.',
   );
 
-  const Conquista(this.titulo, this.comoGanhar, {this.emBreve = false});
+  const Conquista(
+    this.titulo,
+    this.comoGanhar, {
+    required this.finalidade,
+  });
 
   final String titulo;
   final String comoGanhar;
 
-  /// Depende de uma parte do app que ainda não existe.
-  final bool emBreve;
+  /// Relação pedagógica que justifica a existência da conquista (TCC, Seção 2.1.2).
+  final String finalidade;
 }

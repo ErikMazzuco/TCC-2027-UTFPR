@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../dados/contas_repositorio.dart';
 import '../../dominio/conta.dart';
 import '../formulario.dart';
+import '../privacidade/tela_privacidade.dart';
+import '../tema.dart';
 import 'campo_senha.dart';
 import 'estrutura_acesso.dart';
 
@@ -23,6 +25,11 @@ class _TelaCriarContaState extends State<TelaCriarConta>
   final _senha = TextEditingController();
   final _confirmacao = TextEditingController();
 
+  /// Consentimento informado e expresso (LGPD, Art. 7º, I e Art. 8º).
+  /// Nunca vem pré-marcado.
+  bool _aceitouPrivacidade = false;
+  bool _erroConsentimento = false;
+
   @override
   void dispose() {
     _nome.dispose();
@@ -32,7 +39,21 @@ class _TelaCriarContaState extends State<TelaCriarConta>
     super.dispose();
   }
 
+  void _abrirPrivacidade() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const TelaPrivacidade.aviso()),
+    );
+  }
+
   void _criar() {
+    if (!_aceitouPrivacidade) {
+      formulario.currentState?.validate();
+      setState(() {
+        jaTentouEnviar = true;
+        _erroConsentimento = true;
+      });
+      return;
+    }
     enviar(() async {
       final conta = await widget.contas.criar(
         nome: _nome.text,
@@ -45,6 +66,9 @@ class _TelaCriarContaState extends State<TelaCriarConta>
 
   @override
   Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    final cores = Theme.of(context).colorScheme;
+
     return PopScope(
       // Evita sair no meio da gravação e ficar sem saber se a conta existe.
       canPop: !enviando,
@@ -54,6 +78,7 @@ class _TelaCriarContaState extends State<TelaCriarConta>
         mostrarVoltar: true,
         formulario: Form(
           key: formulario,
+          autovalidateMode: modoValidacao,
           child: AutofillGroup(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -100,6 +125,89 @@ class _TelaCriarContaState extends State<TelaCriarConta>
                       valor == _senha.text ? null : 'As senhas não são iguais',
                   nova: true,
                   aoConcluir: _criar,
+                ),
+                const SizedBox(height: 16),
+                Material(
+                  color: Cores.cartao,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: BorderSide(
+                      color: _erroConsentimento
+                          ? cores.error
+                          : Cores.bordaSuave,
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      InkWell(
+                        onTap: enviando
+                            ? null
+                            : () => setState(() {
+                                _aceitouPrivacidade = !_aceitouPrivacidade;
+                                if (_aceitouPrivacidade) {
+                                  _erroConsentimento = false;
+                                }
+                              }),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(4, 8, 12, 4),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Checkbox(
+                                value: _aceitouPrivacidade,
+                                onChanged: enviando
+                                    ? null
+                                    : (valor) => setState(() {
+                                        _aceitouPrivacidade = valor ?? false;
+                                        if (_aceitouPrivacidade) {
+                                          _erroConsentimento = false;
+                                        }
+                                      }),
+                              ),
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(top: 10),
+                                  child: Text(
+                                    'Li e concordo com o Aviso de Privacidade '
+                                    '(LGPD) para armazenamento local dos meus '
+                                    'dados neste aparelho.',
+                                    style: textos.bodySmall?.copyWith(
+                                      color: Cores.tinta,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 0, 12, 6),
+                        child: TextButton.icon(
+                          onPressed: enviando ? null : _abrirPrivacidade,
+                          icon: const Icon(
+                            Icons.privacy_tip_outlined,
+                            size: 18,
+                          ),
+                          label: const Text('Ler Aviso de Privacidade'),
+                        ),
+                      ),
+                      if (_erroConsentimento)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 12, 10),
+                          child: Text(
+                            'Aceite o Aviso de Privacidade (LGPD) para criar '
+                            'sua conta.',
+                            style: textos.bodySmall?.copyWith(
+                              color: cores.error,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 24),
                 BotaoEnviar(

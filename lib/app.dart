@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'dados/conquistas_repositorio.dart';
 import 'dados/contas_repositorio.dart';
@@ -6,9 +6,11 @@ import 'dados/progresso_repositorio.dart';
 import 'dominio/conta.dart';
 import 'interface/acesso/tela_login.dart';
 import 'interface/inicio/tela_inicio.dart';
+import 'interface/onboarding/tela_onboarding.dart';
+import 'interface/splash/tela_splash.dart';
 import 'interface/tema.dart';
 
-/// Nome provisório do aplicativo. Trocar aqui muda em todas as telas.
+/// Nome do aplicativo. Trocar aqui muda em todas as telas.
 const nomeDoApp = 'FitTrilha';
 
 class App extends StatefulWidget {
@@ -17,11 +19,16 @@ class App extends StatefulWidget {
     required this.contas,
     required this.conquistas,
     required this.progresso,
+    this.duracaoMinimaSplash = Duration.zero,
   });
 
   final ContasRepositorio contas;
   final ConquistasRepositorio conquistas;
   final ProgressoRepositorio progresso;
+
+  /// Tempo mínimo de exibição da Splash Screen para transição suave após a
+  /// Launch Screen nativa.
+  final Duration duracaoMinimaSplash;
 
   @override
   State<App> createState() => _AppState();
@@ -30,12 +37,32 @@ class App extends StatefulWidget {
 class _AppState extends State<App> {
   late Future<void> _abertura = _abrir();
   Conta? _conta;
+  bool _onboardingConcluido = false;
 
   /// Preenche o login depois de sair, para a pessoa só digitar a senha.
   String? _ultimoEmail;
 
   Future<void> _abrir() async {
-    _conta = await widget.contas.contaAtual();
+    final atraso = widget.duracaoMinimaSplash > Duration.zero
+        ? Future<void>.delayed(widget.duracaoMinimaSplash)
+        : Future<void>.value();
+    final (conta, onboarding, _) = await (
+      widget.contas.contaAtual(),
+      widget.contas.onboardingConcluido(),
+      atraso,
+    ).wait;
+    _conta = conta;
+    _onboardingConcluido = onboarding || conta != null;
+  }
+
+  Future<void> _concluirOnboarding() async {
+    try {
+      await widget.contas.concluirOnboarding();
+    } catch (e) {
+      debugPrint('$e');
+    }
+    if (!mounted) return;
+    setState(() => _onboardingConcluido = true);
   }
 
   Future<void> _sair() async {
@@ -43,6 +70,14 @@ class _AppState extends State<App> {
     if (!mounted) return;
     setState(() {
       _ultimoEmail = _conta?.email;
+      _conta = null;
+    });
+  }
+
+  void _aoExcluirConta() {
+    if (!mounted) return;
+    setState(() {
+      _ultimoEmail = null;
       _conta = null;
     });
   }
@@ -57,7 +92,7 @@ class _AppState extends State<App> {
         future: _abertura,
         builder: (context, abertura) {
           if (abertura.connectionState != ConnectionState.done) {
-            return const Scaffold(backgroundColor: Cores.verde);
+            return const TelaSplash();
           }
           if (abertura.hasError) {
             return _FalhaAoAbrir(
@@ -65,20 +100,27 @@ class _AppState extends State<App> {
             );
           }
           final conta = _conta;
-          if (conta == null) {
-            return TelaLogin(
+          if (conta != null) {
+            return TelaInicio(
+              conta: conta,
               contas: widget.contas,
-              emailInicial: _ultimoEmail,
-              aoEntrar: (conta) => setState(() => _conta = conta),
+              conquistas: widget.conquistas,
+              progresso: widget.progresso,
+              aoAlterarConta: (conta) => setState(() => _conta = conta),
+              aoSair: _sair,
+              aoExcluirConta: _aoExcluirConta,
             );
           }
-          return TelaInicio(
-            conta: conta,
+          if (!_onboardingConcluido) {
+            return TelaOnboarding(aoConcluir: _concluirOnboarding);
+          }
+          return TelaLogin(
             contas: widget.contas,
-            conquistas: widget.conquistas,
-            progresso: widget.progresso,
-            aoAlterarConta: (conta) => setState(() => _conta = conta),
-            aoSair: _sair,
+            emailInicial: _ultimoEmail,
+            aoEntrar: (conta) => setState(() {
+              _conta = conta;
+              _onboardingConcluido = true;
+            }),
           );
         },
       ),
