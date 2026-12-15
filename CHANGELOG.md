@@ -11,6 +11,9 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 ### Adicionado
 - Tela que pede o consentimento do Aviso de Privacidade (LGPD) a contas sem registro, como as criadas antes da versão 5 do banco ou quando o aviso muda de versão. Sem consentir, a pessoa só pode sair ou excluir a conta (#9).
 
+### Alterado
+- Barra de navegação flutuante: solta das bordas, com cantos arredondados, fundo translúcido com desfoque e largura máxima, para os ícones ficarem próximos no computador. O fim de cada aba ganhou espaço para não ficar atrás da barra (#37).
+
 ### Corrigido
 - Texto "Próximo passo" repetido no cartão do Início: o cartão agora mostra só a ação, como "Responder o quiz do módulo 1" (#8).
 

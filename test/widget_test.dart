@@ -692,4 +692,55 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('barra de navegação flutuante', () {
+    Rect retanguloDaBarra(WidgetTester tester) =>
+        tester.getRect(find.byType(NavigationBar));
+
+    testWidgets('no computador fica estreita, centralizada e solta da borda', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await criarAna(tester);
+      await esperar(tester, find.text('Olá, Ana!'));
+
+      final barra = retanguloDaBarra(tester);
+      expect(barra.width, lessThanOrEqualTo(440));
+      expect(barra.center.dx, closeTo(640, 1));
+      expect(barra.bottom, lessThan(800));
+    });
+
+    testWidgets('o fim de cada aba fica acima da barra', (tester) async {
+      tester.view.physicalSize = const Size(375, 667);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await criarAna(tester);
+      await esperar(tester, find.text('Olá, Ana!'));
+      final topoDaBarra = retanguloDaBarra(tester).top;
+
+      for (final (rotulo, ultimo) in [
+        ('Início', find.textContaining('Conteúdo introdutório')),
+        ('Trilha', find.textContaining('Conteúdo introdutório')),
+        ('Perfil', find.text('Sair da conta')),
+      ]) {
+        await tester.tap(aba(rotulo));
+        await tester.pumpAndSettle();
+        await tester.fling(
+          find.byType(Scrollable).last,
+          const Offset(0, -4000),
+          4000,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.getRect(ultimo.last).bottom,
+          lessThanOrEqualTo(topoDaBarra),
+          reason: rotulo,
+        );
+      }
+    });
+  });
 }

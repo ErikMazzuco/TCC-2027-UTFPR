@@ -19,6 +19,12 @@ abstract final class Cores {
   static const bloqueadoEscuro = Color(0xFFC3CDC4);
 }
 
+/// Espaço que a barra de navegação flutuante (ou a área segura do sistema)
+/// ocupa embaixo. Entra no espaço do fim das telas roladas, para o último item
+/// não ficar escondido atrás da barra.
+double margemDaBarra(BuildContext context) =>
+    MediaQuery.paddingOf(context).bottom;
+
 ThemeData criarTema() {
   final esquema = ColorScheme.fromSeed(seedColor: Cores.verde).copyWith(
     primary: Cores.verde,

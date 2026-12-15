@@ -19,6 +19,7 @@ import '../quiz/tela_quiz.dart';
 import '../tema.dart';
 import 'aba_dashboard.dart';
 import 'aba_trilha.dart';
+import 'barra_navegacao.dart';
 import 'detalhes_modulo.dart';
 
 /// Destinos principais previstos no projeto da solução (Seção 3.2.4 do TCC).
@@ -432,7 +433,7 @@ class _TelaInicioState extends State<TelaInicio> {
         aoTocarBloqueada: _avisar,
       ),
       AbaPrincipal.trofeus => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
+        padding: EdgeInsets.fromLTRB(24, 12, 24, 32 + margemDaBarra(context)),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
@@ -458,36 +459,33 @@ class _TelaInicioState extends State<TelaInicio> {
           bottom: false,
           child: _construirCorpo(context),
         ),
-        bottomNavigationBar: DecoratedBox(
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: Cores.bordaSuave)),
-          ),
-          child: NavigationBar(
-            selectedIndex: _abaAtual.index,
-            onDestinationSelected: (i) => _irParaAba(AbaPrincipal.values[i]),
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: 'Início',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.route_outlined),
-                selectedIcon: Icon(Icons.route),
-                label: 'Trilha',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.emoji_events_outlined),
-                selectedIcon: Icon(Icons.emoji_events),
-                label: 'Troféus',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.person_outline),
-                selectedIcon: Icon(Icons.person),
-                label: 'Perfil',
-              ),
-            ],
-          ),
+        // O conteúdo passa por trás da barra flutuante, que é translúcida.
+        extendBody: true,
+        bottomNavigationBar: BarraNavegacaoFlutuante(
+          selecionada: _abaAtual.index,
+          aoSelecionar: (i) => _irParaAba(AbaPrincipal.values[i]),
+          destinos: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
+              label: 'Início',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.route_outlined),
+              selectedIcon: Icon(Icons.route),
+              label: 'Trilha',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.emoji_events_outlined),
+              selectedIcon: Icon(Icons.emoji_events),
+              label: 'Troféus',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline),
+              selectedIcon: Icon(Icons.person),
+              label: 'Perfil',
+            ),
+          ],
         ),
       ),
     );

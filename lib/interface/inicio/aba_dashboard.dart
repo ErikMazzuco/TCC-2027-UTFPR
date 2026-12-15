@@ -49,7 +49,7 @@ class AbaDashboard extends StatelessWidget {
             SituacaoLicao.bloqueada;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
+      padding: EdgeInsets.fromLTRB(24, 12, 24, 32 + margemDaBarra(context)),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 440),

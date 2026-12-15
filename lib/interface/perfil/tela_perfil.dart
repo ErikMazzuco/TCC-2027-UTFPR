@@ -139,7 +139,12 @@ class CorpoPerfil extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+              padding: EdgeInsets.fromLTRB(
+                24,
+                16,
+                24,
+                32 + margemDaBarra(context),
+              ),
               child: _Sobre(
                 redes: conta.redes,
                 resumo: resumoProgresso,

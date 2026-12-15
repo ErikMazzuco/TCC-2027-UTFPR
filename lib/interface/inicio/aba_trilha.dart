@@ -34,7 +34,7 @@ class AbaTrilha extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       controller: controladorRolagem,
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 40),
+      padding: EdgeInsets.fromLTRB(24, 12, 24, 40 + margemDaBarra(context)),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 440),
