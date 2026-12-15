@@ -9,6 +9,7 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 ## [Não publicado]
 
 ### Adicionado
+- Publicação automática do app no GitHub Pages a cada envio para a `main`, em https://erikmazzuco.github.io/TCC-2027-UTFPR/. Só os arquivos do app ficam online; contas e progresso continuam no navegador de cada pessoa (#38).
 - Tela que pede o consentimento do Aviso de Privacidade (LGPD) a contas sem registro, como as criadas antes da versão 5 do banco ou quando o aviso muda de versão. Sem consentir, a pessoa só pode sair ou excluir a conta (#9).
 
 ### Alterado

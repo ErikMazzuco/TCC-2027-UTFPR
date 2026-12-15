@@ -1,0 +1,62 @@
+# Publica o app no GitHub Pages a cada envio para a main (issue #38).
+# Só os arquivos do app ficam online: contas e progresso continuam no
+# navegador de cada pessoa, como define o TCC (Seção 3.1.2).
+name: Publicar no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Uma publicação por vez; a mais nova substitui a que estiver na fila.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          # Mesma versão do Quadro 3 do TCC e da máquina de desenvolvimento.
+          flutter-version: 3.47.9
+          channel: stable
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Verificar
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Gerar o site
+        # O Pages serve o site em /TCC-2027-UTFPR/, não na raiz do domínio.
+        run: >-
+          flutter build web --release --no-web-resources-cdn
+          --base-href "/${{ github.event.repository.name }}/"
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+
+  publicar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - id: publicacao
+        uses: actions/deploy-pages@v5

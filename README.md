@@ -11,6 +11,10 @@ Trabalho de Conclusão de Curso em Ciência da Computação, UTFPR Medianeira.
 ![Dart 3.13.7](https://img.shields.io/badge/Dart-3.13.7-0B6E4F?logo=dart&logoColor=white)
 ![Status: em desenvolvimento](https://img.shields.io/badge/status-em%20desenvolvimento-E0A526)
 
+### [▶ Abrir o app no navegador](https://erikmazzuco.github.io/TCC-2027-UTFPR/)
+
+Funciona no celular e no computador, sem instalar nada.
+
 <br>
 
 <img src="docs/capturas/login.png" width="30%" alt="Tela de login com e-mail, senha e opção de criar conta">
@@ -75,7 +79,9 @@ Três decisões, baseadas na literatura do TCC, guiam o projeto:
 
 ## Como rodar
 
-Você precisa do [Flutter](https://docs.flutter.dev/get-started/install) (versão usada: 3.47.9) e do Google Chrome.
+Para só usar o app, abra a [versão publicada](https://erikmazzuco.github.io/TCC-2027-UTFPR/), atualizada a cada envio para a `main`. Suas contas e seu progresso ficam salvos só no navegador do aparelho em que você abrir: nada vai para servidor.
+
+Para rodar o código, você precisa do [Flutter](https://docs.flutter.dev/get-started/install) (versão usada: 3.47.9) e do Google Chrome.
 
 ```bash
 git clone https://github.com/ErikMazzuco/TCC-2027-UTFPR.git
