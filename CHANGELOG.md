@@ -13,9 +13,11 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 - Tela que pede o consentimento do Aviso de Privacidade (LGPD) a contas sem registro, como as criadas antes da versão 5 do banco ou quando o aviso muda de versão. Sem consentir, a pessoa só pode sair ou excluir a conta (#9).
 
 ### Alterado
+- Flutter atualizado de 3.47.9 para 3.50.3 (Dart 3.14.3), no ambiente local e na publicação automática; `material_ui` fixado em `^1.14.0` em vez de `any` (#10).
 - Barra de navegação flutuante: solta das bordas, com cantos arredondados, fundo translúcido com desfoque e largura máxima, para os ícones ficarem próximos no computador. O fim de cada aba ganhou espaço para não ficar atrás da barra (#37).
 
 ### Corrigido
+- No iPhone, o campo de senha deixava de abrir o teclado depois de tocar no olho (mostrar ou esconder a senha). Era um erro do Flutter para navegador (flutter/flutter#193267), corrigido a partir da versão 3.50.0 (#39).
 - Texto "Próximo passo" repetido no cartão do Início: o cartão agora mostra só a ação, como "Responder o quiz do módulo 1" (#8).
 
 ---
