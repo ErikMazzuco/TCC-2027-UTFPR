@@ -59,7 +59,12 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 ## [0.1.0] — Base inicial na `main` (`0ace397`)
 
 ### Adicionado
-- Banco local SQLite com Drift (versões 1 a 3: usuários, sessões, perfil com foto e redes sociais, conquistas e progresso de lições).
-- Fluxo de login, criação de conta e sessão persistente offline.
-- Estrutura inicial da trilha com Módulo 1 (5 lições) e Módulo 2 (bloqueado / *Lança em breve*).
-- Perfil editável com recorte/redimensionamento de foto e aba de troféus com a conquista *Ponto de partida*.
+- Projeto Flutter (Android, Web e Windows) e repositório Git com `.gitignore` (#1).
+- README com descrição, capturas, como rodar, arquitetura, roadmap e equipe (#2).
+- Banco local SQLite com Drift (versões 1 a 3: usuários, sessões, perfil com foto e redes sociais, conquistas e progresso de lições) (#3, #4, #6).
+- Fluxo de login, criação de conta e sessão persistente offline (#3).
+- Estrutura inicial da trilha com Módulo 1 (5 lições) e Módulo 2 (bloqueado / *Lança em breve*) (#6).
+- Perfil editável com recorte/redimensionamento de foto e aba de troféus com a conquista *Ponto de partida* (#4).
+
+### Corrigido
+- Contas que sumiam ao reabrir o app no Chrome: `rodar.bat` com perfil permanente do navegador; mensagens de login que dizem se o erro é no e-mail ou na senha; correção do e-mail pelo perfil (#5).
