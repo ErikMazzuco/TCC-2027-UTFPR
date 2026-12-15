@@ -19,6 +19,7 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 - Tela que pede o consentimento do Aviso de Privacidade (LGPD) a contas sem registro, como as criadas antes da versão 5 do banco ou quando o aviso muda de versão. Sem consentir, a pessoa só pode sair ou excluir a conta (#9).
 
 ### Alterado
+- Ferramentas de build do Android atualizadas para as do Flutter 3.50.3 (Gradle 9.5.0, Android Gradle Plugin 9.3.1, Kotlin 2.4.20); com as versões antigas, o APK não era gerado (#41).
 - Flutter atualizado de 3.47.9 para 3.50.3 (Dart 3.14.3), no ambiente local e na publicação automática; `material_ui` fixado em `^1.14.0` em vez de `any` (#10).
 - Barra de navegação flutuante: solta das bordas, com cantos arredondados, fundo translúcido com desfoque e largura máxima, para os ícones ficarem próximos no computador. O fim de cada aba ganhou espaço para não ficar atrás da barra (#37).
 
