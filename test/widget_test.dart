@@ -16,6 +16,7 @@ import 'package:plataforma_fitness/interface/inicio/detalhes_modulo.dart';
 import 'package:plataforma_fitness/interface/perfil/foto.dart';
 import 'package:plataforma_fitness/interface/perfil/tela_editar_perfil.dart';
 
+late Banco banco;
 late ContasRepositorio contas;
 late ConquistasRepositorio conquistas;
 late ProgressoRepositorio progresso;
@@ -179,7 +180,7 @@ void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   setUp(() {
-    final banco = Banco(NativeDatabase.memory());
+    banco = Banco(NativeDatabase.memory());
     addTearDown(banco.close);
     contas = ContasRepositorio(banco);
     conquistas = ConquistasRepositorio(banco);
@@ -624,4 +625,71 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  group('conta criada antes do registro de consentimento (LGPD)', () {
+    /// Simula uma conta da versão 4 do banco, que não guardava o consentimento.
+    Future<void> criarContaAntiga(WidgetTester tester) async {
+      await tester.runAsync(() async {
+        await contas.criar(
+          nome: 'Ana Lima',
+          email: 'ana@email.com',
+          senha: 'senha-a1',
+        );
+        await banco.customStatement(
+          'UPDATE usuarios SET consentimento_lgpd_em = NULL, '
+          'versao_privacidade = NULL',
+        );
+      });
+    }
+
+    testWidgets('pede o consentimento antes de abrir o app', (tester) async {
+      await criarContaAntiga(tester);
+      await abrir(tester);
+      await esperar(tester, find.text('Antes de continuar'));
+      expect(find.byType(NavigationBar), findsNothing);
+
+      await tocar(tester, find.text('Continuar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Marque a caixa acima para continuar.'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+
+      await tocar(tester, find.byType(Checkbox));
+      await tocar(tester, find.text('Continuar'));
+      await esperar(tester, find.text('Olá, Ana!'));
+
+      final conta = await tester.runAsync(contas.contaAtual);
+      expect(conta?.consentimentoLgpdEm, isNotNull);
+
+      // Registrado: na próxima abertura vai direto para o início.
+      await abrir(tester);
+      await esperar(tester, find.text('Olá, Ana!'));
+      expect(find.text('Antes de continuar'), findsNothing);
+    });
+
+    testWidgets('quem não concorda pode sair sem consentir', (tester) async {
+      await criarContaAntiga(tester);
+      await abrir(tester);
+      await esperar(tester, find.text('Antes de continuar'));
+
+      await tocar(tester, find.text('Sair da conta'));
+      await esperar(tester, find.widgetWithText(FilledButton, 'Entrar'));
+      final conta = await tester.runAsync(contas.contaAtual);
+      expect(conta, isNull);
+    });
+
+    testWidgets('tela de consentimento cabe em celular pequeno', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 480);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await criarContaAntiga(tester);
+      await abrir(tester);
+      await esperar(tester, find.text('Antes de continuar'));
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

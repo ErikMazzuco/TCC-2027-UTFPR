@@ -6,7 +6,17 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ---
 
-## [Não publicado] — Branch `everton/revisao-orientacao-tcc`
+## [Não publicado]
+
+### Adicionado
+- Tela que pede o consentimento do Aviso de Privacidade (LGPD) a contas sem registro, como as criadas antes da versão 5 do banco ou quando o aviso muda de versão. Sem consentir, a pessoa só pode sair ou excluir a conta (#9).
+
+### Corrigido
+- Texto "Próximo passo" repetido no cartão do Início: o cartão agora mostra só a ação, como "Responder o quiz do módulo 1" (#8).
+
+---
+
+## [0.2.0] — Revisão do orientador, branch `everton/revisao-orientacao-tcc` (#7)
 
 ### Adicionado
 - **Suporte à plataforma iOS:** geração da estrutura `ios/` (`br.edu.utfpr.plataformaFitness`) e permissão `NSPhotoLibraryUsageDescription` em `ios/Runner/Info.plist` para seleção de foto de perfil.

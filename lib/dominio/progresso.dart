@@ -136,7 +136,7 @@ class ResumoProgresso {
           if (resultado!.gabaritou) pontos += bonusQuizGabaritado;
         } else if (proximoPasso == null &&
             modulo.todasLicoesConcluidas(licoesConcluidas)) {
-          proximoPasso = 'Próximo passo: concluir o quiz do módulo ${modulo.numero}';
+          proximoPasso = 'Responder o quiz do módulo ${modulo.numero}';
         }
       }
     }

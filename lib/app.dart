@@ -4,9 +4,11 @@ import 'dados/conquistas_repositorio.dart';
 import 'dados/contas_repositorio.dart';
 import 'dados/progresso_repositorio.dart';
 import 'dominio/conta.dart';
+import 'dominio/privacidade.dart';
 import 'interface/acesso/tela_login.dart';
 import 'interface/inicio/tela_inicio.dart';
 import 'interface/onboarding/tela_onboarding.dart';
+import 'interface/privacidade/tela_consentimento.dart';
 import 'interface/splash/tela_splash.dart';
 import 'interface/tema.dart';
 
@@ -100,6 +102,15 @@ class _AppState extends State<App> {
             );
           }
           final conta = _conta;
+          if (conta != null && conta.consentimentoPendente) {
+            return TelaConsentimento(
+              conta: conta,
+              contas: widget.contas,
+              aoConsentir: (conta) => setState(() => _conta = conta),
+              aoSair: _sair,
+              aoExcluirConta: _aoExcluirConta,
+            );
+          }
           if (conta != null) {
             return TelaInicio(
               conta: conta,

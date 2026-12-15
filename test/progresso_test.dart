@@ -24,7 +24,8 @@ PRAGMA user_version = 2;
 ''';
 
 /// Estrutura real da versão 4 do banco (antes de onboarding e colunas LGPD).
-const _versao4 = '''
+const _versao4 =
+    '''
 $_versao2
 CREATE TABLE "licoes_concluidas" ("usuario_id" INTEGER NOT NULL REFERENCES usuarios (id) ON DELETE CASCADE, "licao" TEXT NOT NULL, "concluida_em" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), PRIMARY KEY ("usuario_id", "licao"));
 CREATE TABLE "resultados_quiz" ("usuario_id" INTEGER NOT NULL REFERENCES usuarios (id) ON DELETE CASCADE, "quiz" TEXT NOT NULL, "melhor_acertos" INTEGER NOT NULL, "total_perguntas" INTEGER NOT NULL, "tentativas" INTEGER NOT NULL, "aprovado" INTEGER NOT NULL, "atualizado_em" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), PRIMARY KEY ("usuario_id", "quiz"));
@@ -67,10 +68,9 @@ void main() {
       if (quiz == null) continue;
       expect(quiz.perguntas, isNotEmpty, reason: quiz.id);
       expect(quiz.minimoAcertos, lessThanOrEqualTo(quiz.totalPerguntas));
-      expect(
-        {for (final p in quiz.perguntas) p.id},
-        hasLength(quiz.perguntas.length),
-      );
+      expect({
+        for (final p in quiz.perguntas) p.id,
+      }, hasLength(quiz.perguntas.length));
       for (final p in quiz.perguntas) {
         expect(p.alternativas.length, greaterThanOrEqualTo(2), reason: p.id);
         expect(
@@ -244,5 +244,25 @@ void main() {
     );
     expect(res.aprovado, isTrue);
     await migrado.close();
+  });
+
+  test('o próximo passo não repete o título do cartão', () {
+    final modulo = trilhaInicial.first;
+    final textos = [
+      for (final feitas in [0, 2, modulo.licoes.length])
+        ResumoProgresso.calcular(
+          trilha: trilhaInicial,
+          licoesConcluidas: {
+            for (final licao in modulo.licoes.take(feitas)) licao.id,
+          },
+          resultadosQuiz: const {},
+          conquistas: const {},
+        ).proximoPasso,
+    ];
+
+    expect(textos.last, 'Responder o quiz do módulo 1');
+    for (final texto in textos) {
+      expect(texto, isNot(startsWith('Próximo passo')));
+    }
   });
 }

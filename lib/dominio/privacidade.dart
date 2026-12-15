@@ -7,6 +7,14 @@ import 'quiz.dart';
 /// Versão vigente do Aviso de Privacidade registrado no consentimento (LGPD).
 const versaoAvisoPrivacidade = '1.0 (2026)';
 
+extension ConsentimentoConta on Conta {
+  /// Falta o consentimento quando ele nunca foi registrado (contas anteriores à
+  /// versão 5 do banco) ou foi dado a outra versão do Aviso de Privacidade.
+  bool get consentimentoPendente =>
+      consentimentoLgpdEm == null ||
+      versaoPrivacidade != versaoAvisoPrivacidade;
+}
+
 /// Seção estruturada do Aviso de Privacidade em linguagem clara (Art. 6º LGPD).
 class SecaoPrivacidade {
   const SecaoPrivacidade({required this.titulo, required this.conteudo});
