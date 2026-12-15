@@ -38,6 +38,9 @@ jobs:
           distribution: temurin
           # O lint do Android Gradle Plugin 9.3 precisa do Java 21 para rodar.
           java-version: '21'
+          # Guarda as dependências do Gradle entre execuções: menos downloads
+          # e menos chance de o Maven Central recusar por excesso (HTTP 429).
+          cache: gradle
 
       - uses: subosito/flutter-action@v2
         with:
