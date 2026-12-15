@@ -1,8 +1,20 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Chave de assinatura própria (#41), lida de android/key.properties, que nunca
+// vai para o Git: na publicação, o GitHub monta esse arquivo a partir dos
+// segredos do repositório. Sem ela, o APK sai assinado com a chave de depuração.
+val propriedadesDaChave = Properties().apply {
+    val arquivo = rootProject.file("key.properties")
+    if (arquivo.exists()) FileInputStream(arquivo).use { load(it) }
+}
+val temChavePropria = !propriedadesDaChave.isEmpty
 
 android {
     namespace = "br.edu.utfpr.plataforma_fitness"
@@ -29,11 +41,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (temChavePropria) {
+            create("release") {
+                storeFile = file(propriedadesDaChave.getProperty("storeFile"))
+                storePassword = propriedadesDaChave.getProperty("storePassword")
+                keyAlias = propriedadesDaChave.getProperty("keyAlias")
+                keyPassword = propriedadesDaChave.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig =
+                signingConfigs.getByName(if (temChavePropria) "release" else "debug")
         }
     }
 }

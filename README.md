@@ -11,9 +11,9 @@ Trabalho de Conclusão de Curso em Ciência da Computação, UTFPR Medianeira.
 ![Dart 3.14.3](https://img.shields.io/badge/Dart-3.14.3-0B6E4F?logo=dart&logoColor=white)
 ![Status: em desenvolvimento](https://img.shields.io/badge/status-em%20desenvolvimento-E0A526)
 
-### [▶ Abrir o app no navegador](https://erikmazzuco.github.io/TCC-2027-UTFPR/)
+### [▶ Abrir o app no navegador](https://erikmazzuco.github.io/TCC-2027-UTFPR/) &nbsp;·&nbsp; [📱 Baixar para Android](https://github.com/ErikMazzuco/TCC-2027-UTFPR/releases/latest)
 
-Funciona no celular e no computador, sem instalar nada.
+Funciona no celular e no computador. Instalado, abre até sem internet.
 
 <br>
 
@@ -80,6 +80,16 @@ Três decisões, baseadas na literatura do TCC, guiam o projeto:
 ## Como rodar
 
 Para só usar o app, abra a [versão publicada](https://erikmazzuco.github.io/TCC-2027-UTFPR/), atualizada a cada envio para a `main`. Suas contas e seu progresso ficam salvos só no navegador do aparelho em que você abrir: nada vai para servidor.
+
+Para instalar:
+
+| Onde | Como |
+| --- | --- |
+| iPhone | Abra o link no Safari ou no Chrome, toque em Compartilhar e em **Adicionar à Tela de Início**. |
+| Computador | No Chrome ou no Edge, clique no ícone de instalar na barra de endereço. |
+| Android | Baixe o APK da [última release](https://github.com/ErikMazzuco/TCC-2027-UTFPR/releases/latest), ou instale pelo Chrome como no computador. |
+
+Depois do primeiro acesso com internet, o app instalado abre sem internet. Com internet, ele busca sozinho a versão mais nova a cada abertura.
 
 Para rodar o código, você precisa do [Flutter](https://docs.flutter.dev/get-started/install) (versão usada: 3.50.3) e do Google Chrome.
 

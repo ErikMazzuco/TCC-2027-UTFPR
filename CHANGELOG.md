@@ -8,7 +8,13 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ## [Não publicado]
 
+---
+
+## [0.3.0] — 2026-12-15
+
 ### Adicionado
+- O app instalado (Tela de Início no iPhone ou botão de instalar no navegador) abre sem internet depois do primeiro acesso. Um service worker próprio guarda cada versão inteira e, com internet, a versão nova aparece ao abrir (#40).
+- Instalador de Android (APK) gerado pelo GitHub a cada tag de versão e publicado nas Releases com as notas do CHANGELOG (#41).
 - Publicação automática do app no GitHub Pages a cada envio para a `main`, em https://erikmazzuco.github.io/TCC-2027-UTFPR/. Só os arquivos do app ficam online; contas e progresso continuam no navegador de cada pessoa (#38).
 - Tela que pede o consentimento do Aviso de Privacidade (LGPD) a contas sem registro, como as criadas antes da versão 5 do banco ou quando o aviso muda de versão. Sem consentir, a pessoa só pode sair ou excluir a conta (#9).
 

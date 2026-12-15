@@ -1,0 +1,116 @@
+# Gera o APK de Android e publica nas Releases (issue #41).
+#
+# - Ao enviar uma tag vX.Y.Z: confere que ela bate com a versão do
+#   pubspec.yaml, roda análise e testes, gera o APK e cria a release com as
+#   notas daquela versão no CHANGELOG.md.
+# - Pela aba Actions (Run workflow): só gera o APK, para testar, sem release.
+name: Publicar release com APK
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Conferir a versão da tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          versao_pubspec=$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' pubspec.yaml)
+          if [ "v$versao_pubspec" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::A tag $GITHUB_REF_NAME não bate com a versão $versao_pubspec do pubspec.yaml."
+            exit 1
+          fi
+          if ! grep -q "^## \[$versao_pubspec\]" CHANGELOG.md; then
+            echo "::error::O CHANGELOG.md não tem a seção [$versao_pubspec]."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Verificar
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Montar a chave de assinatura
+        # Sem os segredos, o APK sai com a chave de depuração.
+        env:
+          CHAVE_BASE64: ${{ secrets.ANDROID_CHAVE_BASE64 }}
+          CHAVE_SENHA: ${{ secrets.ANDROID_CHAVE_SENHA }}
+          CHAVE_APELIDO: ${{ secrets.ANDROID_CHAVE_APELIDO }}
+        run: |
+          if [ -z "$CHAVE_BASE64" ]; then
+            echo "::warning::Sem chave própria: APK assinado com a chave de depuração."
+            exit 0
+          fi
+          echo "$CHAVE_BASE64" | base64 --decode > android/app/fittrilha.jks
+          {
+            echo "storeFile=fittrilha.jks"
+            echo "storePassword=$CHAVE_SENHA"
+            echo "keyAlias=$CHAVE_APELIDO"
+            echo "keyPassword=$CHAVE_SENHA"
+          } > android/key.properties
+
+      - name: Gerar o APK
+        run: flutter build apk --release
+
+      - name: Conferir o APK
+        run: |
+          versao=$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' pubspec.yaml)
+          apk="FitTrilha-v$versao.apk"
+          mv build/app/outputs/flutter-apk/app-release.apk "$apk"
+          echo "APK=$apk" >> "$GITHUB_ENV"
+          echo "VERSAO=$versao" >> "$GITHUB_ENV"
+          aapt=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
+          "$aapt" dump badging "$apk" | grep -E "^(package|application-label|application-icon-640|sdkVersion|targetSdkVersion)"
+          ls -lh "$apk"
+
+      - name: Guardar o APK do teste
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: apk-de-teste
+          path: ${{ env.APK }}
+          retention-days: 7
+
+      - name: Criar a release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Notas: a seção da versão no CHANGELOG, sem o título.
+          awk -v v="$VERSAO" '
+            $0 ~ "^## \\[" v "\\]" { dentro = 1; next }
+            dentro && /^## \[/ { exit }
+            dentro && /^---$/ { next }
+            dentro { print }
+          ' CHANGELOG.md > notas.md
+          {
+            echo
+            echo "**Para instalar no Android:** baixe \`$APK\` abaixo e abra o arquivo no celular. O Android pede para permitir a instalação de apps desta fonte, porque o app não vem da Play Store."
+            echo
+            echo "**No iPhone ou no computador:** use a versão web em https://erikmazzuco.github.io/${{ github.event.repository.name }}/ e instale pelo navegador."
+          } >> notas.md
+          gh release create "$GITHUB_REF_NAME" "$APK" \
+            --title "FitTrilha $GITHUB_REF_NAME" \
+            --notes-file notas.md
