@@ -8,7 +8,15 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ## [Não publicado]
 
+---
+
+## [0.4.0] — 2026-12-16
+
+> [!IMPORTANT]
+> A partir desta versão o APK é assinado com a chave própria do projeto. Quem instalou a v0.3.0 precisa desinstalá-la uma única vez antes de instalar esta; as próximas versões atualizam por cima, sem perder os dados.
+
 ### Adicionado
+- APK assinado com chave própria e fixa, guardada só nos segredos do GitHub: as próximas versões instalam por cima da anterior. A publicação confere o certificado e falha se a release sair com a chave de depuração (#49).
 - Desafio "Ligue os pares" no módulo 1, entre as lições e o quiz: quatro fases (domínios, intensidade, capacidades físicas e conceitos-chave) com itens sorteados a cada partida. O par errado mostra o que o conceito escolhido significa, sem entregar a resposta; no fim, a tela indica as lições a revisar. Sem cronômetro nem vidas. Vale 20 pontos na primeira conclusão e o troféu "Conexões certas"; dá para jogar de novo para praticar. Fica salvo como etapa concluída, sincroniza com a conta online e aparece no painel do administrador (#25).
 - Painel do administrador no próprio app (Perfil → Painel do administrador), só para contas marcadas como admin no Supabase: resumo da turma, lista de alunos em ordem alfabética (sem ranking) com nível, pontos, lições, quiz e troféus, busca e detalhe de cada aluno. Quem libera os dados é a função `painel_alunos()` no banco online, que recusa quem não é admin e não entrega senha, foto nem redes (#48).
 - Conta online com Supabase Auth: criar conta exige internet; entrar valida online e, sem internet, entra em conta já usada no aparelho. Contas antigas passam para a conta online no primeiro login com internet (#44).
