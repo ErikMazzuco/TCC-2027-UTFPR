@@ -1,0 +1,55 @@
+# Instala o APK de uma release num emulador Android (issues #27 e #49).
+#
+# Pela aba Actions (Run workflow), informando a tag. Confere:
+# - instalação limpa e abertura do app;
+# - atualização por cima com a mesma chave (a próxima versão vai fazer isso);
+# - se informada uma versão anterior, o que acontece ao atualizar dela.
+name: Testar instalação do APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: 'Tag da release a testar (ex.: v0.4.0)'
+        required: true
+      anterior:
+        description: 'Tag anterior, para testar a atualização (opcional)'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  instalar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Baixar os APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ inputs.versao }}
+          ANTERIOR: ${{ inputs.anterior }}
+        run: |
+          gh release download "$VERSAO" -R "$GITHUB_REPOSITORY" -p '*.apk' -O novo.apk
+          if [ -n "$ANTERIOR" ]; then
+            gh release download "$ANTERIOR" -R "$GITHUB_REPOSITORY" -p '*.apk' -O anterior.apk
+          fi
+          ls -lh *.apk
+
+      - name: Ativar a aceleração do emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Instalar no emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash ferramentas/testar_instalacao_apk.sh

@@ -8,6 +8,9 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ## [Não publicado]
 
+### Adicionado
+- Workflow "Testar instalação do APK": instala o APK de uma release num emulador Android, confere a atualização por cima com a mesma chave e se o app abre; opcionalmente mostra o que acontece ao atualizar de uma versão anterior (#27, #49).
+
 ---
 
 ## [0.4.0] — 2026-12-16
