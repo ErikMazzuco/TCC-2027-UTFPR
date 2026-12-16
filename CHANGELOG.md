@@ -8,6 +8,9 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ## [Não publicado]
 
+### Corrigido
+- No iPhone, pelo navegador ou pelo app na Tela de Início, voltar arrastando da borda não mostra mais a tela toda verde: o app deixou de criar entradas no histórico do navegador só no iOS, e o gesto fica com o próprio app, que volta uma tela. Nos outros sistemas, o botão "voltar" do navegador continua voltando uma tela (#50).
+
 ---
 
 ## [0.4.1] — 2026-12-16
