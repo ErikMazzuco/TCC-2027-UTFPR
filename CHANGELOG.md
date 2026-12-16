@@ -8,6 +8,12 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ## [Não publicado]
 
+---
+
+## [0.4.1] — 2026-12-16
+
+Instala por cima da v0.4.0, sem desinstalar nem perder os dados.
+
 ### Adicionado
 - Workflow "Testar instalação do APK": instala o APK de uma release num emulador Android, confere a atualização por cima com a mesma chave e se o app abre; opcionalmente mostra o que acontece ao atualizar de uma versão anterior (#27, #49).
 
