@@ -134,31 +134,55 @@ class CorpoPerfil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Ao puxar além do topo, aparece o verde do cabeçalho (e não uma faixa
+    // clara entre a barra e o cabeçalho); além do fim, o fundo claro.
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Cores.verde, Cores.verde, Cores.fundo, Cores.fundo],
+          stops: [0, 0.5, 0.5, 1],
+        ),
+      ),
+      child: _corpo(context),
+    );
+  }
+
+  Widget _corpo(BuildContext context) {
     return SingleChildScrollView(
       child: Column(
         children: [
           _Cabecalho(conta: conta),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                24,
-                16,
-                24,
-                32 + margemDaBarra(context),
-              ),
-              child: _Sobre(
-                redes: conta.redes,
-                resumo: resumoProgresso,
-                aoAbrir: (link) => _abrirLink(context, link),
-                aoEditar: () => _editar(context),
-                aoAbrirTrofeus: aoAbrirTrofeus,
-                aoAbrirPrivacidade: () => _abrirPrivacidade(context),
-                aoReverOnboarding: () => _reverOnboarding(context),
-                aoAbrirPainel: contas.administrador
-                    ? () => abrirPainel(context, contas)
-                    : null,
-                aoSair: () => _confirmarSaida(context),
+          // Material (e não uma cor simples) para o toque dos itens aparecer.
+          Material(
+            color: Cores.fundo,
+            child: Container(
+              width: double.infinity,
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    24,
+                    16,
+                    24,
+                    32 + margemDaBarra(context),
+                  ),
+                  child: _Sobre(
+                    redes: conta.redes,
+                    resumo: resumoProgresso,
+                    aoAbrir: (link) => _abrirLink(context, link),
+                    aoEditar: () => _editar(context),
+                    aoAbrirTrofeus: aoAbrirTrofeus,
+                    aoAbrirPrivacidade: () => _abrirPrivacidade(context),
+                    aoReverOnboarding: () => _reverOnboarding(context),
+                    aoAbrirPainel: contas.administrador
+                        ? () => abrirPainel(context, contas)
+                        : null,
+                    aoSair: () => _confirmarSaida(context),
+                  ),
+                ),
               ),
             ),
           ),
@@ -611,10 +635,7 @@ class _Sobre extends StatelessWidget {
           ),
           child: Text(
             avisoEducativoTcc,
-            style: textos.bodySmall?.copyWith(
-              color: Cores.tinta,
-              height: 1.4,
-            ),
+            style: textos.bodySmall?.copyWith(color: Cores.tinta, height: 1.4),
           ),
         ),
         const SizedBox(height: 20),
@@ -629,7 +650,7 @@ class _Sobre extends StatelessWidget {
 }
 
 void abrirPainel(BuildContext context, ContasRepositorio contas) {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => TelaPainel(contas: contas)),
-  );
+  Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => TelaPainel(contas: contas)));
 }

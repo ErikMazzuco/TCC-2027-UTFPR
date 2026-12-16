@@ -54,10 +54,12 @@ class BarraNavegacaoFlutuante extends StatelessWidget {
                   filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Cores.cartao.withValues(alpha: 0.74),
+                      // Translúcida o bastante para parecer igual em todas as
+                      // abas, com conteúdo colorido ou fundo claro atrás.
+                      color: Cores.cartao.withValues(alpha: 0.5),
                       borderRadius: borda,
                       border: Border.all(
-                        color: Cores.cartao.withValues(alpha: 0.6),
+                        color: Cores.cartao.withValues(alpha: 0.7),
                       ),
                     ),
                     child: NavigationBar(

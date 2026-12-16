@@ -34,6 +34,18 @@ ThemeData criarTema() {
 
   return ThemeData(
     colorScheme: esquema,
+    // Sem "foto" (snapshot) da tela durante a troca de páginas no Android:
+    // em GPUs mais simples, como a PowerVR do Galaxy A03 Core, ela é a causa
+    // provável do quadro todo verde ao voltar com o gesto. Custa um pouco de
+    // desempenho na animação. Os outros sistemas seguem o padrão do Flutter.
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        ...const PageTransitionsTheme().builders,
+        TargetPlatform.android: const PredictiveBackPageTransitionsBuilder(
+          allowSnapshotting: false,
+        ),
+      },
+    ),
     scaffoldBackgroundColor: Cores.fundo,
     appBarTheme: const AppBarTheme(
       backgroundColor: Cores.fundo,

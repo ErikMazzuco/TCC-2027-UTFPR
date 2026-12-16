@@ -11,6 +11,11 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 ### Adicionado
 - Workflow "Testar instalação do APK": instala o APK de uma release num emulador Android, confere a atualização por cima com a mesma chave e se o app abre; opcionalmente mostra o que acontece ao atualizar de uma versão anterior (#27, #49).
 
+### Corrigido
+- A barra de navegação ficou mais translúcida, com a mesma aparência em todas as abas, e não só no Início (#50).
+- No Perfil, puxar além do topo mostra o verde do cabeçalho, sem a faixa clara entre a barra e o cabeçalho (#50).
+- No Android, a troca de telas não usa mais a "foto" da tela durante a animação, causa provável da tela toda verde ao voltar com o gesto num Galaxy A03 Core (#50).
+
 ---
 
 ## [0.4.0] — 2026-12-16
