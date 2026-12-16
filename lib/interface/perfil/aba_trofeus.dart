@@ -82,6 +82,7 @@ class _Trofeu extends StatelessWidget {
                   Conquista.primeiraResposta => Icons.chat_bubble,
                   Conquista.naPontaDaLingua => Icons.star,
                   Conquista.baseFormada => Icons.emoji_events,
+                  Conquista.conexoesCertas => Icons.extension,
                 },
                 size: 28,
                 color: ganho ? Cores.tinta : Cores.tintaSuave,

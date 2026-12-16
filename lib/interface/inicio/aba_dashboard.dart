@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../dados/trilha_inicial.dart';
 import '../../dominio/conta.dart';
+import '../../dominio/desafio.dart';
 import '../../dominio/modulo.dart';
 import '../../dominio/progresso.dart';
 import '../../dominio/quiz.dart';
@@ -24,6 +25,7 @@ class AbaDashboard extends StatelessWidget {
     required this.aoAbrirModulo,
     required this.aoAbrirLicao,
     required this.aoAbrirQuiz,
+    required this.aoAbrirDesafio,
   });
 
   final Conta conta;
@@ -35,6 +37,7 @@ class AbaDashboard extends StatelessWidget {
   final ValueChanged<Modulo> aoAbrirModulo;
   final ValueChanged<Licao> aoAbrirLicao;
   final void Function(Modulo modulo, QuizModulo quiz) aoAbrirQuiz;
+  final void Function(Modulo modulo, DesafioPares desafio) aoAbrirDesafio;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +50,12 @@ class AbaDashboard extends StatelessWidget {
         quiz != null &&
         moduloPrincipal.situacaoQuiz(concluidas, resultadoQuiz) !=
             SituacaoLicao.bloqueada;
+    // O desafio vem antes do quiz, como no próximo passo do resumo.
+    final desafio = moduloPrincipal.desafio;
+    final desafioDaVez =
+        desafio != null &&
+        moduloPrincipal.situacaoDesafio(concluidas) == SituacaoLicao.atual &&
+        !(resultadoQuiz?.aprovado ?? false);
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(24, 12, 24, 32 + margemDaBarra(context)),
@@ -68,10 +77,7 @@ class AbaDashboard extends StatelessWidget {
                 style: textos.bodyMedium?.copyWith(color: Cores.tintaSuave),
               ),
               const SizedBox(height: 16),
-              PainelProgresso(
-                resumo: resumo,
-                aoAbrirTrofeus: aoAbrirTrofeus,
-              ),
+              PainelProgresso(resumo: resumo, aoAbrirTrofeus: aoAbrirTrofeus),
               const SizedBox(height: 16),
               _CartaoContinuar(
                 resumo: resumo,
@@ -79,6 +85,8 @@ class AbaDashboard extends StatelessWidget {
                     ? (concluidas.isEmpty
                           ? 'Começar primeira lição'
                           : 'Continuar lição')
+                    : desafioDaVez
+                    ? 'Jogar o desafio'
                     : (quizLiberado
                           ? ((resultadoQuiz?.aprovado ?? false)
                                 ? 'Refazer quiz do módulo'
@@ -87,6 +95,8 @@ class AbaDashboard extends StatelessWidget {
                 aoAcaoPrincipal: () {
                   if (proximaLicao != null) {
                     aoAbrirLicao(proximaLicao);
+                  } else if (desafioDaVez) {
+                    aoAbrirDesafio(moduloPrincipal, desafio);
                   } else if (quizLiberado) {
                     aoAbrirQuiz(moduloPrincipal, quiz);
                   } else {

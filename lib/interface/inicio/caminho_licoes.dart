@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
+import '../../dominio/desafio.dart';
 import '../../dominio/modulo.dart';
 import '../../dominio/quiz.dart';
 import '../icones_licao.dart';
@@ -11,8 +12,9 @@ import '../tema.dart';
 const _margem = 92.0;
 const _raio = 36.0;
 
-/// Caminho ondulado que sai da placa do módulo, passa por cada lição e pelo
-/// quiz final até chegar ao módulo seguinte. O trecho já percorrido fica verde.
+/// Caminho ondulado que sai da placa do módulo, passa por cada lição, pelo
+/// desafio e pelo quiz final até chegar ao módulo seguinte. O trecho já
+/// percorrido fica verde.
 class CaminhoLicoes extends StatelessWidget {
   const CaminhoLicoes({
     super.key,
@@ -22,6 +24,7 @@ class CaminhoLicoes extends StatelessWidget {
     required this.aoTocarBloqueada,
     this.resultadoQuiz,
     this.aoAbrirQuiz,
+    this.aoAbrirDesafio,
     this.chaveAtual,
   });
 
@@ -30,6 +33,7 @@ class CaminhoLicoes extends StatelessWidget {
   final ValueChanged<Licao> aoAbrir;
   final ResultadoQuiz? resultadoQuiz;
   final ValueChanged<QuizModulo>? aoAbrirQuiz;
+  final ValueChanged<DesafioPares>? aoAbrirDesafio;
 
   /// Recebe o motivo de a parada ainda não abrir.
   final ValueChanged<String> aoTocarBloqueada;
@@ -40,25 +44,93 @@ class CaminhoLicoes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final atual = modulo.licaoAtual(concluidas);
+    final desafio = modulo.desafio;
     final quiz = modulo.quiz;
     final situacaoQuiz = modulo.situacaoQuiz(concluidas, resultadoQuiz);
-    final paradas = modulo.licoes.length + 1; // as lições e o quiz
+
+    final paradas = <_Parada>[
+      for (final (i, licao) in modulo.licoes.indexed)
+        _Parada(
+          icone: iconeDaLicao(licao.id),
+          titulo: licao.titulo,
+          situacao: modulo.situacao(licao, concluidas),
+          detalhe: switch (modulo.situacao(licao, concluidas)) {
+            SituacaoLicao.concluida => 'Concluída',
+            SituacaoLicao.atual => i == 0 ? 'Comece aqui' : 'Continue aqui',
+            SituacaoLicao.bloqueada => null,
+          },
+          aoTocar: () {
+            if (modulo.situacao(licao, concluidas) == SituacaoLicao.bloqueada) {
+              final anterior = i > 0
+                  ? modulo.licoes[i - 1].titulo
+                  : 'a lição anterior';
+              aoTocarBloqueada('Conclua "$anterior" para abrir esta lição.');
+            } else {
+              aoAbrir(licao);
+            }
+          },
+        ),
+      if (desafio != null)
+        _Parada(
+          icone: Icons.extension,
+          titulo: desafio.titulo,
+          situacao: modulo.situacaoDesafio(concluidas),
+          // "Desafio" vai na legenda para o título caber em tela pequena.
+          detalhe: switch (modulo.situacaoDesafio(concluidas)) {
+            SituacaoLicao.concluida => 'Desafio concluído',
+            SituacaoLicao.atual => 'Desafio · jogar agora',
+            SituacaoLicao.bloqueada => 'Desafio',
+          },
+          aoTocar: () {
+            if (modulo.situacaoDesafio(concluidas) == SituacaoLicao.bloqueada) {
+              aoTocarBloqueada(
+                'Conclua todas as lições do módulo para liberar o desafio.',
+              );
+            } else {
+              aoAbrirDesafio?.call(desafio);
+            }
+          },
+        ),
+      _Parada(
+        icone: Icons.quiz,
+        titulo: 'Quiz do módulo',
+        situacao: situacaoQuiz,
+        detalhe: _detalheQuiz(quiz, situacaoQuiz, resultadoQuiz),
+        aoTocar: () {
+          if (quiz == null) {
+            aoTocarBloqueada('O quiz deste módulo chega em breve.');
+            return;
+          }
+          if (situacaoQuiz == SituacaoLicao.bloqueada) {
+            aoTocarBloqueada(
+              'Conclua todas as lições do módulo para liberar o quiz.',
+            );
+            return;
+          }
+          aoAbrirQuiz?.call(quiz);
+        },
+      ),
+    ];
+
+    // A parada da vez é a primeira ainda não concluída: ganha o anel e a
+    // chave para a trilha rolar até ela. O caminho fica verde até ela, e o
+    // trecho depois da última só fica verde com tudo concluído.
+    final daVez = paradas.indexWhere(
+      (p) => p.situacao != SituacaoLicao.concluida,
+    );
+    final percorrido = daVez == -1 ? paradas.length + 1 : daVez + 1;
+    assert(atual == null || daVez == modulo.licoes.indexOf(atual));
+
     // Cresce com a letra do aparelho, para títulos e legendas longas caberem.
     final passo = max(144.0, MediaQuery.textScalerOf(context).scale(140));
-    final altura = _margem * 2 + passo * (paradas - 1);
-
-    // Pinta os trechos até a parada ativa; o trecho após o quiz só fica verde
-    // depois da aprovação no quiz.
-    final percorrido = atual != null
-        ? modulo.licoes.indexOf(atual) + 1
-        : (situacaoQuiz == SituacaoLicao.concluida ? paradas + 1 : paradas);
+    final altura = _margem * 2 + passo * (paradas.length - 1);
 
     return LayoutBuilder(
       builder: (context, limites) {
         final largura = limites.maxWidth;
         final desvio = min(largura * 0.22, 84.0);
         final centros = [
-          for (var i = 0; i < paradas; i++)
+          for (var i = 0; i < paradas.length; i++)
             Offset(
               largura / 2 + (i.isEven ? -desvio : desvio),
               _margem + passo * i,
@@ -87,67 +159,17 @@ class CaminhoLicoes extends StatelessWidget {
                   ),
                 ),
               ),
-              for (final (i, licao) in modulo.licoes.indexed)
+              for (final (i, parada) in paradas.indexed)
                 _posicionar(
                   centros[i],
                   largura,
                   passo,
-                  _Parada(
-                    key: licao == atual ? chaveAtual : null,
+                  parada.posicionada(
                     aDireita: i.isOdd,
-                    icone: iconeDaLicao(licao.id),
-                    titulo: licao.titulo,
-                    situacao: modulo.situacao(licao, concluidas),
-                    detalhe: switch (modulo.situacao(licao, concluidas)) {
-                      SituacaoLicao.concluida => 'Concluída',
-                      SituacaoLicao.atual =>
-                        i == 0 ? 'Comece aqui' : 'Continue aqui',
-                      SituacaoLicao.bloqueada => null,
-                    },
-                    aoTocar: () {
-                      final situacao = modulo.situacao(licao, concluidas);
-                      if (situacao == SituacaoLicao.bloqueada) {
-                        final anterior = i > 0
-                            ? modulo.licoes[i - 1].titulo
-                            : 'a lição anterior';
-                        aoTocarBloqueada(
-                          'Conclua "$anterior" para abrir esta lição.',
-                        );
-                      } else {
-                        aoAbrir(licao);
-                      }
-                    },
+                    daVez: i == daVez && parada.situacao == SituacaoLicao.atual,
+                    chave: i == daVez ? chaveAtual : null,
                   ),
                 ),
-              _posicionar(
-                centros.last,
-                largura,
-                passo,
-                _Parada(
-                  key:
-                      atual == null && situacaoQuiz == SituacaoLicao.atual
-                          ? chaveAtual
-                          : null,
-                  aDireita: (paradas - 1).isOdd,
-                  icone: Icons.quiz,
-                  titulo: 'Quiz do módulo',
-                  situacao: situacaoQuiz,
-                  detalhe: _detalheQuiz(quiz, situacaoQuiz, resultadoQuiz),
-                  aoTocar: () {
-                    if (quiz == null) {
-                      aoTocarBloqueada('O quiz deste módulo chega em breve.');
-                      return;
-                    }
-                    if (situacaoQuiz == SituacaoLicao.bloqueada) {
-                      aoTocarBloqueada(
-                        'Conclua todas as lições do módulo para liberar o quiz.',
-                      );
-                      return;
-                    }
-                    aoAbrirQuiz?.call(quiz);
-                  },
-                ),
-              ),
             ],
           ),
         );
@@ -193,7 +215,8 @@ class CaminhoLicoes extends StatelessWidget {
 class _Parada extends StatelessWidget {
   const _Parada({
     super.key,
-    required this.aDireita,
+    this.aDireita = false,
+    this.daVez = false,
     required this.icone,
     required this.titulo,
     required this.situacao,
@@ -201,7 +224,25 @@ class _Parada extends StatelessWidget {
     required this.aoTocar,
   });
 
+  _Parada posicionada({
+    required bool aDireita,
+    required bool daVez,
+    Key? chave,
+  }) => _Parada(
+    key: chave,
+    aDireita: aDireita,
+    daVez: daVez,
+    icone: icone,
+    titulo: titulo,
+    situacao: situacao,
+    detalhe: detalhe,
+    aoTocar: aoTocar,
+  );
+
   final bool aDireita;
+
+  /// Primeira parada ainda por fazer: ganha o anel amarelo.
+  final bool daVez;
   final IconData icone;
   final String titulo;
   final SituacaoLicao situacao;
@@ -222,7 +263,7 @@ class _Parada extends StatelessWidget {
         shape: BoxShape.circle,
         boxShadow: [
           // Anel que destaca a parada da vez.
-          if (situacao == SituacaoLicao.atual)
+          if (daVez)
             const BoxShadow(
               color: Cores.trofeu,
               spreadRadius: 6,

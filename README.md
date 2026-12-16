@@ -75,9 +75,11 @@ Três decisões, baseadas na literatura do TCC, guiam o projeto:
 - [x] Conta online (Supabase), com o app ainda funcionando sem internet
 - [x] Painel do administrador para acompanhar o progresso dos alunos
 - [ ] Recuperar senha por e-mail
-- [ ] Quizzes com feedback explicativo
+- [x] Quizzes com feedback explicativo
 - [ ] Desbloqueio do módulo 2 pelo desempenho no quiz
-- [ ] Desafios, níveis e os demais troféus
+- [x] Níveis, pontos e troféus ligados à aprendizagem
+- [x] Desafio "Ligue os pares" no módulo 1
+- [ ] Desafios dos próximos módulos
 - [ ] Avaliação técnica: testes funcionais, inspeção heurística e checklist de requisitos
 
 ## Como rodar
@@ -176,6 +178,7 @@ lib/
 │   ├── acesso/      login e criar conta
 │   ├── inicio/      trilha de módulos e lições
 │   ├── licao/       páginas de cada lição
+│   ├── desafio/     desafio "Ligue os pares"
 │   ├── painel/      painel do administrador
 │   └── perfil/      perfil, edição e troféus
 ├── dominio/         modelos e regras de negócio

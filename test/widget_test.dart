@@ -235,7 +235,7 @@ void main() {
       await irParaTrilha(tester);
       expect(find.text('Comece aqui'), findsOneWidget);
       await irParaTrofeus(tester);
-      expect(find.text('0 de 4 conquistados'), findsOneWidget);
+      expect(find.text('0 de 5 conquistados'), findsOneWidget);
       await irParaPerfil(tester);
       expect(find.text('Ana Lima'), findsOneWidget);
       await irParaInicio(tester);
@@ -395,7 +395,7 @@ void main() {
     await criarAna(tester);
     await esperar(tester, find.text('Olá, Ana!'));
     await irParaTrofeus(tester);
-    await esperar(tester, find.text('0 de 4 conquistados'));
+    await esperar(tester, find.text('0 de 5 conquistados'));
     await irParaInicio(tester);
 
     await tocar(tester, find.text('Módulo 1'));
@@ -404,7 +404,7 @@ void main() {
     final aviso = find.text('Troféu conquistado: Ponto de partida');
     await esperar(tester, aviso);
     await tester.tap(find.text('Ver'));
-    await esperar(tester, find.text('1 de 4 conquistados'));
+    await esperar(tester, find.text('1 de 5 conquistados'));
     expect(find.textContaining('Conquistado em'), findsOneWidget);
     expect(aviso, findsNothing);
 
@@ -484,7 +484,7 @@ void main() {
     await criarAna(tester);
     await esperar(tester, find.text('Olá, Ana!'));
     await irParaTrofeus(tester);
-    await esperar(tester, find.text('0 de 4 conquistados'));
+    await esperar(tester, find.text('0 de 5 conquistados'));
     await irParaPerfil(tester);
     await tester.tap(find.byTooltip('Editar perfil'));
     await tester.pumpAndSettle();
@@ -589,7 +589,7 @@ void main() {
 
       // Todos os 4 troféus conquistados e salvos na aba Troféus.
       await irParaTrofeus(tester);
-      await esperar(tester, find.text('4 de 4 conquistados'));
+      await esperar(tester, find.text('4 de 5 conquistados'));
 
       // Reabrir o app abre no Início (não fica preso na trilha) preservando tudo.
       await abrir(tester);

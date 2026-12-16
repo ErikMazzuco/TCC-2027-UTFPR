@@ -24,6 +24,13 @@ enum Conquista {
     'Base formada',
     'Conclua as lições e seja aprovado no quiz do módulo 1.',
     finalidade: 'Celebrar a consolidação dos fundamentos da atividade física.',
+  ),
+  conexoesCertas(
+    'Conexões certas',
+    'Complete o desafio "Ligue os pares" do módulo 1.',
+    finalidade:
+        'Reconhecer a aplicação dos conceitos a situações do dia a dia, '
+        'objetivo dos desafios (objetivo específico 3 do TCC).',
   );
 
   const Conquista(

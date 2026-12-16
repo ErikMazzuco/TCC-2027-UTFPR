@@ -127,7 +127,8 @@ String gerarExportacaoDadosLgpd({
       },
     },
     'progressoEducacional': {
-      'licoesConcluidas': licoesConcluidas.toList()..sort(),
+      // Lições e desafios concluídos: as etapas da trilha.
+      'etapasConcluidas': licoesConcluidas.toList()..sort(),
       'quizzes': [
         for (final r in resultadosQuiz.values)
           {

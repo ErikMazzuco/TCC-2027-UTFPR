@@ -260,7 +260,7 @@ void main() {
         ).proximoPasso,
     ];
 
-    expect(textos.last, 'Responder o quiz do módulo 1');
+    expect(textos.last, 'Fazer o desafio "Ligue os pares"');
     for (final texto in textos) {
       expect(texto, isNot(startsWith('Próximo passo')));
     }

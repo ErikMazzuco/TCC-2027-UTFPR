@@ -72,6 +72,7 @@ class Sessoes extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Etapas concluídas da trilha: lições e desafios (#25), pelo identificador.
 @DataClassName('LinhaLicaoConcluida')
 class LicoesConcluidas extends Table {
   IntColumn get usuarioId =>

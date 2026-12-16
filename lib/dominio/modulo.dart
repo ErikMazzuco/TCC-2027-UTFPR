@@ -1,3 +1,4 @@
+import 'desafio.dart';
 import 'quiz.dart';
 
 /// Situação de um módulo dentro da trilha.
@@ -12,6 +13,7 @@ class Modulo {
     required this.objetivo,
     required this.status,
     this.licoes = const [],
+    this.desafio,
     this.quiz,
   });
 
@@ -24,6 +26,10 @@ class Modulo {
 
   /// Na ordem em que são liberadas.
   final List<Licao> licoes;
+
+  /// Desafio de aplicação, entre as lições e o quiz (#25). Libera com as
+  /// lições, como o quiz, mas não o bloqueia. Nulo quando não existe.
+  final DesafioPares? desafio;
 
   /// Quiz de verificação ao final do módulo. Nulo quando ainda não existe.
   final QuizModulo? quiz;
@@ -59,12 +65,20 @@ class Modulo {
   }
 
   /// Situação do quiz final do módulo.
-  SituacaoLicao situacaoQuiz(
-    Set<String> concluidas,
-    ResultadoQuiz? resultado,
-  ) {
+  SituacaoLicao situacaoQuiz(Set<String> concluidas, ResultadoQuiz? resultado) {
     if (quiz == null) return SituacaoLicao.bloqueada;
     if (resultado?.aprovado ?? false) return SituacaoLicao.concluida;
+    return todasLicoesConcluidas(concluidas)
+        ? SituacaoLicao.atual
+        : SituacaoLicao.bloqueada;
+  }
+
+  /// Situação do desafio: libera com as lições e fica concluído depois da
+  /// primeira vez (pode ser jogado de novo para praticar).
+  SituacaoLicao situacaoDesafio(Set<String> concluidas) {
+    final desafio = this.desafio;
+    if (desafio == null) return SituacaoLicao.bloqueada;
+    if (concluidas.contains(desafio.id)) return SituacaoLicao.concluida;
     return todasLicoesConcluidas(concluidas)
         ? SituacaoLicao.atual
         : SituacaoLicao.bloqueada;

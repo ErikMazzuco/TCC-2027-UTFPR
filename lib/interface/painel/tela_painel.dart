@@ -279,6 +279,12 @@ class _LinhaAluno extends StatelessWidget {
                     destaque: true,
                   ),
                   _Selo('Lições ${resumo.licoesConcluidas}/$total'),
+                  if (resumo.totalDesafiosDisponiveis > 0)
+                    _Selo(
+                      resumo.desafiosConcluidos > 0
+                          ? 'Desafio feito'
+                          : 'Desafio não feito',
+                    ),
                   _Selo(
                     resumo.quizzesAprovados > 0
                         ? 'Quiz aprovado'
@@ -381,6 +387,15 @@ class TelaAlunoPainel extends StatelessWidget {
                     detalhe: switch (aluno.progresso.licoes[licao.id]) {
                       final data? => 'Concluída em ${dataCurta(data)}',
                       null => 'Não concluída',
+                    },
+                  ),
+                if (modulo.desafio case final desafio?)
+                  _LinhaDetalhe(
+                    feito: aluno.progresso.licoes.containsKey(desafio.id),
+                    titulo: 'Desafio: ${desafio.titulo}',
+                    detalhe: switch (aluno.progresso.licoes[desafio.id]) {
+                      final data? => 'Concluído em ${dataCurta(data)}',
+                      null => 'Não concluído',
                     },
                   ),
                 if (modulo.quiz case final quiz?)

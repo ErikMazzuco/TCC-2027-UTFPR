@@ -1,3 +1,4 @@
+import '../dominio/desafio.dart';
 import '../dominio/modulo.dart';
 import '../dominio/quiz.dart';
 
@@ -187,6 +188,182 @@ const trilhaInicial = <Modulo>[
         ],
       ),
     ],
+    desafio: DesafioPares(
+      id: 'm1-desafio-pares',
+      titulo: 'Ligue os pares',
+      objetivo:
+          'Aplicar os conceitos do módulo a situações do dia a dia, ligando '
+          'cada uma ao domínio, à intensidade ou à capacidade física certa.',
+      fonte: '$_guia, p. 7 a 9.',
+      fases: [
+        FaseDesafio(
+          titulo: 'Onde ela acontece',
+          licaoId: 'm1-dominios',
+          instrucao: 'Ligue cada situação ao domínio em que ela acontece.',
+          conceitos: [
+            ConceitoDesafio(
+              nome: 'Tempo livre',
+              explicacao:
+                  'Tempo livre é a atividade que você escolhe fazer no lazer, '
+                  'pelo que gosta.',
+              exemplos: [
+                'Jogar futebol com os amigos no fim de semana',
+                'Dançar por diversão',
+                'Nadar nas férias',
+              ],
+            ),
+            ConceitoDesafio(
+              nome: 'Deslocamento',
+              explicacao:
+                  'Deslocamento é se movimentar para ir de um lugar a outro.',
+              exemplos: [
+                'Pedalar até a escola',
+                'Ir a pé até o ponto de ônibus',
+                'Ir de skate até a casa de um amigo',
+              ],
+            ),
+            ConceitoDesafio(
+              nome: 'Trabalho ou estudo',
+              explicacao:
+                  'Trabalho ou estudo é a atividade que faz parte das suas '
+                  'tarefas no trabalho ou na escola.',
+              exemplos: [
+                'Carregar caixas no trabalho',
+                'Participar da aula de educação física',
+                'Plantar e colher na lavoura',
+              ],
+            ),
+            ConceitoDesafio(
+              nome: 'Tarefas domésticas',
+              explicacao:
+                  'Tarefas domésticas são o que você faz para cuidar do lar e '
+                  'da família.',
+              exemplos: [
+                'Varrer a casa',
+                'Cuidar das plantas do quintal',
+                'Lavar a roupa',
+              ],
+            ),
+          ],
+        ),
+        FaseDesafio(
+          titulo: 'Leve, moderada ou vigorosa',
+          licaoId: 'm1-intensidade',
+          instrucao: 'Ligue cada sinal do corpo à intensidade da atividade.',
+          conceitos: [
+            ConceitoDesafio(
+              nome: 'Leve',
+              explicacao:
+                  'Na intensidade leve o esforço é mínimo: dá para conversar e '
+                  'até cantar.',
+              exemplos: [
+                'Dá para conversar e até cantar',
+                'Esforço entre 1 e 4, numa escala de 0 a 10',
+              ],
+            ),
+            ConceitoDesafio(
+              nome: 'Moderada',
+              explicacao:
+                  'Na intensidade moderada a respiração acelera: você conversa '
+                  'com dificuldade e não consegue cantar.',
+              exemplos: [
+                'Dá para conversar, mas não para cantar',
+                'Esforço 5 ou 6, numa escala de 0 a 10',
+              ],
+            ),
+            ConceitoDesafio(
+              nome: 'Vigorosa',
+              explicacao:
+                  'Na intensidade vigorosa a respiração fica muito rápida e '
+                  'não dá nem para conversar.',
+              exemplos: [
+                'Não dá nem para conversar',
+                'Esforço 7 ou 8, numa escala de 0 a 10',
+              ],
+            ),
+          ],
+        ),
+        FaseDesafio(
+          titulo: 'As capacidades físicas',
+          licaoId: 'm1-capacidades',
+          instrucao:
+              'Ligue cada situação à capacidade física que ela mais exige.',
+          conceitos: [
+            ConceitoDesafio(
+              nome: 'Aptidão cardiorrespiratória',
+              explicacao:
+                  'A aptidão cardiorrespiratória ajuda a se deslocar e a fazer '
+                  'as atividades do dia sem ficar cansado.',
+              exemplos: [
+                'Subir vários lances de escada sem perder o fôlego',
+                'Caminhar um bom trecho sem se cansar',
+              ],
+            ),
+            ConceitoDesafio(
+              nome: 'Força',
+              explicacao: 'A força ajuda a carregar objetos.',
+              exemplos: [
+                'Carregar as sacolas do supermercado',
+                'Levantar uma caixa pesada',
+              ],
+            ),
+            ConceitoDesafio(
+              nome: 'Flexibilidade',
+              explicacao:
+                  'A flexibilidade ajuda a se vestir e a agachar sem '
+                  'dificuldade.',
+              exemplos: [
+                'Agachar para pegar algo no chão',
+                'Calçar os sapatos sem dificuldade',
+              ],
+            ),
+            ConceitoDesafio(
+              nome: 'Equilíbrio',
+              explicacao:
+                  'O equilíbrio ajuda a manter a postura e a sustentar o '
+                  'corpo.',
+              exemplos: [
+                'Ficar em um pé só',
+                'Manter a postura no ônibus em movimento',
+              ],
+            ),
+          ],
+        ),
+        FaseDesafio(
+          titulo: 'Os conceitos-chave',
+          licaoId: 'm1-exercicio-fisico',
+          instrucao: 'Ligue cada definição ao conceito certo.',
+          conceitos: [
+            ConceitoDesafio(
+              nome: 'Atividade física',
+              explicacao:
+                  'Atividade física é qualquer movimento voluntário do corpo '
+                  'que gasta mais energia do que o repouso.',
+              exemplos: [
+                'Qualquer movimento voluntário que gasta mais energia que o '
+                    'repouso',
+              ],
+            ),
+            ConceitoDesafio(
+              nome: 'Exercício físico',
+              explicacao:
+                  'Exercício físico é a atividade física planejada, '
+                  'estruturada e repetitiva, feita com um objetivo.',
+              exemplos: [
+                'Atividade planejada, estruturada e repetitiva, feita com um '
+                    'objetivo',
+              ],
+            ),
+            ConceitoDesafio(
+              nome: 'Intensidade',
+              explicacao:
+                  'Intensidade é o grau de esforço que uma atividade exige.',
+              exemplos: ['Grau de esforço que uma atividade exige'],
+            ),
+          ],
+        ),
+      ],
+    ),
     quiz: QuizModulo(
       id: 'm1-quiz',
       titulo: 'Quiz do módulo 1',
@@ -236,8 +413,7 @@ const trilhaInicial = <Modulo>[
           alternativas: [
             AlternativaQuiz(
               'No tempo livre.',
-              feedback:
-                  'Tempo livre envolve atividades escolhidas por lazer.',
+              feedback: 'Tempo livre envolve atividades escolhidas por lazer.',
             ),
             AlternativaQuiz(
               'Nas tarefas domésticas.',
@@ -282,8 +458,7 @@ const trilhaInicial = <Modulo>[
             ),
             AlternativaQuiz(
               'Repouso (esforço 0 em 10).',
-              feedback:
-                  'Em repouso não há aumento perceptível da respiração.',
+              feedback: 'Em repouso não há aumento perceptível da respiração.',
             ),
           ],
           indiceCorreta: 1,

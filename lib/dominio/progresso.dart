@@ -64,6 +64,8 @@ class ResumoProgresso {
     required this.totalLicoesDisponiveis,
     required this.quizzesAprovados,
     required this.totalQuizzesDisponiveis,
+    required this.desafiosConcluidos,
+    required this.totalDesafiosDisponiveis,
     required this.trofeusConquistados,
     required this.totalTrofeus,
     required this.pontos,
@@ -72,6 +74,9 @@ class ResumoProgresso {
   });
 
   static const pontosPorLicao = 20;
+
+  /// Vale uma vez, na primeira conclusão: jogar de novo é só para praticar.
+  static const pontosPorDesafio = 20;
   static const pontosPorQuizAprovado = 50;
   static const bonusQuizGabaritado = 20;
 
@@ -79,6 +84,8 @@ class ResumoProgresso {
   final int totalLicoesDisponiveis;
   final int quizzesAprovados;
   final int totalQuizzesDisponiveis;
+  final int desafiosConcluidos;
+  final int totalDesafiosDisponiveis;
   final int trofeusConquistados;
   final int totalTrofeus;
   final int pontos;
@@ -111,6 +118,8 @@ class ResumoProgresso {
     var feitas = 0;
     var totalQuizzes = 0;
     var aprovados = 0;
+    var totalDesafios = 0;
+    var desafiosFeitos = 0;
     var pontos = 0;
     String? proximoPasso;
 
@@ -126,7 +135,30 @@ class ResumoProgresso {
         proximoPasso = 'Próxima lição: ${proximaLicao.titulo}';
       }
 
+      final desafio = modulo.desafio;
+      final desafioFeito =
+          desafio != null && licoesConcluidas.contains(desafio.id);
+      if (desafio != null) {
+        totalDesafios++;
+        if (desafioFeito) {
+          desafiosFeitos++;
+          pontos += pontosPorDesafio;
+        }
+      }
+
       final quiz = modulo.quiz;
+      final quizAprovado =
+          quiz != null && (resultadosQuiz[quiz.id]?.aprovado ?? false);
+      // Depois das lições, o desafio vem antes do quiz: ele aplica os
+      // conceitos e prepara para a verificação.
+      if (proximoPasso == null &&
+          desafio != null &&
+          !desafioFeito &&
+          !quizAprovado &&
+          modulo.todasLicoesConcluidas(licoesConcluidas)) {
+        proximoPasso = 'Fazer o desafio "${desafio.titulo}"';
+      }
+
       if (quiz != null) {
         totalQuizzes++;
         final resultado = resultadosQuiz[quiz.id];
@@ -146,6 +178,8 @@ class ResumoProgresso {
       totalLicoesDisponiveis: totalLicoes,
       quizzesAprovados: aprovados,
       totalQuizzesDisponiveis: totalQuizzes,
+      desafiosConcluidos: desafiosFeitos,
+      totalDesafiosDisponiveis: totalDesafios,
       trofeusConquistados: conquistas.length,
       totalTrofeus: Conquista.values.length,
       pontos: pontos,

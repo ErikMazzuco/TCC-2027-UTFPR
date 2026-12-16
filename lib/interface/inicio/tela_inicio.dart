@@ -7,9 +7,11 @@ import '../../dados/progresso_repositorio.dart';
 import '../../dados/trilha_inicial.dart';
 import '../../dominio/conquista.dart';
 import '../../dominio/conta.dart';
+import '../../dominio/desafio.dart';
 import '../../dominio/modulo.dart';
 import '../../dominio/progresso.dart';
 import '../../dominio/quiz.dart';
+import '../desafio/tela_desafio.dart';
 import '../licao/tela_licao.dart';
 import '../perfil/aba_trofeus.dart';
 import '../perfil/avatar.dart';
@@ -296,6 +298,42 @@ class _TelaInicioState extends State<TelaInicio> {
     _comemorarConquistas(conquistasNovas);
   }
 
+  Future<void> _abrirDesafio(Modulo modulo, DesafioPares desafio) async {
+    ScaffoldMessenger.of(context).clearSnackBars();
+    final conquistasNovas = <Conquista>[];
+
+    await Navigator.of(context).push(
+      MaterialPageRoute<bool>(
+        fullscreenDialog: true,
+        builder: (_) => TelaDesafio(
+          modulo: modulo,
+          desafio: desafio,
+          aoConcluir: (_) async {
+            try {
+              await widget.progresso.concluirDesafio(widget.conta.id, desafio);
+              if (mounted) {
+                setState(() => _concluidas = {...?_concluidas, desafio.id});
+              }
+              if (modulo.numero == 1 &&
+                  await _concederConquista(Conquista.conexoesCertas)) {
+                conquistasNovas.add(Conquista.conexoesCertas);
+              }
+            } catch (e) {
+              debugPrint('$e');
+              if (mounted) {
+                _avisar('Não foi possível salvar o desafio. Tente de novo.');
+              }
+            }
+          },
+        ),
+      ),
+    );
+
+    if (!mounted) return;
+    if (_abaAtual == AbaPrincipal.trilha) _rolarAteAtual();
+    _comemorarConquistas(conquistasNovas);
+  }
+
   PreferredSizeWidget _construirAppBar() {
     return switch (_abaAtual) {
       AbaPrincipal.inicio => AppBar(
@@ -421,6 +459,7 @@ class _TelaInicioState extends State<TelaInicio> {
         aoAbrirModulo: _abrirModulo,
         aoAbrirLicao: _abrirLicao,
         aoAbrirQuiz: _abrirQuiz,
+        aoAbrirDesafio: _abrirDesafio,
       ),
       AbaPrincipal.trilha => AbaTrilha(
         controladorRolagem: _rolagemTrilha,
@@ -430,6 +469,7 @@ class _TelaInicioState extends State<TelaInicio> {
         aoAbrirModulo: _abrirModulo,
         aoAbrirLicao: _abrirLicao,
         aoAbrirQuiz: _abrirQuiz,
+        aoAbrirDesafio: _abrirDesafio,
         aoTocarBloqueada: _avisar,
       ),
       AbaPrincipal.trofeus => SingleChildScrollView(

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../dados/trilha_inicial.dart';
+import '../../dominio/desafio.dart';
 import '../../dominio/modulo.dart';
 import '../../dominio/quiz.dart';
 import '../tema.dart';
@@ -18,6 +19,7 @@ class AbaTrilha extends StatelessWidget {
     required this.aoAbrirModulo,
     required this.aoAbrirLicao,
     required this.aoAbrirQuiz,
+    required this.aoAbrirDesafio,
     required this.aoTocarBloqueada,
   });
 
@@ -28,6 +30,7 @@ class AbaTrilha extends StatelessWidget {
   final ValueChanged<Modulo> aoAbrirModulo;
   final ValueChanged<Licao> aoAbrirLicao;
   final void Function(Modulo modulo, QuizModulo quiz) aoAbrirQuiz;
+  final void Function(Modulo modulo, DesafioPares desafio) aoAbrirDesafio;
   final ValueChanged<String> aoTocarBloqueada;
 
   @override
@@ -62,6 +65,8 @@ class AbaTrilha extends StatelessWidget {
                     chaveAtual: chaveAtual,
                     aoAbrir: aoAbrirLicao,
                     aoAbrirQuiz: (quiz) => aoAbrirQuiz(modulo, quiz),
+                    aoAbrirDesafio: (desafio) =>
+                        aoAbrirDesafio(modulo, desafio),
                     aoTocarBloqueada: aoTocarBloqueada,
                   ),
               ],
@@ -69,10 +74,8 @@ class AbaTrilha extends StatelessWidget {
               Text(
                 avisoEducativoTcc,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Cores.tintaSuave,
-                  height: 1.4,
-                ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: Cores.tintaSuave, height: 1.4),
               ),
             ],
           ),

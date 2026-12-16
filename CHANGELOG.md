@@ -9,6 +9,7 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 ## [Não publicado]
 
 ### Adicionado
+- Desafio "Ligue os pares" no módulo 1, entre as lições e o quiz: quatro fases (domínios, intensidade, capacidades físicas e conceitos-chave) com itens sorteados a cada partida. O par errado mostra o que o conceito escolhido significa, sem entregar a resposta; no fim, a tela indica as lições a revisar. Sem cronômetro nem vidas. Vale 20 pontos na primeira conclusão e o troféu "Conexões certas"; dá para jogar de novo para praticar. Fica salvo como etapa concluída, sincroniza com a conta online e aparece no painel do administrador (#25).
 - Painel do administrador no próprio app (Perfil → Painel do administrador), só para contas marcadas como admin no Supabase: resumo da turma, lista de alunos em ordem alfabética (sem ranking) com nível, pontos, lições, quiz e troféus, busca e detalhe de cada aluno. Quem libera os dados é a função `painel_alunos()` no banco online, que recusa quem não é admin e não entrega senha, foto nem redes (#48).
 - Conta online com Supabase Auth: criar conta exige internet; entrar valida online e, sem internet, entra em conta já usada no aparelho. Contas antigas passam para a conta online no primeiro login com internet (#44).
 - Sincronização do perfil, das redes, das lições, dos quizzes e dos troféus com o Supabase ao entrar, ao abrir o app, ao voltar para ele e depois de cada mudança. O progresso nunca regride ao juntar aparelhos, e no perfil vale a edição mais recente. O perfil mostra se a conta está sincronizada (#45).
@@ -16,6 +17,8 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 - Endereço e chave do Supabase lidos de um `.env` fora do Git (modelo em `.env.exemplo`); na publicação, dos segredos do repositório (#43).
 
 ### Alterado
+- Depois das lições, o próximo passo sugerido é o desafio e, depois dele, o quiz. Na trilha, o anel amarelo fica só na primeira etapa ainda por fazer (#25).
+- A exportação de dados (LGPD) chama de "etapasConcluidas" a lista de lições e desafios concluídos (#25).
 - Aviso de Privacidade 2.1: nova seção sobre o acompanhamento pelo responsável pelo TCC no painel. Todas as contas consentem de novo (#48).
 - Aviso de Privacidade 2.0: explica a cópia online no Supabase. Todas as contas consentem de novo. Excluir a conta apaga também os dados e a foto no servidor, e a exportação indica se a conta é online (#46).
 - Banco do aparelho na versão 6, com o vínculo à conta online e o controle do envio do perfil (#45).

@@ -89,6 +89,21 @@ class DetalhesModulo extends StatelessWidget {
                 },
               ),
             ],
+            if (modulo.desafio case final desafio?)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  concluidas.contains(desafio.id)
+                      ? Icons.check_circle
+                      : Icons.extension_outlined,
+                  color: concluidas.contains(desafio.id)
+                      ? Cores.verde
+                      : Cores.tintaSuave,
+                ),
+                title: Text('Desafio: ${desafio.titulo}'),
+                subtitle: Text(desafio.objetivo),
+              ),
             if (quiz != null)
               ListTile(
                 dense: true,
@@ -128,11 +143,7 @@ class DetalhesModulo extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.info_outline,
-                    size: 18,
-                    color: Cores.verde,
-                  ),
+                  const Icon(Icons.info_outline, size: 18, color: Cores.verde),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
