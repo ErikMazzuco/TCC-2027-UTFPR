@@ -10,6 +10,7 @@ import '../../dominio/conta.dart';
 import '../../dominio/progresso.dart';
 import '../../dominio/rede_social.dart';
 import '../onboarding/tela_onboarding.dart';
+import '../painel/tela_painel.dart';
 import '../privacidade/tela_privacidade.dart';
 import '../sincronizacao.dart';
 import '../tema.dart';
@@ -154,6 +155,9 @@ class CorpoPerfil extends StatelessWidget {
                 aoAbrirTrofeus: aoAbrirTrofeus,
                 aoAbrirPrivacidade: () => _abrirPrivacidade(context),
                 aoReverOnboarding: () => _reverOnboarding(context),
+                aoAbrirPainel: contas.administrador
+                    ? () => abrirPainel(context, contas)
+                    : null,
                 aoSair: () => _confirmarSaida(context),
               ),
             ),
@@ -348,6 +352,9 @@ class _TelaPerfilState extends State<TelaPerfil>
                         aoEditar: _editar,
                         aoAbrirPrivacidade: _abrirPrivacidade,
                         aoReverOnboarding: _reverOnboarding,
+                        aoAbrirPainel: widget.contas.administrador
+                            ? () => abrirPainel(context, widget.contas)
+                            : null,
                         aoSair: _confirmarSaida,
                       ),
                       AbaPerfil.trofeus => _carregarTrofeus(),
@@ -456,6 +463,7 @@ class _Sobre extends StatelessWidget {
     required this.aoReverOnboarding,
     required this.aoSair,
     this.aoAbrirTrofeus,
+    this.aoAbrirPainel,
   });
 
   final Map<RedeSocial, String> redes;
@@ -466,6 +474,9 @@ class _Sobre extends StatelessWidget {
   final VoidCallback aoReverOnboarding;
   final VoidCallback aoSair;
   final VoidCallback? aoAbrirTrofeus;
+
+  /// Só para administrador (#48).
+  final VoidCallback? aoAbrirPainel;
 
   @override
   Widget build(BuildContext context) {
@@ -560,6 +571,18 @@ class _Sobre extends StatelessWidget {
           style: textos.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 4),
+        if (aoAbrirPainel case final abrir?)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(
+              Icons.admin_panel_settings_outlined,
+              color: Cores.verde,
+            ),
+            title: const Text('Painel do administrador'),
+            subtitle: const Text('Acompanhar o progresso dos alunos'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: abrir,
+          ),
         const LinhaSincronizacao(),
         ListTile(
           contentPadding: EdgeInsets.zero,
@@ -603,4 +626,10 @@ class _Sobre extends StatelessWidget {
       ],
     );
   }
+}
+
+void abrirPainel(BuildContext context, ContasRepositorio contas) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => TelaPainel(contas: contas)),
+  );
 }

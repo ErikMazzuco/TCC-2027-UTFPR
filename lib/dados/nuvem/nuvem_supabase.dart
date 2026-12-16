@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../dominio/conquista.dart';
 import '../../dominio/nuvem.dart';
+import '../../dominio/painel.dart';
 import '../../dominio/quiz.dart';
 import '../../dominio/rede_social.dart';
 import 'nuvem_desligada.dart';
@@ -196,6 +197,51 @@ class NuvemSupabase implements ServicoNuvem {
     }
   });
 
+  @override
+  bool get administrador =>
+      _cliente.auth.currentUser?.appMetadata['papel'] == 'admin';
+
+  @override
+  Future<List<AlunoPainel>> alunos() => _traduzir(() async {
+    final linhas = await _cliente.rpc<List<dynamic>>('painel_alunos');
+    return [
+      for (final linha in linhas.cast<Map<String, dynamic>>())
+        AlunoPainel(
+          idNuvem: linha['usuario_id'] as String,
+          nome: linha['nome'] as String,
+          email: linha['email'] as String,
+          criadoEm: _data(linha['criado_em']),
+          ultimoAcesso: linha['ultimo_acesso'] == null
+              ? null
+              : _data(linha['ultimo_acesso']),
+          progresso: ProgressoNuvem(
+            licoes: {
+              for (final MapEntry(:key, :value)
+                  in (linha['licoes'] as Map<String, dynamic>).entries)
+                key: _data(value),
+            },
+            conquistas: {
+              for (final MapEntry(:key, :value)
+                  in (linha['conquistas'] as Map<String, dynamic>).entries)
+                ?Conquista.values.asNameMap()[key]: _data(value),
+            },
+            quizzes: {
+              for (final q
+                  in (linha['quizzes'] as List).cast<Map<String, dynamic>>())
+                q['quiz'] as String: ResultadoQuiz(
+                  quizId: q['quiz'] as String,
+                  melhorAcertos: q['melhor_acertos'] as int,
+                  totalPerguntas: q['total_perguntas'] as int,
+                  tentativas: q['tentativas'] as int,
+                  aprovado: q['aprovado'] as bool,
+                  atualizadoEm: _data(q['atualizado_em']),
+                ),
+            },
+          ),
+        ),
+    ];
+  });
+
   Future<PerfilNuvem> _perfil(Map<String, dynamic> linha) async {
     final caminhoFoto = linha['foto_caminho'] as String?;
     final redesSalvas = (linha['redes'] as Map?) ?? const {};
@@ -258,6 +304,9 @@ class NuvemSupabase implements ServicoNuvem {
       // JWT vencido ou inválido: a sessão precisa ser renovada entrando de novo.
       if (erro.code == 'PGRST301' || erro.code == 'PGRST303') {
         throw const SemSessao();
+      }
+      if (erro.code == '42501') {
+        throw const RecusaNuvem('Acesso restrito ao administrador.');
       }
       rethrow;
     } on StorageException catch (erro) {

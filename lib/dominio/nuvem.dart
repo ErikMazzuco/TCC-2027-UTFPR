@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'conquista.dart';
+import 'painel.dart';
 import 'quiz.dart';
 import 'rede_social.dart';
 
@@ -39,6 +40,14 @@ abstract interface class ServicoNuvem {
 
   /// Apaga a conta, os dados e a foto na nuvem (LGPD, Art. 18, VI).
   Future<void> excluirConta(String usuario);
+
+  /// Verdadeiro quando a sessão é de uma conta marcada como administrador no
+  /// servidor (#48). Só decide o que a tela mostra: quem protege os dados é
+  /// o banco online.
+  bool get administrador;
+
+  /// Alunos e progresso, para o painel. Só o administrador recebe.
+  Future<List<AlunoPainel>> alunos();
 }
 
 /// Motivo de uma operação na nuvem não ter dado certo.

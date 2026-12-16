@@ -5,7 +5,7 @@ import 'conta.dart';
 import 'quiz.dart';
 
 /// Versão vigente do Aviso de Privacidade registrado no consentimento (LGPD).
-const versaoAvisoPrivacidade = '2.0 (2026)';
+const versaoAvisoPrivacidade = '2.1 (2026)';
 
 extension ConsentimentoConta on Conta {
   /// Falta o consentimento quando ele nunca foi registrado (contas anteriores à
@@ -25,8 +25,9 @@ class SecaoPrivacidade {
 
 /// Conteúdo do Aviso de Privacidade adequado à Lei nº 13.709/2018 (LGPD).
 ///
-/// Versão 2.0: conta online no Supabase (#46). Mudar o texto de forma
-/// relevante exige nova versão, para todos consentirem de novo.
+/// Versão 2.0: conta online no Supabase (#46). Versão 2.1: acompanhamento
+/// pelo responsável pelo TCC no painel do administrador (#48). Mudar o texto
+/// de forma relevante exige nova versão, para todos consentirem de novo.
 const secoesPrivacidadeLgpd = <SecaoPrivacidade>[
   SecaoPrivacidade(
     titulo: '1. Finalidade e contexto acadêmico',
@@ -68,14 +69,25 @@ const secoesPrivacidadeLgpd = <SecaoPrivacidade>[
         'publicidade ou analytics.',
   ),
   SecaoPrivacidade(
-    titulo: '4. Base legal e consentimento (Art. 7º, I e Art. 8º)',
+    titulo: '4. Acompanhamento pelo responsável pelo TCC',
+    conteudo:
+        'O autor do TCC, com a supervisão do orientador, pode consultar numa '
+        'área restrita do aplicativo o seu nome, e-mail, datas de criação e '
+        'de último acesso e o progresso educacional (lições, quizzes, troféus, '
+        'nível e pontos). A finalidade é exclusivamente acompanhar o uso do '
+        'protótipo e avaliá-lo no trabalho acadêmico. Senha, foto e redes '
+        'sociais não fazem parte dessa consulta. Os alunos não veem os dados '
+        'uns dos outros, e não há ranking entre eles.',
+  ),
+  SecaoPrivacidade(
+    titulo: '5. Base legal e consentimento (Art. 7º, I e Art. 8º)',
     conteudo:
         'O tratamento dos seus dados ocorre mediante seu consentimento livre, '
         'informado e inequívoco fornecido no momento da criação da conta. '
         'Registramos a data e a versão deste aviso aceitas por você.',
   ),
   SecaoPrivacidade(
-    titulo: '5. Seus direitos como titular (Art. 18 da LGPD)',
+    titulo: '6. Seus direitos como titular (Art. 18 da LGPD)',
     conteudo:
         'A qualquer momento, na tela Perfil > Privacidade e dados (LGPD), você '
         'pode:\n'

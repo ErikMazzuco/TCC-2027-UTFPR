@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../dominio/conta.dart';
 import '../dominio/nuvem.dart';
+import '../dominio/painel.dart';
 import '../dominio/privacidade.dart';
 import '../dominio/rede_social.dart';
 import 'banco/banco.dart';
@@ -25,6 +26,16 @@ class ContasRepositorio {
   final ServicoNuvem _nuvem;
 
   bool get nuvemAtiva => _nuvem.ativa;
+
+  /// A conta conectada é administradora na conta online (#48). Decide só o
+  /// que aparece na tela; o banco online é quem libera os dados.
+  bool get administrador => _nuvem.ativa && _nuvem.administrador;
+
+  /// Alunos e progresso para o painel do administrador.
+  Future<List<AlunoPainel>> alunosDoPainel() => _naNuvem(
+    _nuvem.alunos,
+    semInternet: 'O painel precisa de internet. Conecte-se e tente de novo.',
+  );
 
   /// Verdadeiro se a apresentação inicial já foi concluída ou se já existe
   /// alguma conta criada neste aparelho.

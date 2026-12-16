@@ -73,6 +73,7 @@ Três decisões, baseadas na literatura do TCC, guiam o projeto:
 - [x] Perfil com foto e redes sociais
 - [x] Aba de troféus, com o primeiro já conquistável
 - [x] Conta online (Supabase), com o app ainda funcionando sem internet
+- [x] Painel do administrador para acompanhar o progresso dos alunos
 - [ ] Recuperar senha por e-mail
 - [ ] Quizzes com feedback explicativo
 - [ ] Desbloqueio do módulo 2 pelo desempenho no quiz
@@ -105,6 +106,24 @@ flutter pub get
 Para usar a conta online, copie o `.env.exemplo` para `.env` e preencha com o endereço e a chave **publishable** do projeto no Supabase. O `.env` não vai para o Git, e o `rodar.bat` o usa sozinho. Sem ele, o app funciona só com o banco do aparelho. Na publicação, os mesmos valores vêm dos segredos do repositório (`SUPABASE_URL` e `SUPABASE_CHAVE_PUBLICA`).
 
 O esquema do banco online fica em `supabase/migrations/`.
+
+<details>
+<summary><b>Painel do administrador</b></summary>
+
+<br>
+
+Contas marcadas como administrador veem, no Perfil, o **Painel do administrador**: resumo da turma e progresso de cada aluno (nível, pontos, lições, quiz e troféus), em ordem alfabética e sem ranking. A marca fica no servidor, onde o próprio usuário não consegue alterá-la. Para marcar uma conta, rode no SQL Editor do Supabase, trocando o e-mail:
+
+```sql
+update auth.users
+set raw_app_meta_data =
+  coalesce(raw_app_meta_data, '{}'::jsonb) || '{"papel": "admin"}'::jsonb
+where email = 'email-da-conta@exemplo.com';
+```
+
+Depois, saia e entre de novo no app com essa conta. Quem protege os dados é a função `painel_alunos()` do banco online: ela recusa qualquer conta sem a marca, e não entrega senha, foto nem redes sociais.
+
+</details>
 
 > [!IMPORTANT]
 > No Windows, prefira o `rodar.bat` ao `flutter run -d chrome`. O Flutter abre o Chrome com um perfil temporário, e as contas criadas podem sumir quando o terminal é fechado. O `rodar.bat` guarda tudo na pasta `.perfil-chrome`, que não vai para o Git.
@@ -157,6 +176,7 @@ lib/
 │   ├── acesso/      login e criar conta
 │   ├── inicio/      trilha de módulos e lições
 │   ├── licao/       páginas de cada lição
+│   ├── painel/      painel do administrador
 │   └── perfil/      perfil, edição e troféus
 ├── dominio/         modelos e regras de negócio
 └── dados/           banco local, conta online, sincronização e conteúdo

@@ -10,6 +10,8 @@ import 'package:plataforma_fitness/dados/trilha_inicial.dart';
 import 'package:plataforma_fitness/dominio/conquista.dart';
 import 'package:plataforma_fitness/dominio/conta.dart';
 import 'package:plataforma_fitness/dominio/nuvem.dart';
+import 'package:plataforma_fitness/dominio/painel.dart';
+import 'package:plataforma_fitness/dominio/progresso.dart';
 import 'package:plataforma_fitness/dominio/quiz.dart';
 import 'package:plataforma_fitness/dominio/rede_social.dart';
 
@@ -342,6 +344,83 @@ void main() {
       );
       expect(await celular.contas.contaAtual(), isNotNull);
       expect(servidor.contaExiste(ana.idNuvem!), isTrue);
+    });
+  });
+
+  group('painel do administrador', () {
+    test('aluno comum não vê a opção e o servidor recusa os dados', () async {
+      await criarAna(celular);
+      expect(celular.contas.administrador, isFalse);
+      await expectLater(
+        celular.contas.alunosDoPainel(),
+        falhaCom('restrito ao administrador'),
+      );
+    });
+
+    test(
+      'admin vê os alunos (sem as contas de admin) com o progresso',
+      () async {
+        final ana = await criarAna(celular);
+        await celular.progresso.concluir(ana.id, modulo.licoes.first);
+        await celular.progresso.registrarQuiz(ana.id, quiz: quiz, acertos: 5);
+        await celular.sincronizacao.sincronizar();
+
+        final professor = await computador.contas.criar(
+          nome: 'Bruno Professor',
+          email: 'bruno@email.com',
+          senha: 'senha-b1',
+        );
+        servidor.admins.add(professor.idNuvem!);
+        expect(computador.contas.administrador, isTrue);
+
+        final alunos = await computador.contas.alunosDoPainel();
+        expect(alunos.map((a) => a.nome), ['Ana Lima']);
+
+        final resumo = alunos.first.resumo(trilhaInicial);
+        expect(resumo.licoesConcluidas, 1);
+        expect(resumo.quizzesAprovados, 1);
+        expect(
+          resumo.pontos,
+          ResumoProgresso.pontosPorLicao +
+              ResumoProgresso.pontosPorQuizAprovado +
+              ResumoProgresso.bonusQuizGabaritado,
+        );
+
+        final turma = ResumoTurma.calcular(alunos, trilhaInicial);
+        expect(turma.alunos, 1);
+        expect(turma.comecaram, 1);
+        expect(turma.aprovadosNoQuiz, 1);
+        expect(turma.concluiramLicoes, 0);
+      },
+    );
+
+    test(
+      'sem internet o painel avisa em vez de mostrar dados velhos',
+      () async {
+        final professor = await criarAna(computador);
+        servidor.admins.add(professor.idNuvem!);
+        computador.nuvem.online = false;
+        await expectLater(
+          computador.contas.alunosDoPainel(),
+          falhaCom('precisa de internet'),
+        );
+      },
+    );
+
+    test('busca por nome ou e-mail e última atividade', () {
+      final aluno = AlunoPainel(
+        idNuvem: 'x',
+        nome: 'Ana Lima',
+        email: 'ana@email.com',
+        criadoEm: DateTime(2026, 12, 1),
+        ultimoAcesso: DateTime(2026, 12, 3),
+        progresso: ProgressoNuvem(licoes: {'l1': DateTime(2026, 12, 5)}),
+      );
+      expect(aluno.combina('lima'), isTrue);
+      expect(aluno.combina('ANA@'), isTrue);
+      expect(aluno.combina('  '), isTrue);
+      expect(aluno.combina('bruno'), isFalse);
+      expect(aluno.ultimaAtividade, DateTime(2026, 12, 5));
     });
   });
 

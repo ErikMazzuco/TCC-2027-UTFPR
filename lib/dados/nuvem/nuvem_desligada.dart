@@ -1,4 +1,5 @@
 import '../../dominio/nuvem.dart';
+import '../../dominio/painel.dart';
 
 /// Usada quando o app foi gerado sem a configuração do Supabase (sem `.env`):
 /// tudo funciona só no aparelho, como antes da conta online.
@@ -43,4 +44,10 @@ class NuvemDesligada implements ServicoNuvem {
 
   @override
   Future<void> excluirConta(String usuario) async => _indisponivel();
+
+  @override
+  bool get administrador => false;
+
+  @override
+  Future<List<AlunoPainel>> alunos() async => _indisponivel();
 }

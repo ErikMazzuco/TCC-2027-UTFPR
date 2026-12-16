@@ -1,4 +1,5 @@
 import 'package:plataforma_fitness/dominio/nuvem.dart';
+import 'package:plataforma_fitness/dominio/painel.dart';
 
 /// Conta online em memória, com as mesmas regras do banco do Supabase: cada
 /// usuário só vê os próprios dados, o progresso só cresce e no perfil vale a
@@ -8,6 +9,10 @@ class ServidorFalso {
   final _usuarios = <String, ({String id, String senha, String nome})>{};
   final perfis = <String, PerfilNuvem>{};
   final progresso = <String, ProgressoNuvem>{};
+
+  /// Contas marcadas como administrador (no Supabase, app_metadata.papel).
+  final admins = <String>{};
+  final _criadoEm = <String, DateTime>{};
   var _proximo = 1;
 
   bool contaExiste(String id) => _usuarios.values.any((u) => u.id == id);
@@ -50,6 +55,7 @@ class NuvemFalsa implements ServicoNuvem {
     }
     final id = 'usuario-${_servidor._proximo++}';
     _servidor._usuarios[email] = (id: id, senha: senha, nome: nome);
+    _servidor._criadoEm[id] = DateTime(2026, 12, 1);
     return usuarioConectado = id;
   }
 
@@ -102,5 +108,29 @@ class NuvemFalsa implements ServicoNuvem {
     _servidor.perfis.remove(usuario);
     _servidor.progresso.remove(usuario);
     usuarioConectado = null;
+  }
+
+  @override
+  bool get administrador => _servidor.admins.contains(usuarioConectado);
+
+  @override
+  Future<List<AlunoPainel>> alunos() async {
+    _exigirRede();
+    // Como a função painel_alunos(): quem não é admin é recusado no servidor.
+    if (!administrador) {
+      throw const RecusaNuvem('Acesso restrito ao administrador.');
+    }
+    return [
+      for (final MapEntry(key: email, value: u) in _servidor._usuarios.entries)
+        if (!_servidor.admins.contains(u.id))
+          AlunoPainel(
+            idNuvem: u.id,
+            nome: _servidor.perfis[u.id]?.nome ?? u.nome,
+            email: email,
+            criadoEm: _servidor._criadoEm[u.id]!,
+            ultimoAcesso: null,
+            progresso: _servidor.progresso[u.id] ?? const ProgressoNuvem(),
+          ),
+    ]..sort((a, b) => a.nome.toLowerCase().compareTo(b.nome.toLowerCase()));
   }
 }
