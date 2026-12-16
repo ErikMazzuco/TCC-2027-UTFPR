@@ -8,6 +8,17 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ## [Não publicado]
 
+### Adicionado
+- Conta online com Supabase Auth: criar conta exige internet; entrar valida online e, sem internet, entra em conta já usada no aparelho. Contas antigas passam para a conta online no primeiro login com internet (#44).
+- Sincronização do perfil, das redes, das lições, dos quizzes e dos troféus com o Supabase ao entrar, ao abrir o app, ao voltar para ele e depois de cada mudança. O progresso nunca regride ao juntar aparelhos, e no perfil vale a edição mais recente. O perfil mostra se a conta está sincronizada (#45).
+- Esquema do banco online versionado em `supabase/migrations/`: tabelas com RLS, junção de dados no servidor, armazenamento privado da foto e função de excluir a própria conta (#43).
+- Endereço e chave do Supabase lidos de um `.env` fora do Git (modelo em `.env.exemplo`); na publicação, dos segredos do repositório (#43).
+
+### Alterado
+- Aviso de Privacidade 2.0: explica a cópia online no Supabase. Todas as contas consentem de novo. Excluir a conta apaga também os dados e a foto no servidor, e a exportação indica se a conta é online (#46).
+- Banco do aparelho na versão 6, com o vínculo à conta online e o controle do envio do perfil (#45).
+- Permissão de internet no Android, para a conta online funcionar no APK (#44).
+
 ---
 
 ## [0.3.0] — 2026-12-15

@@ -12,6 +12,7 @@ class Conta {
     this.redes = const {},
     this.consentimentoLgpdEm,
     this.versaoPrivacidade,
+    this.idNuvem,
   });
 
   final int id;
@@ -21,6 +22,11 @@ class Conta {
   final Map<RedeSocial, String> redes;
   final DateTime? consentimentoLgpdEm;
   final String? versaoPrivacidade;
+
+  /// Usuário da conta online. Nulo em conta só deste aparelho.
+  final String? idNuvem;
+
+  bool get online => idNuvem != null;
 
   String get primeiroNome => nome.split(RegExp(r'\s+')).first;
 }

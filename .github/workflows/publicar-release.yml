@@ -75,8 +75,22 @@ jobs:
             echo "keyPassword=$CHAVE_SENHA"
           } > android/key.properties
 
+      - name: Configurar a conta online
+        # Endereço e chave pública do Supabase vêm dos segredos do
+        # repositório (nunca do código). Sem eles, o app sai só com o banco do
+        # aparelho.
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_CHAVE_PUBLICA: ${{ secrets.SUPABASE_CHAVE_PUBLICA }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_CHAVE_PUBLICA" ]; then
+            echo "::warning::Sem os segredos do Supabase: app sem conta online."
+          fi
+          printf 'SUPABASE_URL=%s\nSUPABASE_CHAVE_PUBLICA=%s\n' \
+            "$SUPABASE_URL" "$SUPABASE_CHAVE_PUBLICA" > .env
+
       - name: Gerar o APK
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define-from-file=.env
 
       - name: Conferir o APK
         run: |

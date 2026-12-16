@@ -5,7 +5,7 @@ import 'conta.dart';
 import 'quiz.dart';
 
 /// Versão vigente do Aviso de Privacidade registrado no consentimento (LGPD).
-const versaoAvisoPrivacidade = '1.0 (2026)';
+const versaoAvisoPrivacidade = '2.0 (2026)';
 
 extension ConsentimentoConta on Conta {
   /// Falta o consentimento quando ele nunca foi registrado (contas anteriores à
@@ -23,8 +23,10 @@ class SecaoPrivacidade {
   final String conteudo;
 }
 
-/// Conteúdo do Aviso de Privacidade adequado à Lei nº 13.709/2018 (LGPD)
-/// para um protótipo educacional offline.
+/// Conteúdo do Aviso de Privacidade adequado à Lei nº 13.709/2018 (LGPD).
+///
+/// Versão 2.0: conta online no Supabase (#46). Mudar o texto de forma
+/// relevante exige nova versão, para todos consentirem de novo.
 const secoesPrivacidadeLgpd = <SecaoPrivacidade>[
   SecaoPrivacidade(
     titulo: '1. Finalidade e contexto acadêmico',
@@ -39,41 +41,49 @@ const secoesPrivacidadeLgpd = <SecaoPrivacidade>[
     titulo: '2. Dados pessoais tratados e finalidade (Art. 6º)',
     conteudo:
         '• Nome: exibir sua saudação e identificar seu perfil no aplicativo.\n'
-        '• E-mail: identificar sua conta local para entrada no aplicativo.\n'
-        '• Senha: nunca é armazenada em texto puro; guardamos apenas um hash '
-        'criptográfico com sal aleatório (Argon2id ou PBKDF2).\n'
+        '• E-mail: identificar sua conta para entrada no aplicativo.\n'
+        '• Senha: nunca é armazenada em texto puro. No aparelho guardamos '
+        'apenas um hash criptográfico com sal aleatório (Argon2id ou PBKDF2), '
+        'para você entrar sem internet; na conta online, quem confere a senha '
+        'é o Supabase, que também guarda só um hash.\n'
         '• Foto de perfil (opcional): exibida no seu perfil; é recortada e '
-        'redesenhada localmente para remover metadados ocultos (como localização).\n'
+        'redesenhada no aparelho para remover metadados ocultos (como '
+        'localização) antes de ser salva ou enviada.\n'
         '• Links de redes sociais (opcionais): exibidos apenas quando você '
         'escolhe informá-los.\n'
         '• Progresso, quizzes e troféus: registrar sua evolução educacional '
         'individual na trilha.',
   ),
   SecaoPrivacidade(
-    titulo: '3. Armazenamento 100% local e offline',
+    titulo: '3. Onde os dados ficam',
     conteudo:
-        'Todos os dados ficam armazenados exclusivamente no banco SQLite local '
-        'deste aparelho (ou navegador). O aplicativo não envia dados para '
-        'servidores externos, não compartilha informações com terceiros e não '
-        'utiliza rastreadores de publicidade ou analytics remotos.',
+        'Os dados ficam no banco SQLite deste aparelho (ou navegador), e o '
+        'aplicativo funciona sem internet. Para você entrar em outros '
+        'aparelhos e não perder o progresso, uma cópia da conta (nome, '
+        'e-mail, foto, redes sociais, progresso, quizzes, troféus e o registro '
+        'deste consentimento) fica no Supabase, serviço de banco de dados que '
+        'atua como operador, em servidores na região de São Paulo (Brasil). '
+        'Cada pessoa só tem acesso aos próprios dados. O aplicativo não '
+        'compartilha informações com terceiros e não utiliza rastreadores de '
+        'publicidade ou analytics.',
   ),
   SecaoPrivacidade(
     titulo: '4. Base legal e consentimento (Art. 7º, I e Art. 8º)',
     conteudo:
         'O tratamento dos seus dados ocorre mediante seu consentimento livre, '
         'informado e inequívoco fornecido no momento da criação da conta. '
-        'Registramos localmente a data e a versão deste aviso aceitas por você.',
+        'Registramos a data e a versão deste aviso aceitas por você.',
   ),
   SecaoPrivacidade(
     titulo: '5. Seus direitos como titular (Art. 18 da LGPD)',
     conteudo:
         'A qualquer momento, na tela Perfil > Privacidade e dados (LGPD), você '
         'pode:\n'
-        '• Consultar quais dados estão armazenados neste aparelho;\n'
+        '• Consultar quais dados estão armazenados;\n'
         '• Corrigir seu nome, e-mail, foto ou redes sociais;\n'
         '• Exportar uma cópia estruturada (JSON) dos seus dados;\n'
         '• Revogar o consentimento e excluir definitivamente sua conta e todo '
-        'o histórico salvo neste aparelho.',
+        'o histórico, neste aparelho e na conta online.',
   ),
 ];
 
@@ -94,6 +104,7 @@ String gerarExportacaoDadosLgpd({
     'conta': {
       'nome': conta.nome,
       'email': conta.email,
+      'contaOnline': conta.online,
       'possuiFoto': conta.foto != null,
       'redesSociais': {
         for (final entry in conta.redes.entries) entry.key.name: entry.value,

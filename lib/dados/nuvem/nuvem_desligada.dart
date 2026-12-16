@@ -1,0 +1,46 @@
+import '../../dominio/nuvem.dart';
+
+/// Usada quando o app foi gerado sem a configuração do Supabase (sem `.env`):
+/// tudo funciona só no aparelho, como antes da conta online.
+class NuvemDesligada implements ServicoNuvem {
+  const NuvemDesligada();
+
+  @override
+  bool get ativa => false;
+
+  @override
+  String? get usuarioConectado => null;
+
+  Never _indisponivel() =>
+      throw StateError('A conta online não está configurada neste app.');
+
+  @override
+  Future<String> criarConta({
+    required String nome,
+    required String email,
+    required String senha,
+  }) async => _indisponivel();
+
+  @override
+  Future<String> entrar({required String email, required String senha}) async =>
+      _indisponivel();
+
+  @override
+  Future<void> sair() async {}
+
+  @override
+  Future<RetratoConta> baixar(String usuario) async => _indisponivel();
+
+  @override
+  Future<void> enviarPerfil(String usuario, PerfilNuvem perfil) async =>
+      _indisponivel();
+
+  @override
+  Future<void> enviarProgresso(
+    String usuario,
+    ProgressoNuvem progresso,
+  ) async => _indisponivel();
+
+  @override
+  Future<void> excluirConta(String usuario) async => _indisponivel();
+}

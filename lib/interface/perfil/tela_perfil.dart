@@ -11,6 +11,7 @@ import '../../dominio/progresso.dart';
 import '../../dominio/rede_social.dart';
 import '../onboarding/tela_onboarding.dart';
 import '../privacidade/tela_privacidade.dart';
+import '../sincronizacao.dart';
 import '../tema.dart';
 import 'aba_trofeus.dart';
 import 'avatar.dart';
@@ -559,12 +560,13 @@ class _Sobre extends StatelessWidget {
           style: textos.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 4),
+        const LinhaSincronizacao(),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.privacy_tip_outlined, color: Cores.verde),
           title: const Text('Privacidade e dados (LGPD)'),
           subtitle: const Text(
-            'Consultar, exportar ou excluir sua conta e dados locais',
+            'Consultar, exportar ou excluir sua conta e seus dados',
           ),
           trailing: const Icon(Icons.chevron_right),
           onTap: aoAbrirPrivacidade,

@@ -72,6 +72,8 @@ Três decisões, baseadas na literatura do TCC, guiam o projeto:
 - [x] Módulo 2 bloqueado, com aviso de "Lança em breve"
 - [x] Perfil com foto e redes sociais
 - [x] Aba de troféus, com o primeiro já conquistável
+- [x] Conta online (Supabase), com o app ainda funcionando sem internet
+- [ ] Recuperar senha por e-mail
 - [ ] Quizzes com feedback explicativo
 - [ ] Desbloqueio do módulo 2 pelo desempenho no quiz
 - [ ] Desafios, níveis e os demais troféus
@@ -99,6 +101,10 @@ cd TCC-2027-UTFPR
 flutter pub get
 .\rodar.bat
 ```
+
+Para usar a conta online, copie o `.env.exemplo` para `.env` e preencha com o endereço e a chave **publishable** do projeto no Supabase. O `.env` não vai para o Git, e o `rodar.bat` o usa sozinho. Sem ele, o app funciona só com o banco do aparelho. Na publicação, os mesmos valores vêm dos segredos do repositório (`SUPABASE_URL` e `SUPABASE_CHAVE_PUBLICA`).
+
+O esquema do banco online fica em `supabase/migrations/`.
 
 > [!IMPORTANT]
 > No Windows, prefira o `rodar.bat` ao `flutter run -d chrome`. O Flutter abre o Chrome com um perfil temporário, e as contas criadas podem sumir quando o terminal é fechado. O `rodar.bat` guarda tudo na pasta `.perfil-chrome`, que não vai para o Git.
@@ -153,16 +159,19 @@ lib/
 │   ├── licao/       páginas de cada lição
 │   └── perfil/      perfil, edição e troféus
 ├── dominio/         modelos e regras de negócio
-└── dados/           banco local, contas e conteúdo da trilha
+└── dados/           banco local, conta online, sincronização e conteúdo
+supabase/
+└── migrations/      tabelas e regras de acesso (RLS) do banco online
 ```
 
 | Tecnologia | Uso | Situação |
 | --- | --- | --- |
 | Flutter e Dart | Interface e lógica do app | Em uso |
-| SQLite e Drift | Contas, sessão, perfil, troféus e progresso | Em uso |
-| SQLite e Drift | Conteúdo das trilhas e respostas dos quizzes | Planejado |
+| SQLite e Drift | Contas, sessão, perfil, troféus e progresso no aparelho | Em uso |
+| Supabase (PostgreSQL, Auth e Storage) | Conta online e cópia do perfil e do progresso | Em uso |
+| SQLite e Drift | Conteúdo das trilhas | Planejado |
 
-O protótipo é pensado para funcionar **offline**, sem servidor. Autenticação remota e sincronização entre dispositivos estão fora do escopo do TCC.
+O banco do aparelho é o principal, e o app funciona **sem internet**. Com conexão, o Supabase guarda a conta e sincroniza o perfil e o progresso, para a pessoa continuar em outro aparelho. Ao juntar dois aparelhos, o progresso nunca regride (lições e troféus se somam, e o quiz fica com o melhor resultado), e no perfil vale a edição mais recente.
 
 ### Conteúdo das lições
 
@@ -170,11 +179,13 @@ Os textos do módulo 1 são adaptados do [Guia de Atividade Física para a Popul
 
 ### Contas e senhas
 
-- Cada conta existe só no aparelho (ou navegador) em que foi criada.
-- A senha nunca é gravada. O banco guarda um hash com sal aleatório: Argon2id no Android e no Windows, PBKDF2-HMAC-SHA256 no navegador.
-- Foto, redes sociais e troféus também ficam só no aparelho. A foto é reduzida e perde os dados ocultos do arquivo, como a localização.
-- Sem servidor, não há como recuperar uma senha esquecida.
-- O banco não é criptografado: as contas separam os perfis no app, mas não protegem os dados de quem tem acesso ao aparelho.
+- Criar a conta exige internet. Depois, dá para entrar sem internet em qualquer conta que já foi usada naquele aparelho.
+- A senha nunca é gravada em texto. Online, quem confere a senha é o Supabase Auth. No aparelho fica só um hash com sal aleatório, para a entrada sem internet: Argon2id no Android e no Windows, PBKDF2-HMAC-SHA256 no navegador.
+- No banco online, regras de segurança por linha (RLS) deixam cada pessoa ler e gravar só os próprios dados. A foto fica num armazenamento privado, na pasta da própria pessoa.
+- A foto é reduzida e perde os dados ocultos do arquivo, como a localização, antes de ser salva ou enviada.
+- Contas criadas antes da conta online passam para ela no primeiro login com internet, levando o progresso.
+- Ainda não há como recuperar uma senha esquecida: isso depende de configurar o envio de e-mails (issue #47).
+- O banco do aparelho não é criptografado: as contas separam os perfis no app, mas não protegem os dados de quem tem acesso ao aparelho.
 
 ## Quem faz
 

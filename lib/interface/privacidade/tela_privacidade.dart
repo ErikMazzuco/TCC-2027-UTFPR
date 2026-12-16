@@ -141,7 +141,9 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
       debugPrint('$e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Não foi possível exportar seus dados.')),
+          const SnackBar(
+            content: Text('Não foi possível exportar seus dados.'),
+          ),
         );
       }
     } finally {
@@ -157,9 +159,9 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
       builder: (context) => AlertDialog(
         title: const Text('Excluir conta e dados?'),
         content: const Text(
-          'Esta ação é definitiva e remove deste aparelho sua conta, foto, '
-          'redes sociais, lições concluídas, resultados de quizzes e troféus. '
-          'Não é possível desfazer.',
+          'Esta ação é definitiva e remove deste aparelho e da conta online '
+          'sua conta, foto, redes sociais, lições concluídas, resultados de '
+          'quizzes e troféus. Não é possível desfazer.',
         ),
         actions: [
           TextButton(
@@ -266,7 +268,7 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
                           _LinhaDado(
                             rotulo: 'Foto de perfil',
                             valor: conta.foto != null
-                                ? 'Salva localmente (sem metadados EXIF)'
+                                ? 'Salva sem metadados EXIF'
                                 : 'Não informada',
                           ),
                           _LinhaDado(
@@ -334,7 +336,7 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
                     const SizedBox(height: 6),
                     Text(
                       'Você pode apagar definitivamente sua conta e todo o '
-                      'progresso salvo neste aparelho.',
+                      'progresso, neste aparelho e na conta online.',
                       style: textos.bodyMedium?.copyWith(
                         color: Cores.tintaSuave,
                       ),

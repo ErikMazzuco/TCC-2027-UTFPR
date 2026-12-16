@@ -74,7 +74,10 @@ class _TelaCriarContaState extends State<TelaCriarConta>
       canPop: !enviando,
       child: EstruturaAcesso(
         titulo: 'Criar conta',
-        descricao: 'Sua conta fica salva só neste aparelho.',
+        descricao: widget.contas.nuvemAtiva
+            ? 'Sua conta fica neste aparelho e na conta online, para você '
+                  'continuar de onde parou em qualquer lugar.'
+            : 'Sua conta fica salva só neste aparelho.',
         mostrarVoltar: true,
         formulario: Form(
           key: formulario,
@@ -171,8 +174,7 @@ class _TelaCriarContaState extends State<TelaCriarConta>
                                   padding: const EdgeInsets.only(top: 10),
                                   child: Text(
                                     'Li e concordo com o Aviso de Privacidade '
-                                    '(LGPD) para armazenamento local dos meus '
-                                    'dados neste aparelho.',
+                                    '(LGPD) para o tratamento dos meus dados.',
                                     style: textos.bodySmall?.copyWith(
                                       color: Cores.tinta,
                                       height: 1.35,

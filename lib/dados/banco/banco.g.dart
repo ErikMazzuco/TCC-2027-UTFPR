@@ -116,6 +116,41 @@ class $UsuariosTable extends Usuarios
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _idNuvemMeta = const VerificationMeta(
+    'idNuvem',
+  );
+  @override
+  late final GeneratedColumn<String> idNuvem = GeneratedColumn<String>(
+    'id_nuvem',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _perfilAtualizadoEmMeta =
+      const VerificationMeta('perfilAtualizadoEm');
+  @override
+  late final GeneratedColumn<DateTime> perfilAtualizadoEm =
+      GeneratedColumn<DateTime>(
+        'perfil_atualizado_em',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _perfilEnviadoEmMeta = const VerificationMeta(
+    'perfilEnviadoEm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> perfilEnviadoEm =
+      GeneratedColumn<DateTime>(
+        'perfil_enviado_em',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -128,6 +163,9 @@ class $UsuariosTable extends Usuarios
     foto,
     consentimentoLgpdEm,
     versaoPrivacidade,
+    idNuvem,
+    perfilAtualizadoEm,
+    perfilEnviadoEm,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -206,6 +244,30 @@ class $UsuariosTable extends Usuarios
         ),
       );
     }
+    if (data.containsKey('id_nuvem')) {
+      context.handle(
+        _idNuvemMeta,
+        idNuvem.isAcceptableOrUnknown(data['id_nuvem']!, _idNuvemMeta),
+      );
+    }
+    if (data.containsKey('perfil_atualizado_em')) {
+      context.handle(
+        _perfilAtualizadoEmMeta,
+        perfilAtualizadoEm.isAcceptableOrUnknown(
+          data['perfil_atualizado_em']!,
+          _perfilAtualizadoEmMeta,
+        ),
+      );
+    }
+    if (data.containsKey('perfil_enviado_em')) {
+      context.handle(
+        _perfilEnviadoEmMeta,
+        perfilEnviadoEm.isAcceptableOrUnknown(
+          data['perfil_enviado_em']!,
+          _perfilEnviadoEmMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -257,6 +319,18 @@ class $UsuariosTable extends Usuarios
         DriftSqlType.string,
         data['${effectivePrefix}versao_privacidade'],
       ),
+      idNuvem: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id_nuvem'],
+      ),
+      perfilAtualizadoEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}perfil_atualizado_em'],
+      ),
+      perfilEnviadoEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}perfil_enviado_em'],
+      ),
     );
   }
 
@@ -288,6 +362,17 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
 
   /// Versão do Aviso de Privacidade aceita pela pessoa.
   final String? versaoPrivacidade;
+
+  /// Usuário da conta online (Supabase). Nulo em conta só deste aparelho.
+  final String? idNuvem;
+
+  /// Última edição do perfil (nome, foto, redes ou consentimento). Na junção
+  /// com a nuvem vale a mais recente. Nulo: nunca editado depois de criado.
+  final DateTime? perfilAtualizadoEm;
+
+  /// Valor de [perfilAtualizadoEm] já enviado à nuvem. Diferente dele: falta
+  /// enviar.
+  final DateTime? perfilEnviadoEm;
   const LinhaUsuario({
     required this.id,
     required this.nome,
@@ -299,6 +384,9 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
     this.foto,
     this.consentimentoLgpdEm,
     this.versaoPrivacidade,
+    this.idNuvem,
+    this.perfilAtualizadoEm,
+    this.perfilEnviadoEm,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -323,6 +411,15 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
     if (!nullToAbsent || versaoPrivacidade != null) {
       map['versao_privacidade'] = Variable<String>(versaoPrivacidade);
     }
+    if (!nullToAbsent || idNuvem != null) {
+      map['id_nuvem'] = Variable<String>(idNuvem);
+    }
+    if (!nullToAbsent || perfilAtualizadoEm != null) {
+      map['perfil_atualizado_em'] = Variable<DateTime>(perfilAtualizadoEm);
+    }
+    if (!nullToAbsent || perfilEnviadoEm != null) {
+      map['perfil_enviado_em'] = Variable<DateTime>(perfilEnviadoEm);
+    }
     return map;
   }
 
@@ -342,6 +439,15 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
       versaoPrivacidade: versaoPrivacidade == null && nullToAbsent
           ? const Value.absent()
           : Value(versaoPrivacidade),
+      idNuvem: idNuvem == null && nullToAbsent
+          ? const Value.absent()
+          : Value(idNuvem),
+      perfilAtualizadoEm: perfilAtualizadoEm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(perfilAtualizadoEm),
+      perfilEnviadoEm: perfilEnviadoEm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(perfilEnviadoEm),
     );
   }
 
@@ -367,6 +473,11 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
       versaoPrivacidade: serializer.fromJson<String?>(
         json['versaoPrivacidade'],
       ),
+      idNuvem: serializer.fromJson<String?>(json['idNuvem']),
+      perfilAtualizadoEm: serializer.fromJson<DateTime?>(
+        json['perfilAtualizadoEm'],
+      ),
+      perfilEnviadoEm: serializer.fromJson<DateTime?>(json['perfilEnviadoEm']),
     );
   }
   @override
@@ -385,6 +496,9 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
       'foto': serializer.toJson<Uint8List?>(foto),
       'consentimentoLgpdEm': serializer.toJson<DateTime?>(consentimentoLgpdEm),
       'versaoPrivacidade': serializer.toJson<String?>(versaoPrivacidade),
+      'idNuvem': serializer.toJson<String?>(idNuvem),
+      'perfilAtualizadoEm': serializer.toJson<DateTime?>(perfilAtualizadoEm),
+      'perfilEnviadoEm': serializer.toJson<DateTime?>(perfilEnviadoEm),
     };
   }
 
@@ -399,6 +513,9 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
     Value<Uint8List?> foto = const Value.absent(),
     Value<DateTime?> consentimentoLgpdEm = const Value.absent(),
     Value<String?> versaoPrivacidade = const Value.absent(),
+    Value<String?> idNuvem = const Value.absent(),
+    Value<DateTime?> perfilAtualizadoEm = const Value.absent(),
+    Value<DateTime?> perfilEnviadoEm = const Value.absent(),
   }) => LinhaUsuario(
     id: id ?? this.id,
     nome: nome ?? this.nome,
@@ -414,6 +531,13 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
     versaoPrivacidade: versaoPrivacidade.present
         ? versaoPrivacidade.value
         : this.versaoPrivacidade,
+    idNuvem: idNuvem.present ? idNuvem.value : this.idNuvem,
+    perfilAtualizadoEm: perfilAtualizadoEm.present
+        ? perfilAtualizadoEm.value
+        : this.perfilAtualizadoEm,
+    perfilEnviadoEm: perfilEnviadoEm.present
+        ? perfilEnviadoEm.value
+        : this.perfilEnviadoEm,
   );
   LinhaUsuario copyWithCompanion(UsuariosCompanion data) {
     return LinhaUsuario(
@@ -433,6 +557,13 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
       versaoPrivacidade: data.versaoPrivacidade.present
           ? data.versaoPrivacidade.value
           : this.versaoPrivacidade,
+      idNuvem: data.idNuvem.present ? data.idNuvem.value : this.idNuvem,
+      perfilAtualizadoEm: data.perfilAtualizadoEm.present
+          ? data.perfilAtualizadoEm.value
+          : this.perfilAtualizadoEm,
+      perfilEnviadoEm: data.perfilEnviadoEm.present
+          ? data.perfilEnviadoEm.value
+          : this.perfilEnviadoEm,
     );
   }
 
@@ -448,7 +579,10 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
           ..write('criadoEm: $criadoEm, ')
           ..write('foto: $foto, ')
           ..write('consentimentoLgpdEm: $consentimentoLgpdEm, ')
-          ..write('versaoPrivacidade: $versaoPrivacidade')
+          ..write('versaoPrivacidade: $versaoPrivacidade, ')
+          ..write('idNuvem: $idNuvem, ')
+          ..write('perfilAtualizadoEm: $perfilAtualizadoEm, ')
+          ..write('perfilEnviadoEm: $perfilEnviadoEm')
           ..write(')'))
         .toString();
   }
@@ -465,6 +599,9 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
     $driftBlobEquality.hash(foto),
     consentimentoLgpdEm,
     versaoPrivacidade,
+    idNuvem,
+    perfilAtualizadoEm,
+    perfilEnviadoEm,
   );
   @override
   bool operator ==(Object other) =>
@@ -479,7 +616,10 @@ class LinhaUsuario extends DataClass implements Insertable<LinhaUsuario> {
           other.criadoEm == this.criadoEm &&
           $driftBlobEquality.equals(other.foto, this.foto) &&
           other.consentimentoLgpdEm == this.consentimentoLgpdEm &&
-          other.versaoPrivacidade == this.versaoPrivacidade);
+          other.versaoPrivacidade == this.versaoPrivacidade &&
+          other.idNuvem == this.idNuvem &&
+          other.perfilAtualizadoEm == this.perfilAtualizadoEm &&
+          other.perfilEnviadoEm == this.perfilEnviadoEm);
 }
 
 class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
@@ -493,6 +633,9 @@ class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
   final Value<Uint8List?> foto;
   final Value<DateTime?> consentimentoLgpdEm;
   final Value<String?> versaoPrivacidade;
+  final Value<String?> idNuvem;
+  final Value<DateTime?> perfilAtualizadoEm;
+  final Value<DateTime?> perfilEnviadoEm;
   const UsuariosCompanion({
     this.id = const Value.absent(),
     this.nome = const Value.absent(),
@@ -504,6 +647,9 @@ class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
     this.foto = const Value.absent(),
     this.consentimentoLgpdEm = const Value.absent(),
     this.versaoPrivacidade = const Value.absent(),
+    this.idNuvem = const Value.absent(),
+    this.perfilAtualizadoEm = const Value.absent(),
+    this.perfilEnviadoEm = const Value.absent(),
   });
   UsuariosCompanion.insert({
     this.id = const Value.absent(),
@@ -516,6 +662,9 @@ class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
     this.foto = const Value.absent(),
     this.consentimentoLgpdEm = const Value.absent(),
     this.versaoPrivacidade = const Value.absent(),
+    this.idNuvem = const Value.absent(),
+    this.perfilAtualizadoEm = const Value.absent(),
+    this.perfilEnviadoEm = const Value.absent(),
   }) : nome = Value(nome),
        email = Value(email),
        hashSenha = Value(hashSenha),
@@ -532,6 +681,9 @@ class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
     Expression<Uint8List>? foto,
     Expression<DateTime>? consentimentoLgpdEm,
     Expression<String>? versaoPrivacidade,
+    Expression<String>? idNuvem,
+    Expression<DateTime>? perfilAtualizadoEm,
+    Expression<DateTime>? perfilEnviadoEm,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -545,6 +697,10 @@ class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
       if (consentimentoLgpdEm != null)
         'consentimento_lgpd_em': consentimentoLgpdEm,
       if (versaoPrivacidade != null) 'versao_privacidade': versaoPrivacidade,
+      if (idNuvem != null) 'id_nuvem': idNuvem,
+      if (perfilAtualizadoEm != null)
+        'perfil_atualizado_em': perfilAtualizadoEm,
+      if (perfilEnviadoEm != null) 'perfil_enviado_em': perfilEnviadoEm,
     });
   }
 
@@ -559,6 +715,9 @@ class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
     Value<Uint8List?>? foto,
     Value<DateTime?>? consentimentoLgpdEm,
     Value<String?>? versaoPrivacidade,
+    Value<String?>? idNuvem,
+    Value<DateTime?>? perfilAtualizadoEm,
+    Value<DateTime?>? perfilEnviadoEm,
   }) {
     return UsuariosCompanion(
       id: id ?? this.id,
@@ -571,6 +730,9 @@ class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
       foto: foto ?? this.foto,
       consentimentoLgpdEm: consentimentoLgpdEm ?? this.consentimentoLgpdEm,
       versaoPrivacidade: versaoPrivacidade ?? this.versaoPrivacidade,
+      idNuvem: idNuvem ?? this.idNuvem,
+      perfilAtualizadoEm: perfilAtualizadoEm ?? this.perfilAtualizadoEm,
+      perfilEnviadoEm: perfilEnviadoEm ?? this.perfilEnviadoEm,
     );
   }
 
@@ -611,6 +773,17 @@ class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
     if (versaoPrivacidade.present) {
       map['versao_privacidade'] = Variable<String>(versaoPrivacidade.value);
     }
+    if (idNuvem.present) {
+      map['id_nuvem'] = Variable<String>(idNuvem.value);
+    }
+    if (perfilAtualizadoEm.present) {
+      map['perfil_atualizado_em'] = Variable<DateTime>(
+        perfilAtualizadoEm.value,
+      );
+    }
+    if (perfilEnviadoEm.present) {
+      map['perfil_enviado_em'] = Variable<DateTime>(perfilEnviadoEm.value);
+    }
     return map;
   }
 
@@ -626,7 +799,10 @@ class UsuariosCompanion extends UpdateCompanion<LinhaUsuario> {
           ..write('criadoEm: $criadoEm, ')
           ..write('foto: $foto, ')
           ..write('consentimentoLgpdEm: $consentimentoLgpdEm, ')
-          ..write('versaoPrivacidade: $versaoPrivacidade')
+          ..write('versaoPrivacidade: $versaoPrivacidade, ')
+          ..write('idNuvem: $idNuvem, ')
+          ..write('perfilAtualizadoEm: $perfilAtualizadoEm, ')
+          ..write('perfilEnviadoEm: $perfilEnviadoEm')
           ..write(')'))
         .toString();
   }
@@ -2427,6 +2603,9 @@ typedef $$UsuariosTableCreateCompanionBuilder = UsuariosCompanion Function({
   Value<Uint8List?> foto,
   Value<DateTime?> consentimentoLgpdEm,
   Value<String?> versaoPrivacidade,
+  Value<String?> idNuvem,
+  Value<DateTime?> perfilAtualizadoEm,
+  Value<DateTime?> perfilEnviadoEm,
 });
 typedef $$UsuariosTableUpdateCompanionBuilder = UsuariosCompanion Function({
   Value<int> id,
@@ -2439,6 +2618,9 @@ typedef $$UsuariosTableUpdateCompanionBuilder = UsuariosCompanion Function({
   Value<Uint8List?> foto,
   Value<DateTime?> consentimentoLgpdEm,
   Value<String?> versaoPrivacidade,
+  Value<String?> idNuvem,
+  Value<DateTime?> perfilAtualizadoEm,
+  Value<DateTime?> perfilEnviadoEm,
 });
 
 final class $$UsuariosTableReferences
@@ -2596,6 +2778,21 @@ class $$UsuariosTableFilterComposer extends Composer<_$Banco, $UsuariosTable> {
 
   ColumnFilters<String> get versaoPrivacidade => $composableBuilder(
     column: $table.versaoPrivacidade,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get idNuvem => $composableBuilder(
+    column: $table.idNuvem,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get perfilAtualizadoEm => $composableBuilder(
+    column: $table.perfilAtualizadoEm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get perfilEnviadoEm => $composableBuilder(
+    column: $table.perfilEnviadoEm,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2783,6 +2980,21 @@ class $$UsuariosTableOrderingComposer
     column: $table.versaoPrivacidade,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get idNuvem => $composableBuilder(
+    column: $table.idNuvem,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get perfilAtualizadoEm => $composableBuilder(
+    column: $table.perfilAtualizadoEm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get perfilEnviadoEm => $composableBuilder(
+    column: $table.perfilEnviadoEm,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$UsuariosTableAnnotationComposer
@@ -2828,6 +3040,19 @@ class $$UsuariosTableAnnotationComposer
 
   GeneratedColumn<String> get versaoPrivacidade => $composableBuilder(
     column: $table.versaoPrivacidade,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get idNuvem =>
+      $composableBuilder(column: $table.idNuvem, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get perfilAtualizadoEm => $composableBuilder(
+    column: $table.perfilAtualizadoEm,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get perfilEnviadoEm => $composableBuilder(
+    column: $table.perfilEnviadoEm,
     builder: (column) => column,
   );
 
@@ -3002,6 +3227,9 @@ class $$UsuariosTableTableManager
                 Value<Uint8List?> foto = const Value.absent(),
                 Value<DateTime?> consentimentoLgpdEm = const Value.absent(),
                 Value<String?> versaoPrivacidade = const Value.absent(),
+                Value<String?> idNuvem = const Value.absent(),
+                Value<DateTime?> perfilAtualizadoEm = const Value.absent(),
+                Value<DateTime?> perfilEnviadoEm = const Value.absent(),
               }) => UsuariosCompanion(
                 id: id,
                 nome: nome,
@@ -3013,6 +3241,9 @@ class $$UsuariosTableTableManager
                 foto: foto,
                 consentimentoLgpdEm: consentimentoLgpdEm,
                 versaoPrivacidade: versaoPrivacidade,
+                idNuvem: idNuvem,
+                perfilAtualizadoEm: perfilAtualizadoEm,
+                perfilEnviadoEm: perfilEnviadoEm,
               ),
           createCompanionCallback:
               ({
@@ -3026,6 +3257,9 @@ class $$UsuariosTableTableManager
                 Value<Uint8List?> foto = const Value.absent(),
                 Value<DateTime?> consentimentoLgpdEm = const Value.absent(),
                 Value<String?> versaoPrivacidade = const Value.absent(),
+                Value<String?> idNuvem = const Value.absent(),
+                Value<DateTime?> perfilAtualizadoEm = const Value.absent(),
+                Value<DateTime?> perfilEnviadoEm = const Value.absent(),
               }) => UsuariosCompanion.insert(
                 id: id,
                 nome: nome,
@@ -3037,6 +3271,9 @@ class $$UsuariosTableTableManager
                 foto: foto,
                 consentimentoLgpdEm: consentimentoLgpdEm,
                 versaoPrivacidade: versaoPrivacidade,
+                idNuvem: idNuvem,
+                perfilAtualizadoEm: perfilAtualizadoEm,
+                perfilEnviadoEm: perfilEnviadoEm,
               ),
           withReferenceMapper: (p0) => p0
               .map(

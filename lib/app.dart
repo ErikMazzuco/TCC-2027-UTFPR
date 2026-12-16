@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'dados/conquistas_repositorio.dart';
 import 'dados/contas_repositorio.dart';
 import 'dados/progresso_repositorio.dart';
+import 'dados/sincronizacao_repositorio.dart';
 import 'dominio/conta.dart';
 import 'dominio/privacidade.dart';
 import 'interface/acesso/tela_login.dart';
 import 'interface/inicio/tela_inicio.dart';
 import 'interface/onboarding/tela_onboarding.dart';
 import 'interface/privacidade/tela_consentimento.dart';
+import 'interface/sincronizacao.dart';
 import 'interface/splash/tela_splash.dart';
 import 'interface/tema.dart';
 
@@ -21,12 +25,16 @@ class App extends StatefulWidget {
     required this.contas,
     required this.conquistas,
     required this.progresso,
+    this.sincronizacao,
     this.duracaoMinimaSplash = Duration.zero,
   });
 
   final ContasRepositorio contas;
   final ConquistasRepositorio conquistas;
   final ProgressoRepositorio progresso;
+
+  /// Conta online (#45). Nula nos testes que não tratam da nuvem.
+  final SincronizacaoRepositorio? sincronizacao;
 
   /// Tempo mínimo de exibição da Splash Screen para transição suave após a
   /// Launch Screen nativa.
@@ -44,6 +52,40 @@ class _AppState extends State<App> {
   /// Preenche o login depois de sair, para a pessoa só digitar a senha.
   String? _ultimoEmail;
 
+  /// Muda quando chegam dados da nuvem, para o Início recarregar.
+  int _versaoDosDados = 0;
+
+  late final AppLifecycleListener _ciclo = AppLifecycleListener(
+    onResume: _sincronizar,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _ciclo;
+    widget.sincronizacao?.dadosRecebidos.addListener(_aoReceberDaNuvem);
+  }
+
+  @override
+  void dispose() {
+    widget.sincronizacao?.dadosRecebidos.removeListener(_aoReceberDaNuvem);
+    _ciclo.dispose();
+    super.dispose();
+  }
+
+  void _sincronizar() {
+    if (_conta != null) unawaited(widget.sincronizacao?.sincronizar());
+  }
+
+  Future<void> _aoReceberDaNuvem() async {
+    final conta = await widget.contas.contaAtual();
+    if (!mounted || conta == null || conta.id != _conta?.id) return;
+    setState(() {
+      _conta = conta;
+      _versaoDosDados++;
+    });
+  }
+
   Future<void> _abrir() async {
     final atraso = widget.duracaoMinimaSplash > Duration.zero
         ? Future<void>.delayed(widget.duracaoMinimaSplash)
@@ -55,6 +97,7 @@ class _AppState extends State<App> {
     ).wait;
     _conta = conta;
     _onboardingConcluido = onboarding || conta != null;
+    _sincronizar();
   }
 
   Future<void> _concluirOnboarding() async {
@@ -86,7 +129,7 @@ class _AppState extends State<App> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    final app = MaterialApp(
       title: nomeDoApp,
       debugShowCheckedModeBanner: false,
       theme: criarTema(),
@@ -113,6 +156,7 @@ class _AppState extends State<App> {
           }
           if (conta != null) {
             return TelaInicio(
+              key: ValueKey(_versaoDosDados),
               conta: conta,
               contas: widget.contas,
               conquistas: widget.conquistas,
@@ -128,14 +172,21 @@ class _AppState extends State<App> {
           return TelaLogin(
             contas: widget.contas,
             emailInicial: _ultimoEmail,
-            aoEntrar: (conta) => setState(() {
-              _conta = conta;
-              _onboardingConcluido = true;
-            }),
+            aoEntrar: (conta) {
+              setState(() {
+                _conta = conta;
+                _onboardingConcluido = true;
+              });
+              _sincronizar();
+            },
           );
         },
       ),
     );
+    final sincronizacao = widget.sincronizacao;
+    return sincronizacao == null
+        ? app
+        : EscopoSincronizacao(sincronizacao: sincronizacao, child: app);
   }
 }
 

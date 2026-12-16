@@ -78,9 +78,9 @@ class _TelaConsentimentoState extends State<TelaConsentimento> {
       builder: (context) => AlertDialog(
         title: const Text('Excluir conta e dados?'),
         content: const Text(
-          'Esta ação é definitiva e remove deste aparelho sua conta, foto, '
-          'redes sociais, lições concluídas, resultados de quizzes e troféus. '
-          'Não é possível desfazer.',
+          'Esta ação é definitiva e remove deste aparelho e da conta online '
+          'sua conta, foto, redes sociais, lições concluídas, resultados de '
+          'quizzes e troféus. Não é possível desfazer.',
         ),
         actions: [
           TextButton(
@@ -126,7 +126,7 @@ class _TelaConsentimentoState extends State<TelaConsentimento> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Ele explica quais dados o FitTrilha guarda neste aparelho e como '
+            'Ele explica quais dados o FitTrilha guarda, onde ficam e como '
             'você pode exportá-los ou excluí-los. Sua conta e seu progresso '
             'continuam como estão.',
             style: textos.bodyMedium?.copyWith(height: 1.4),
@@ -160,7 +160,7 @@ class _TelaConsentimentoState extends State<TelaConsentimento> {
                       padding: const EdgeInsets.only(top: 10, right: 8),
                       child: Text(
                         'Li e concordo com o Aviso de Privacidade (LGPD) para '
-                        'armazenamento local dos meus dados neste aparelho.',
+                        'o tratamento dos meus dados.',
                         style: textos.bodyMedium?.copyWith(height: 1.35),
                       ),
                     ),

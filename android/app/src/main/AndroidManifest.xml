@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Conta online (Supabase, #44): sem esta permissão o APK de release
+         não acessa a rede. O app continua funcionando sem conexão. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="FitTrilha"
         android:name="${applicationName}"

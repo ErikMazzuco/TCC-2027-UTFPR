@@ -14,5 +14,10 @@ if exist "%PERFIL_CHROME%\lockfile" (
   exit /b 1
 )
 
+rem Endereco e chave do Supabase ficam no .env, fora do Git (veja .env.exemplo).
+rem Sem ele, o app roda so com o banco do aparelho.
+set "CONFIG_NUVEM="
+if exist "%~dp0.env" set "CONFIG_NUVEM=--dart-define-from-file=.env"
+
 set "CHROME_EXECUTABLE=%~dp0ferramentas\chrome_permanente.cmd"
-flutter run -d chrome %*
+flutter run -d chrome %CONFIG_NUVEM% %*

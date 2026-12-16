@@ -39,10 +39,25 @@ jobs:
           flutter analyze
           flutter test
 
+      - name: Configurar a conta online
+        # Endereço e chave pública do Supabase vêm dos segredos do
+        # repositório (nunca do código). Sem eles, o app sai só com o banco do
+        # aparelho.
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_CHAVE_PUBLICA: ${{ secrets.SUPABASE_CHAVE_PUBLICA }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_CHAVE_PUBLICA" ]; then
+            echo "::warning::Sem os segredos do Supabase: app sem conta online."
+          fi
+          printf 'SUPABASE_URL=%s\nSUPABASE_CHAVE_PUBLICA=%s\n' \
+            "$SUPABASE_URL" "$SUPABASE_CHAVE_PUBLICA" > .env
+
       - name: Gerar o site
         # O Pages serve o site em /TCC-2027-UTFPR/, não na raiz do domínio.
         run: >-
           flutter build web --release --no-web-resources-cdn
+          --dart-define-from-file=.env
           --base-href "/${{ github.event.repository.name }}/"
 
       - name: Gerar o service worker (app instalado abre sem internet, #40)

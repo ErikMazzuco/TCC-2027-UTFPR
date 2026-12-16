@@ -26,6 +26,17 @@ class Usuarios extends Table {
 
   /// Versão do Aviso de Privacidade aceita pela pessoa.
   TextColumn get versaoPrivacidade => text().nullable()();
+
+  /// Usuário da conta online (Supabase). Nulo em conta só deste aparelho.
+  TextColumn get idNuvem => text().nullable().unique()();
+
+  /// Última edição do perfil (nome, foto, redes ou consentimento). Na junção
+  /// com a nuvem vale a mais recente. Nulo: nunca editado depois de criado.
+  DateTimeColumn get perfilAtualizadoEm => dateTime().nullable()();
+
+  /// Valor de [perfilAtualizadoEm] já enviado à nuvem. Diferente dele: falta
+  /// enviar.
+  DateTimeColumn get perfilEnviadoEm => dateTime().nullable()();
 }
 
 @DataClassName('LinhaRede')
@@ -117,7 +128,7 @@ class Banco extends _$Banco {
   Banco([QueryExecutor? conexao]) : super(conexao ?? _abrir());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -137,6 +148,16 @@ class Banco extends _$Banco {
         await migrador.createTable(configuracoesApp);
         await migrador.addColumn(usuarios, usuarios.consentimentoLgpdEm);
         await migrador.addColumn(usuarios, usuarios.versaoPrivacidade);
+      }
+      // Versão 6: conta online (Supabase) e controle do envio do perfil.
+      if (de < 6) {
+        // addColumn não aceita UNIQUE no SQLite: o índice vem à parte.
+        await customStatement('ALTER TABLE usuarios ADD COLUMN id_nuvem TEXT');
+        await customStatement(
+          'CREATE UNIQUE INDEX usuarios_id_nuvem ON usuarios (id_nuvem)',
+        );
+        await migrador.addColumn(usuarios, usuarios.perfilAtualizadoEm);
+        await migrador.addColumn(usuarios, usuarios.perfilEnviadoEm);
       }
     },
     // O SQLite só respeita as chaves estrangeiras se isto estiver ligado.
