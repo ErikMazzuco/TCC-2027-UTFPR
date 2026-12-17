@@ -34,9 +34,19 @@ fi
 instalar "Instalação limpa da nova" novo.apk || falhou=1
 instalar "Atualizar por cima com a mesma chave" -r novo.apk || falhou=1
 
+mkdir -p capturas
+capturar() { # nome do arquivo
+  adb shell screencap -p "/sdcard/$1.png" && adb pull "/sdcard/$1.png" "capturas/$1.png" >/dev/null
+}
+
 echo "::group::Abrir o app"
+# Abertura a frio: a primeira captura pega a abertura do sistema (Android 12+).
+adb shell am force-stop "$pacote"
 adb shell monkey -p "$pacote" -c android.intent.category.LAUNCHER 1
+sleep 0.4
+capturar 1-abertura-sistema
 sleep 15
+capturar 2-app-aberto
 pid=$(adb shell pidof "$pacote" | tr -d '\r')
 adb logcat -d -s AndroidRuntime:E flutter:* | tail -n 40
 echo "::endgroup::"
@@ -46,5 +56,12 @@ else
   echo "RESULTADO Abrir o app: FALHOU (o processo não está rodando)"
   falhou=1
 fi
+
+# Ícone na grade de apps (ícone adaptável recortado pelo launcher).
+adb shell input keyevent KEYCODE_HOME
+sleep 2
+adb shell input swipe 540 1800 540 400 300
+sleep 2
+capturar 3-grade-de-apps
 
 exit $falhou

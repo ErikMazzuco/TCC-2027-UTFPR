@@ -10,6 +10,20 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ---
 
+## [0.5.1] — 2026-12-17
+
+Instala por cima da v0.5.0, sem desinstalar nem perder os dados. Só o APK muda; o site e o iPhone continuam iguais.
+
+### Corrigido
+
+- **Ícone e abertura no Android (#55):**
+  - O ícone virou um ícone adaptável: fundo no degradê verde e o desenho dentro da área segura. O Android recorta no formato do aparelho (redondo, cantos arredondados), como os outros apps, em vez de encolher o quadrado num fundo branco.
+  - Ícone monocromático para o tema de ícones do Android 13 ou mais novo.
+  - A abertura do sistema no Android 12 ou mais novo ficou verde (`#0B6E4F`) com o desenho do ícone, emendando com a tela de abertura do app, sem a tela branca. Vale no modo claro e no escuro.
+  - O teste de instalação no emulador agora guarda capturas da abertura, do app aberto e do ícone na grade de apps.
+
+---
+
 ## [0.5.0] — 2026-12-17
 
 Instala por cima da v0.4.0 e da v0.4.1, sem desinstalar nem perder os dados.

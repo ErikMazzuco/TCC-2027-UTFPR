@@ -3,7 +3,8 @@
 # Pela aba Actions (Run workflow), informando a tag. Confere:
 # - instalação limpa e abertura do app;
 # - atualização por cima com a mesma chave (a próxima versão vai fazer isso);
-# - se informada uma versão anterior, o que acontece ao atualizar dela.
+# - se informada uma versão anterior, o que acontece ao atualizar dela;
+# - capturas da abertura, do app aberto e do ícone na grade de apps (#55).
 name: Testar instalação do APK
 
 on:
@@ -53,3 +54,11 @@ jobs:
           target: google_apis
           disable-animations: true
           script: bash ferramentas/testar_instalacao_apk.sh
+
+      - name: Guardar as capturas de tela
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: capturas-${{ inputs.versao }}
+          path: capturas/
+          if-no-files-found: warn
