@@ -8,6 +8,12 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ## [Não publicado]
 
+---
+
+## [0.5.0] — 2026-12-17
+
+Instala por cima da v0.4.0 e da v0.4.1, sem desinstalar nem perder os dados.
+
 ### Adicionado
 - Módulo 2, "Grupos musculares": quatro lições (três tipos de músculo, como os músculos movem o corpo, músculos do tronco, braços e pernas) e um quiz de cinco perguntas com explicação em cada resposta, adaptados de Betts et al., *Anatomy and Physiology 2e* (OpenStax, 2022), com a seção da fonte em cada lição e pergunta. O conteúdo ainda precisa ser validado pelo orientador (#21, #22, #23).
 - O módulo 2 abre com a aprovação no quiz do módulo 1: antes disso, a placa, os detalhes e a trilha mostram o que falta. Depois, o "Próximo passo" do Início e a trilha passam para o módulo 2 (#24).
