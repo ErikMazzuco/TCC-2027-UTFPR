@@ -8,6 +8,10 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ## [Não publicado]
 
+### Alterado
+- Perfil mais limpo: as redes sociais aparecem só como ícones no cabeçalho, abaixo do e-mail, e a lista com nomes e links saiu; o nome de cada rede fica na dica e no leitor de tela (#51).
+- O cartão de nível no Perfil ficou mais compacto, sem o título "Seu progresso", e os troféus viraram um botão com ícone e contagem (#51).
+
 ### Corrigido
 - No iPhone, pelo navegador ou pelo app na Tela de Início, voltar arrastando da borda não mostra mais a tela toda verde: o app deixou de criar entradas no histórico do navegador só no iOS, e o gesto fica com o próprio app, que volta uma tela. Nos outros sistemas, o botão "voltar" do navegador continua voltando uma tela (#50).
 

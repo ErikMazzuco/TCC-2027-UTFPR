@@ -153,7 +153,10 @@ class CorpoPerfil extends StatelessWidget {
     return SingleChildScrollView(
       child: Column(
         children: [
-          _Cabecalho(conta: conta),
+          _Cabecalho(
+            conta: conta,
+            aoAbrirRede: (link) => _abrirLink(context, link),
+          ),
           // Material (e não uma cor simples) para o toque dos itens aparecer.
           Material(
             color: Cores.fundo,
@@ -170,9 +173,7 @@ class CorpoPerfil extends StatelessWidget {
                     32 + margemDaBarra(context),
                   ),
                   child: _Sobre(
-                    redes: conta.redes,
                     resumo: resumoProgresso,
-                    aoAbrir: (link) => _abrirLink(context, link),
                     aoEditar: () => _editar(context),
                     aoAbrirTrofeus: aoAbrirTrofeus,
                     aoAbrirPrivacidade: () => _abrirPrivacidade(context),
@@ -351,7 +352,7 @@ class _TelaPerfilState extends State<TelaPerfil>
         child: SingleChildScrollView(
           child: Column(
             children: [
-              _Cabecalho(conta: _conta),
+              _Cabecalho(conta: _conta, aoAbrirRede: _abrirLink),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: TabBar(
@@ -370,9 +371,7 @@ class _TelaPerfilState extends State<TelaPerfil>
                     listenable: _abas,
                     builder: (_, _) => switch (AbaPerfil.values[_abas.index]) {
                       AbaPerfil.sobre => _Sobre(
-                        redes: _conta.redes,
                         resumo: widget.resumoProgresso,
-                        aoAbrir: _abrirLink,
                         aoEditar: _editar,
                         aoAbrirPrivacidade: _abrirPrivacidade,
                         aoReverOnboarding: _reverOnboarding,
@@ -424,9 +423,10 @@ class _TelaPerfilState extends State<TelaPerfil>
 
 /// Topo verde que termina na borda arredondada do painel claro.
 class _Cabecalho extends StatelessWidget {
-  const _Cabecalho({required this.conta});
+  const _Cabecalho({required this.conta, required this.aoAbrirRede});
 
   final Conta conta;
+  final ValueChanged<String> aoAbrirRede;
 
   @override
   Widget build(BuildContext context) {
@@ -461,6 +461,10 @@ class _Cabecalho extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: textos.bodyLarge?.copyWith(color: Colors.white),
                 ),
+                if (conta.redes.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  _IconesDasRedes(redes: conta.redes, aoAbrir: aoAbrirRede),
+                ],
               ],
             ),
           ),
@@ -477,11 +481,122 @@ class _Cabecalho extends StatelessWidget {
   }
 }
 
+/// Só o ícone de cada rede cadastrada, na ordem fixa das redes. O nome vai
+/// na dica (ao segurar ou passar o mouse) e no leitor de tela.
+class _IconesDasRedes extends StatelessWidget {
+  const _IconesDasRedes({required this.redes, required this.aoAbrir});
+
+  final Map<RedeSocial, String> redes;
+  final ValueChanged<String> aoAbrir;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 12,
+      runSpacing: 8,
+      children: [
+        for (final rede in RedeSocial.values)
+          if (redes[rede] case final link?)
+            Tooltip(
+              message: rede.nome,
+              excludeFromSemantics: true,
+              child: Semantics(
+                button: true,
+                label: 'Abrir ${rede.nome}',
+                excludeSemantics: true,
+                child: Material(
+                  color: Colors.white.withValues(alpha: 0.14),
+                  shape: CircleBorder(
+                    side: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.28),
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => aoAbrir(link),
+                    child: SizedBox.square(
+                      // Área de toque de 44 px, mesmo com o ícone pequeno.
+                      dimension: 44,
+                      child: Center(
+                        child: IconeRede(rede, cor: Colors.white, tamanho: 18),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+/// Troféus no cartão de nível: só o ícone e a contagem, em formato de botão.
+class _BotaoTrofeus extends StatelessWidget {
+  const _BotaoTrofeus({
+    required this.conquistados,
+    required this.total,
+    required this.aoTocar,
+  });
+
+  final int conquistados;
+  final int total;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'Ver troféus',
+      excludeFromSemantics: true,
+      child: Semantics(
+        button: true,
+        label: 'Ver troféus: $conquistados de $total conquistados',
+        excludeSemantics: true,
+        child: Material(
+          color: Cores.trofeuSuave,
+          shape: const StadiumBorder(side: BorderSide(color: Cores.trofeu)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: aoTocar,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.emoji_events,
+                      size: 20,
+                      color: Cores.trofeuEscuro,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '$conquistados/$total',
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: Cores.tinta,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right,
+                      size: 18,
+                      color: Cores.trofeuEscuro,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Sobre extends StatelessWidget {
   const _Sobre({
-    required this.redes,
     required this.resumo,
-    required this.aoAbrir,
     required this.aoEditar,
     required this.aoAbrirPrivacidade,
     required this.aoReverOnboarding,
@@ -490,9 +605,7 @@ class _Sobre extends StatelessWidget {
     this.aoAbrirPainel,
   });
 
-  final Map<RedeSocial, String> redes;
   final ResumoProgresso? resumo;
-  final ValueChanged<String> aoAbrir;
   final VoidCallback aoEditar;
   final VoidCallback aoAbrirPrivacidade;
   final VoidCallback aoReverOnboarding;
@@ -510,48 +623,45 @@ class _Sobre extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (resumo case final dados?) ...[
-          Text(
-            'Seu progresso',
-            style: textos.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 8),
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
             decoration: BoxDecoration(
               color: Cores.cartao,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: Cores.bordaSuave),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Text(
-                  'Nível ${dados.nivel.numero} · ${dados.nivel.titulo}',
-                  style: textos.titleSmall?.copyWith(
-                    color: Cores.verde,
-                    fontWeight: FontWeight.w800,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Nível ${dados.nivel.numero} · ${dados.nivel.titulo}',
+                        style: textos.titleSmall?.copyWith(
+                          color: Cores.verde,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${dados.pontos} pts · ${dados.licoesConcluidas}/'
+                        '${dados.totalLicoesDisponiveis} lições · '
+                        '${dados.quizzesAprovados}/'
+                        '${dados.totalQuizzesDisponiveis} quiz',
+                        style: textos.bodySmall?.copyWith(
+                          color: Cores.tintaSuave,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  '${dados.licoesConcluidas} de ${dados.totalLicoesDisponiveis} '
-                  'lições · ${dados.quizzesAprovados} de '
-                  '${dados.totalQuizzesDisponiveis} quiz · '
-                  '${dados.pontos} pontos de aprendizagem',
-                  style: textos.bodyMedium?.copyWith(color: Cores.tintaSuave),
-                ),
-                if (aoAbrirTrofeus != null) ...[
-                  const SizedBox(height: 8),
-                  TextButton.icon(
-                    onPressed: aoAbrirTrofeus,
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    icon: const Icon(Icons.emoji_events_outlined, size: 18),
-                    label: Text(
-                      'Ver troféus (${dados.trofeusConquistados}/${dados.totalTrofeus})',
-                    ),
+                if (aoAbrirTrofeus case final abrir?) ...[
+                  const SizedBox(width: 12),
+                  _BotaoTrofeus(
+                    conquistados: dados.trofeusConquistados,
+                    total: dados.totalTrofeus,
+                    aoTocar: abrir,
                   ),
                 ],
               ],
@@ -559,37 +669,6 @@ class _Sobre extends StatelessWidget {
           ),
           const SizedBox(height: 24),
         ],
-        Text(
-          'Redes sociais',
-          style: textos.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 8),
-        if (redes.isEmpty) ...[
-          Text(
-            'Você ainda não colocou nenhuma rede.',
-            style: textos.bodyLarge?.copyWith(color: Cores.tintaSuave),
-          ),
-          const SizedBox(height: 16),
-          OutlinedButton(
-            onPressed: aoEditar,
-            child: const Text('Adicionar redes'),
-          ),
-        ],
-        for (final rede in RedeSocial.values)
-          if (redes[rede] case final link?)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: IconeRede(rede),
-              title: Text(rede.nome),
-              subtitle: Text(
-                link.replaceFirst(RegExp(r'^https?://(www\.)?'), ''),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              trailing: const Icon(Icons.open_in_new, size: 18),
-              onTap: () => aoAbrir(link),
-            ),
-        const SizedBox(height: 24),
         Text(
           'Privacidade e aplicativo',
           style: textos.titleMedium?.copyWith(fontWeight: FontWeight.w700),

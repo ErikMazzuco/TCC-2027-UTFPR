@@ -5,14 +5,21 @@ import '../../dominio/rede_social.dart';
 import '../tema.dart';
 
 class IconeRede extends StatelessWidget {
-  const IconeRede(this.rede, {super.key});
+  const IconeRede(
+    this.rede, {
+    super.key,
+    this.cor = Cores.verde,
+    this.tamanho = 20,
+  });
 
   final RedeSocial rede;
+  final Color cor;
+  final double tamanho;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox.square(
-      dimension: 24,
+      dimension: tamanho + 4,
       child: Center(
         child: FaIcon(
           switch (rede) {
@@ -22,8 +29,8 @@ class IconeRede extends StatelessWidget {
             RedeSocial.github => FontAwesomeIcons.github,
             RedeSocial.site => FontAwesomeIcons.globe,
           },
-          size: 20,
-          color: Cores.verde,
+          size: tamanho,
+          color: cor,
         ),
       ),
     );

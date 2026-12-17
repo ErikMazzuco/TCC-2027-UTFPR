@@ -99,6 +99,12 @@ Future<void> criarAna(
   await tocar(tester, find.widgetWithText(FilledButton, 'Criar conta'));
 }
 
+/// O find.byTooltip do flutter_test procura o Tooltip do pacote material do
+/// Flutter; o app usa o do material_ui.
+Finder dica(String mensagem) => find.byWidgetPredicate(
+  (widget) => widget is Tooltip && widget.message == mensagem,
+);
+
 Future<void> irParaTrilha(WidgetTester tester) async {
   await tester.tap(aba('Trilha'));
   await tester.pumpAndSettle();
@@ -243,29 +249,30 @@ void main() {
     },
   );
 
-  testWidgets('criar conta aponta campos inválidos e exige consentimento LGPD', (
-    tester,
-  ) async {
-    await abrirCriarConta(tester);
-    await tester.enterText(campo('E-mail'), 'ana');
-    await tester.enterText(campo('Senha'), 'curta');
-    await tocar(tester, find.widgetWithText(FilledButton, 'Criar conta'));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'criar conta aponta campos inválidos e exige consentimento LGPD',
+    (tester) async {
+      await abrirCriarConta(tester);
+      await tester.enterText(campo('E-mail'), 'ana');
+      await tester.enterText(campo('Senha'), 'curta');
+      await tocar(tester, find.widgetWithText(FilledButton, 'Criar conta'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Digite seu nome'), findsOneWidget);
-    expect(find.textContaining('Confira o e-mail'), findsOneWidget);
-    expect(find.text('Use pelo menos 8 caracteres'), findsOneWidget);
-    expect(find.text('As senhas não são iguais'), findsOneWidget);
-    expect(
-      find.textContaining('Aceite o Aviso de Privacidade (LGPD)'),
-      findsOneWidget,
-    );
+      expect(find.text('Digite seu nome'), findsOneWidget);
+      expect(find.textContaining('Confira o e-mail'), findsOneWidget);
+      expect(find.text('Use pelo menos 8 caracteres'), findsOneWidget);
+      expect(find.text('As senhas não são iguais'), findsOneWidget);
+      expect(
+        find.textContaining('Aceite o Aviso de Privacidade (LGPD)'),
+        findsOneWidget,
+      );
 
-    // Permite ler o Aviso de Privacidade completo antes de aceitar.
-    await tocar(tester, find.text('Ler Aviso de Privacidade'));
-    await esperar(tester, find.text('Aviso de Privacidade'));
-    expect(find.textContaining('Lei nº 13.709/2018'), findsOneWidget);
-  });
+      // Permite ler o Aviso de Privacidade completo antes de aceitar.
+      await tocar(tester, find.text('Ler Aviso de Privacidade'));
+      await esperar(tester, find.text('Aviso de Privacidade'));
+      expect(find.textContaining('Lei nº 13.709/2018'), findsOneWidget);
+    },
+  );
 
   testWidgets('sair, errar a senha e entrar de novo', (tester) async {
     await criarAna(tester);
@@ -291,27 +298,28 @@ void main() {
     await esperar(tester, find.text('Olá, Ana!'));
   });
 
-  testWidgets('módulo 1 abre detalhes com aviso educativo e módulo 2 bloqueado', (
-    tester,
-  ) async {
-    await criarAna(tester);
-    await esperar(tester, find.text('Olá, Ana!'));
+  testWidgets(
+    'módulo 1 abre detalhes com aviso educativo e módulo 2 bloqueado',
+    (tester) async {
+      await criarAna(tester);
+      await esperar(tester, find.text('Olá, Ana!'));
 
-    await tocar(tester, find.text('Grupos musculares'));
-    await tester.pumpAndSettle();
-    expect(find.text('Objetivo'), findsNothing);
+      await tocar(tester, find.text('Grupos musculares'));
+      await tester.pumpAndSettle();
+      expect(find.text('Objetivo'), findsNothing);
 
-    await tocar(tester, find.text('Módulo 1'));
-    await tester.pumpAndSettle();
-    expect(find.text('Objetivo'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(DetalhesModulo),
-        matching: find.textContaining('Não substitui a orientação'),
-      ),
-      findsOneWidget,
-    );
-  });
+      await tocar(tester, find.text('Módulo 1'));
+      await tester.pumpAndSettle();
+      expect(find.text('Objetivo'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(DetalhesModulo),
+          matching: find.textContaining('Não substitui a orientação'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('telas de acesso cabem em celular pequeno', (tester) async {
     tester.view.physicalSize = const Size(320, 480);
@@ -328,7 +336,9 @@ void main() {
     await criarAna(tester);
     await esperar(tester, find.text('Olá, Ana!'));
     await irParaPerfil(tester);
-    await tocar(tester, find.text('Adicionar redes'));
+    // Sem redes, o cabeçalho não mostra ícone nenhum.
+    expect(find.bySemanticsLabel(RegExp('^Abrir ')), findsNothing);
+    await tocar(tester, dica('Editar perfil'));
     await tester.pumpAndSettle();
 
     await tester.enterText(campo('Nome'), 'Bia Souza');
@@ -340,7 +350,10 @@ void main() {
     await tester.enterText(campo('GitHub'), 'github.com/bia');
     await tocar(tester, find.text('Salvar'));
     await esperar(tester, find.text('Bia Souza'));
-    expect(find.text('github.com/bia'), findsOneWidget);
+    // A rede aparece só como ícone no cabeçalho, com o nome na dica.
+    expect(dica('GitHub'), findsOneWidget);
+    expect(find.bySemanticsLabel('Abrir GitHub'), findsOneWidget);
+    expect(find.text('github.com/bia'), findsNothing);
 
     await irParaInicio(tester);
     expect(find.text('Olá, Bia!'), findsOneWidget);
@@ -492,55 +505,56 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('concluir uma lição libera a próxima, exibe síntese e fica salvo', (
-    tester,
-  ) async {
-    await criarAna(tester);
-    await esperar(tester, find.text('Olá, Ana!'));
-    await irParaTrilha(tester);
-    await esperar(tester, find.text('Comece aqui'));
+  testWidgets(
+    'concluir uma lição libera a próxima, exibe síntese e fica salvo',
+    (tester) async {
+      await criarAna(tester);
+      await esperar(tester, find.text('Olá, Ana!'));
+      await irParaTrilha(tester);
+      await esperar(tester, find.text('Comece aqui'));
 
-    await tocar(tester, find.text('Onde ela acontece'));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Conclua "O que é atividade física" para abrir esta lição.'),
-      findsOneWidget,
-    );
+      await tocar(tester, find.text('Onde ela acontece'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Conclua "O que é atividade física" para abrir esta lição.'),
+        findsOneWidget,
+      );
 
-    await tocar(tester, find.text('O que é atividade física'));
-    await tester.pumpAndSettle();
-    expect(find.text('Objetivo desta lição'), findsOneWidget);
-    expect(find.text('Corpo em movimento'), findsOneWidget);
-    expect(find.text('1/3'), findsOneWidget);
+      await tocar(tester, find.text('O que é atividade física'));
+      await tester.pumpAndSettle();
+      expect(find.text('Objetivo desta lição'), findsOneWidget);
+      expect(find.text('Corpo em movimento'), findsOneWidget);
+      expect(find.text('1/3'), findsOneWidget);
 
-    await tester.tap(find.text('Continuar'));
-    await tester.pumpAndSettle();
-    // Na página 2, tentar fechar pede confirmação (prevenção de erros).
-    await tester.tap(find.byTooltip('Fechar lição'));
-    await tester.pumpAndSettle();
-    expect(find.text('Sair da lição?'), findsOneWidget);
-    await tester.tap(find.text('Continuar lendo'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Continuar'));
+      await tester.pumpAndSettle();
+      // Na página 2, tentar fechar pede confirmação (prevenção de erros).
+      await tester.tap(find.byTooltip('Fechar lição'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sair da lição?'), findsOneWidget);
+      await tester.tap(find.text('Continuar lendo'));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Continuar'));
-    await tester.pumpAndSettle();
-    expect(find.text('Para lembrar'), findsOneWidget);
-    await tester.tap(find.text('Concluir lição'));
+      await tester.tap(find.text('Continuar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Para lembrar'), findsOneWidget);
+      await tester.tap(find.text('Concluir lição'));
 
-    await esperar(tester, find.text('1 de 5 lições concluídas'));
-    expect(find.text('Concluída'), findsOneWidget);
-    expect(find.text('Continue aqui'), findsOneWidget);
+      await esperar(tester, find.text('1 de 5 lições concluídas'));
+      expect(find.text('Concluída'), findsOneWidget);
+      expect(find.text('Continue aqui'), findsOneWidget);
 
-    await tocar(tester, find.text('Onde ela acontece'));
-    await tester.pumpAndSettle();
-    expect(find.text('No tempo livre'), findsOneWidget);
-    await tester.tap(find.byTooltip('Fechar lição'));
-    await tester.pumpAndSettle();
-    expect(find.text('1 de 5 lições concluídas'), findsOneWidget);
+      await tocar(tester, find.text('Onde ela acontece'));
+      await tester.pumpAndSettle();
+      expect(find.text('No tempo livre'), findsOneWidget);
+      await tester.tap(find.byTooltip('Fechar lição'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 de 5 lições concluídas'), findsOneWidget);
 
-    await abrir(tester);
-    await esperar(tester, find.text('1 de 5 lições concluídas'));
-  });
+      await abrir(tester);
+      await esperar(tester, find.text('1 de 5 lições concluídas'));
+    },
+  );
 
   testWidgets(
     'terminar lições libera quiz com feedback explicativo, troféus e persistência',
