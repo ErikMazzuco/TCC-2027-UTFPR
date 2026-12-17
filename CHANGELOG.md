@@ -8,6 +8,12 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ## [Não publicado]
 
+---
+
+## [0.6.0] — 2026-12-17
+
+Instala por cima da v0.5.1, sem desinstalar nem perder os dados.
+
 ### Adicionado
 
 - **Tema escuro (#56):**
