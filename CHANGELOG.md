@@ -9,6 +9,8 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 ## [Não publicado]
 
 ### Alterado
+- Início mais claro: o nível foi para o topo, ao lado da foto do perfil, e ao toque mostra os detalhes (pontos, quanto falta, lições, quiz e troféus); o bloco grande de nível saiu (#52).
+- O cartão "Próximo passo" ficou com uma ação só, e os módulos ganharam a seção "Sua trilha", separada por uma linha, com explicação curta e atalho "Ver trilha" (#52).
 - Perfil mais limpo: as redes sociais aparecem só como ícones no cabeçalho, abaixo do e-mail, e a lista com nomes e links saiu; o nome de cada rede fica na dica e no leitor de tela (#51).
 - O cartão de nível no Perfil ficou mais compacto, sem o título "Seu progresso", e os troféus viraram um botão com ícone e contagem (#51).
 

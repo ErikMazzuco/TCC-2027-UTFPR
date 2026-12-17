@@ -23,6 +23,7 @@ import 'aba_dashboard.dart';
 import 'aba_trilha.dart';
 import 'barra_navegacao.dart';
 import 'detalhes_modulo.dart';
+import 'painel_progresso.dart';
 
 /// Destinos principais previstos no projeto da solução (Seção 3.2.4 do TCC).
 enum AbaPrincipal { inicio, trilha, trofeus, perfil }
@@ -342,6 +343,14 @@ class _TelaInicioState extends State<TelaInicio> {
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
+          // O nível fica no topo, junto do perfil, e o Início fica com o
+          // foco no próximo passo.
+          if (_resumo case final resumo?)
+            SeloNivel(
+              resumo: resumo,
+              aoAbrirTrofeus: () => _irParaAba(AbaPrincipal.trofeus),
+            ),
+          const SizedBox(width: 4),
           IconButton(
             tooltip: 'Perfil',
             onPressed: () => _irParaAba(AbaPrincipal.perfil),
@@ -455,7 +464,6 @@ class _TelaInicioState extends State<TelaInicio> {
         concluidas: concluidas,
         resultadosQuiz: _resultadosQuiz,
         aoAbrirTrilha: () => _irParaAba(AbaPrincipal.trilha),
-        aoAbrirTrofeus: () => _irParaAba(AbaPrincipal.trofeus),
         aoAbrirModulo: _abrirModulo,
         aoAbrirLicao: _abrirLicao,
         aoAbrirQuiz: _abrirQuiz,

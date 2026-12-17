@@ -232,7 +232,7 @@ void main() {
       expect(find.text('Lança em breve'), findsOneWidget);
 
       // Entra na trilha pelo botão do Dashboard e volta pelo botão Voltar.
-      await tocar(tester, find.text('Ver trilha completa'));
+      await tocar(tester, find.text('Ver trilha'));
       await esperar(tester, find.text('Comece aqui'));
       await tester.tap(find.byTooltip('Voltar ao início'));
       await esperar(tester, find.text('Olá, Ana!'));

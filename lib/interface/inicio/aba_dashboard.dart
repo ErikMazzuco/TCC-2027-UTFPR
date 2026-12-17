@@ -8,7 +8,6 @@ import '../../dominio/progresso.dart';
 import '../../dominio/quiz.dart';
 import '../tema.dart';
 import 'cartao_modulo.dart';
-import 'painel_progresso.dart';
 
 /// Página inicial (Dashboard) separada da trilha detalhada, dando visão geral
 /// do progresso individual e ponto de partida/retorno claro (Seção 3.2.4 do
@@ -21,7 +20,6 @@ class AbaDashboard extends StatelessWidget {
     required this.concluidas,
     required this.resultadosQuiz,
     required this.aoAbrirTrilha,
-    required this.aoAbrirTrofeus,
     required this.aoAbrirModulo,
     required this.aoAbrirLicao,
     required this.aoAbrirQuiz,
@@ -33,7 +31,6 @@ class AbaDashboard extends StatelessWidget {
   final Set<String> concluidas;
   final Map<String, ResultadoQuiz> resultadosQuiz;
   final VoidCallback aoAbrirTrilha;
-  final VoidCallback aoAbrirTrofeus;
   final ValueChanged<Modulo> aoAbrirModulo;
   final ValueChanged<Licao> aoAbrirLicao;
   final void Function(Modulo modulo, QuizModulo quiz) aoAbrirQuiz;
@@ -71,13 +68,6 @@ class AbaDashboard extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                'Acompanhe sua evolução e escolha por onde continuar.',
-                style: textos.bodyMedium?.copyWith(color: Cores.tintaSuave),
-              ),
-              const SizedBox(height: 16),
-              PainelProgresso(resumo: resumo, aoAbrirTrofeus: aoAbrirTrofeus),
               const SizedBox(height: 16),
               _CartaoContinuar(
                 resumo: resumo,
@@ -103,16 +93,19 @@ class AbaDashboard extends StatelessWidget {
                     aoAbrirTrilha();
                   }
                 },
-                aoAbrirTrilha: aoAbrirTrilha,
               ),
-              const SizedBox(height: 24),
-              Text(
-                'Módulos da trilha',
-                style: textos.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+              const SizedBox(height: 28),
+              const Divider(height: 1, color: Cores.bordaSuave),
+              const SizedBox(height: 20),
+              _CabecalhoDaSecao(
+                titulo: 'Sua trilha',
+                descricao:
+                    'Os módulos se abrem conforme você avança. Toque em um '
+                    'para ver o objetivo e as lições.',
+                acao: 'Ver trilha',
+                aoTocarAcao: aoAbrirTrilha,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 14),
               for (final modulo in trilhaInicial) ...[
                 CartaoModulo(
                   modulo: modulo,
@@ -148,13 +141,11 @@ class _CartaoContinuar extends StatelessWidget {
     required this.resumo,
     required this.rotuloAcaoPrincipal,
     required this.aoAcaoPrincipal,
-    required this.aoAbrirTrilha,
   });
 
   final ResumoProgresso resumo;
   final String rotuloAcaoPrincipal;
   final VoidCallback aoAcaoPrincipal;
-  final VoidCallback aoAbrirTrilha;
 
   @override
   Widget build(BuildContext context) {
@@ -198,13 +189,64 @@ class _CartaoContinuar extends StatelessWidget {
             onPressed: aoAcaoPrincipal,
             child: Text(rotuloAcaoPrincipal),
           ),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: aoAbrirTrilha,
-            child: const Text('Ver trilha completa'),
-          ),
         ],
       ),
+    );
+  }
+}
+
+/// Título de uma seção do Início, com uma linha de explicação e um atalho.
+class _CabecalhoDaSecao extends StatelessWidget {
+  const _CabecalhoDaSecao({
+    required this.titulo,
+    required this.descricao,
+    required this.acao,
+    required this.aoTocarAcao,
+  });
+
+  final String titulo;
+  final String descricao;
+  final String acao;
+  final VoidCallback aoTocarAcao;
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  titulo,
+                  style: textos.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: aoTocarAcao,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(acao),
+                  const SizedBox(width: 2),
+                  const Icon(Icons.chevron_right, size: 18),
+                ],
+              ),
+            ),
+          ],
+        ),
+        Text(
+          descricao,
+          style: textos.bodyMedium?.copyWith(color: Cores.tintaSuave),
+        ),
+      ],
     );
   }
 }
