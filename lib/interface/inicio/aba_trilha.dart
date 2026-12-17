@@ -9,6 +9,17 @@ import 'caminho_licoes.dart';
 import 'cartao_modulo.dart';
 
 /// Aba dedicada à trilha interativa de módulos, lições e quizzes.
+/// Número do módulo cujo quiz falta aprovar para [modulo] abrir, ou nulo.
+int? bloqueioDoModulo(
+  Modulo modulo,
+  Map<String, ResultadoQuiz> resultadosQuiz,
+) {
+  if (!modulo.disponivel || trilhaInicial.liberado(modulo, resultadosQuiz)) {
+    return null;
+  }
+  return trilhaInicial.anteriorA(modulo)?.numero;
+}
+
 class AbaTrilha extends StatelessWidget {
   const AbaTrilha({
     super.key,
@@ -35,6 +46,10 @@ class AbaTrilha extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A trilha rola até a parada da vez, que fica no módulo em que a pessoa
+    // está; só ele recebe a chave.
+    final daVez = trilhaInicial.moduloDaVez(concluidas, resultadosQuiz);
+
     return SingleChildScrollView(
       controller: controladorRolagem,
       padding: EdgeInsets.fromLTRB(24, 12, 24, 40 + margemDaBarra(context)),
@@ -51,6 +66,7 @@ class AbaTrilha extends StatelessWidget {
                   resultadoQuiz: modulo.quiz == null
                       ? null
                       : resultadosQuiz[modulo.quiz!.id],
+                  bloqueadoPeloModulo: _bloqueadoPor(modulo),
                   aoTocar: modulo.disponivel
                       ? () => aoAbrirModulo(modulo)
                       : null,
@@ -62,7 +78,13 @@ class AbaTrilha extends StatelessWidget {
                     resultadoQuiz: modulo.quiz == null
                         ? null
                         : resultadosQuiz[modulo.quiz!.id],
-                    chaveAtual: chaveAtual,
+                    chaveAtual: modulo == daVez ? chaveAtual : null,
+                    motivoBloqueio: switch (_bloqueadoPor(modulo)) {
+                      final anterior? =>
+                        'Seja aprovado no quiz do módulo $anterior para abrir '
+                            'este módulo.',
+                      null => null,
+                    },
                     aoAbrir: aoAbrirLicao,
                     aoAbrirQuiz: (quiz) => aoAbrirQuiz(modulo, quiz),
                     aoAbrirDesafio: (desafio) =>
@@ -83,4 +105,6 @@ class AbaTrilha extends StatelessWidget {
       ),
     );
   }
+
+  int? _bloqueadoPor(Modulo modulo) => bloqueioDoModulo(modulo, resultadosQuiz);
 }

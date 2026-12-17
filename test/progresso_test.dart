@@ -200,7 +200,13 @@ void main() {
     );
     expect(completo.nivel, NivelAprendizagem.baseConsolidada);
     expect(completo.pontos, 170);
-    expect(completo.pontosFaltantesProximoNivel, 0);
+    // O módulo 2 trouxe os níveis 5 e 6.
+    expect(completo.pontosFaltantesProximoNivel, 60);
+    // O troféu aposentado não conta.
+    expect(completo.trofeusConquistados, Conquista.visiveis.length);
+    expect(completo.totalTrofeus, 16);
+    // Aprovado no quiz do 1, o próximo passo já é o módulo 2.
+    expect(completo.proximoPasso, 'Próxima lição: Três tipos de músculo');
   });
 
   test('atualizar da versão 2 mantém a conta e aceita progresso', () async {

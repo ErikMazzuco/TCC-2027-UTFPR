@@ -95,6 +95,56 @@ class Modulo {
 
 enum SituacaoLicao { concluida, atual, bloqueada }
 
+/// Regras que dependem da ordem dos módulos na trilha.
+extension TrilhaDeModulos on List<Modulo> {
+  /// Um módulo abre quando a pessoa é aprovada no quiz do módulo anterior
+  /// (critério de desbloqueio da Seção 2.3 do TCC, #24). O primeiro já
+  /// começa aberto, e um módulo "em breve" nunca abre.
+  bool liberado(Modulo modulo, Map<String, ResultadoQuiz> resultados) {
+    if (!modulo.disponivel) return false;
+    final posicao = indexOf(modulo);
+    if (posicao <= 0) return true;
+    final quizAnterior = this[posicao - 1].quiz;
+    return quizAnterior == null ||
+        (resultados[quizAnterior.id]?.aprovado ?? false);
+  }
+
+  /// Módulo anterior, para explicar o que falta para abrir [modulo].
+  Modulo? anteriorA(Modulo modulo) {
+    final posicao = indexOf(modulo);
+    return posicao > 0 ? this[posicao - 1] : null;
+  }
+
+  /// O módulo em que a pessoa está: o primeiro liberado com algo por fazer
+  /// (lição, desafio ou quiz), ou o último liberado se tudo estiver feito.
+  Modulo moduloDaVez(
+    Set<String> concluidas,
+    Map<String, ResultadoQuiz> resultados,
+  ) {
+    Modulo? ultimoLiberado;
+    for (final modulo in this) {
+      if (!liberado(modulo, resultados)) continue;
+      ultimoLiberado = modulo;
+      if (modulo.temPendencia(concluidas, resultados[modulo.quiz?.id])) {
+        return modulo;
+      }
+    }
+    return ultimoLiberado ?? first;
+  }
+}
+
+extension on Modulo {
+  /// Como no próximo passo do resumo: o desafio é opcional, então depois da
+  /// aprovação no quiz o módulo não prende mais a pessoa.
+  bool temPendencia(Set<String> concluidas, ResultadoQuiz? resultado) {
+    if (licaoAtual(concluidas) != null) return true;
+    if (quiz == null) {
+      return desafio != null && !concluidas.contains(desafio!.id);
+    }
+    return !(resultado?.aprovado ?? false);
+  }
+}
+
 class Licao {
   const Licao({
     required this.id,

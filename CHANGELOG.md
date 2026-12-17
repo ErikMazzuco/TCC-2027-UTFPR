@@ -8,7 +8,13 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ## [Não publicado]
 
+### Adicionado
+- Módulo 2, "Grupos musculares": quatro lições (três tipos de músculo, como os músculos movem o corpo, músculos do tronco, braços e pernas) e um quiz de cinco perguntas com explicação em cada resposta, adaptados de Betts et al., *Anatomy and Physiology 2e* (OpenStax, 2022), com a seção da fonte em cada lição e pergunta. O conteúdo ainda precisa ser validado pelo orientador (#21, #22, #23).
+- O módulo 2 abre com a aprovação no quiz do módulo 1: antes disso, a placa, os detalhes e a trilha mostram o que falta. Depois, o "Próximo passo" do Início e a trilha passam para o módulo 2 (#24).
+- Níveis 5 ("Corpo em foco", 230 pts) e 6 ("Movimento consciente", 300 pts), para os pontos do módulo 2 (#22).
+
 ### Alterado
+- Troféus em fileiras de quatro, uma por tipo: chegada aos módulos, quizzes respondidos, módulos concluídos e jogos (com três troféus secretos para os próximos jogos). Cada troféu é só a bola com o ícone, dourada quando ganho; ao tocar, aparecem a missão e a data. "Na ponta da língua" saiu da grade, mas continua salvo para quem ganhou (#54).
 - Início mais claro: o nível foi para o topo, ao lado da foto do perfil, e ao toque mostra os detalhes (pontos, quanto falta, lições, quiz e troféus); o bloco grande de nível saiu (#52).
 - O cartão "Próximo passo" ficou com uma ação só, e os módulos ganharam a seção "Sua trilha", separada por uma linha, com explicação curta e atalho "Ver trilha" (#52).
 - Perfil mais limpo: as redes sociais aparecem só como ícones no cabeçalho, abaixo do e-mail, e a lista com nomes e links saiu; o nome de cada rede fica na dica e no leitor de tela (#51).

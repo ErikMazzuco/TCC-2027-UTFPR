@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../dominio/conquista.dart';
 import '../tema.dart';
 
+/// Troféus em fileiras de quatro, uma por tipo. Cada troféu é só a bola com o
+/// ícone (dourada quando ganho, cinza quando não); o toque mostra a missão e
+/// quando ela foi cumprida.
 class AbaTrofeus extends StatelessWidget {
   const AbaTrofeus({super.key, required this.obtidas});
 
@@ -11,113 +14,269 @@ class AbaTrofeus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
-    final total = Conquista.values.length;
+    final total = Conquista.visiveis.length;
+    final ganhos = Conquista.visiveis.where(obtidas.containsKey).length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          '${obtidas.length} de $total conquistados',
+          '$ganhos de $total conquistados',
           style: textos.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         LinearProgressIndicator(
-          value: total == 0 ? 0.0 : obtidas.length / total,
+          value: total == 0 ? 0.0 : ganhos / total,
           minHeight: 8,
           borderRadius: BorderRadius.circular(4),
           color: Cores.trofeu,
           backgroundColor: Cores.bloqueado,
-          semanticsLabel: '${obtidas.length} de $total troféus conquistados',
+          semanticsLabel: '$ganhos de $total troféus conquistados',
         ),
-        const SizedBox(height: 12),
-        for (final conquista in Conquista.values)
-          _Trofeu(conquista: conquista, obtidaEm: obtidas[conquista]),
+        const SizedBox(height: 8),
+        Text(
+          'Toque em um troféu para ver a missão.',
+          style: textos.bodySmall?.copyWith(color: Cores.tintaSuave),
+        ),
+        for (final categoria in CategoriaConquista.values) ...[
+          const SizedBox(height: 24),
+          Semantics(
+            header: true,
+            child: Text(
+              categoria.titulo,
+              style: textos.labelLarge?.copyWith(
+                color: Cores.tintaSuave,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              for (final conquista in Conquista.daCategoria(categoria))
+                Expanded(
+                  child: Center(
+                    child: BolaTrofeu(
+                      conquista: conquista,
+                      obtidaEm: obtidas[conquista],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ],
     );
   }
 }
 
-class _Trofeu extends StatelessWidget {
-  const _Trofeu({required this.conquista, required this.obtidaEm});
+/// Bola do troféu, em relevo como os botões da trilha.
+class BolaTrofeu extends StatelessWidget {
+  const BolaTrofeu({
+    super.key,
+    required this.conquista,
+    required this.obtidaEm,
+    this.tamanho = 64,
+  });
 
   final Conquista conquista;
   final DateTime? obtidaEm;
+  final double tamanho;
 
-  String get _situacao => switch (obtidaEm) {
-    final data? =>
-      'Conquistado em ${data.day.toString().padLeft(2, '0')}/'
-          '${data.month.toString().padLeft(2, '0')}/${data.year}',
-    null => 'Disponível na trilha',
-  };
+  bool get _ganho => obtidaEm != null;
 
   @override
   Widget build(BuildContext context) {
-    final textos = Theme.of(context).textTheme;
-    final ganho = obtidaEm != null;
+    final ganho = _ganho;
+    final numero = _numero(conquista);
 
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Mesmo botão em relevo dos módulos da trilha.
-            Container(
-              width: 60,
-              height: 60,
-              margin: const EdgeInsets.only(bottom: 4),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: ganho ? Cores.trofeu : Cores.bloqueado,
-                boxShadow: [
-                  BoxShadow(
-                    color: ganho ? Cores.trofeuEscuro : Cores.bloqueadoEscuro,
-                    offset: const Offset(0, 4),
+    return Semantics(
+      button: true,
+      label:
+          '${conquista.titulo}, '
+          '${ganho ? 'conquistado' : 'ainda não conquistado'}',
+      hint: 'Ver a missão',
+      excludeSemantics: true,
+      child: Tooltip(
+        message: conquista.titulo,
+        excludeFromSemantics: true,
+        child: Padding(
+          // Espaço para o relevo de baixo não encostar na fileira seguinte.
+          padding: const EdgeInsets.only(bottom: 4),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: ganho ? Cores.trofeuEscuro : Cores.bloqueadoEscuro,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Material(
+              color: ganho ? Cores.trofeu : Cores.bloqueado,
+              shape: const CircleBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => _mostrarMissao(context),
+                child: SizedBox.square(
+                  dimension: tamanho,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Icon(
+                        iconeDoTrofeu(conquista),
+                        size: tamanho * 0.44,
+                        color: ganho ? Cores.tinta : Cores.tintaSuave,
+                      ),
+                      if (numero != null)
+                        Positioned(
+                          right: tamanho * 0.14,
+                          bottom: tamanho * 0.12,
+                          child: _SeloNumero(numero, ganho: ganho),
+                        ),
+                    ],
                   ),
-                ],
-              ),
-              child: Icon(
-                switch (conquista) {
-                  Conquista.pontoDePartida => Icons.flag,
-                  Conquista.primeiraResposta => Icons.chat_bubble,
-                  Conquista.naPontaDaLingua => Icons.star,
-                  Conquista.baseFormada => Icons.emoji_events,
-                  Conquista.conexoesCertas => Icons.extension,
-                },
-                size: 28,
-                color: ganho ? Cores.tinta : Cores.tintaSuave,
+                ),
               ),
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    conquista.titulo,
-                    style: textos.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: ganho ? Cores.tinta : Cores.tintaSuave,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _mostrarMissao(BuildContext context) {
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: Cores.cartao,
+      builder: (contexto) {
+        final textos = Theme.of(contexto).textTheme;
+        final data = obtidaEm;
+
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ExcludeSemantics(
+                  child: IgnorePointer(
+                    child: BolaTrofeu(
+                      conquista: conquista,
+                      obtidaEm: obtidaEm,
+                      tamanho: 80,
                     ),
                   ),
-                  Text(
-                    conquista.comoGanhar,
-                    style: textos.bodyMedium?.copyWith(color: Cores.tintaSuave),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  conquista.titulo,
+                  textAlign: TextAlign.center,
+                  style: textos.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _situacao,
-                    style: textos.labelMedium?.copyWith(
-                      color: ganho ? Cores.verde : Cores.tintaSuave,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  conquista.categoria?.titulo ?? '',
+                  textAlign: TextAlign.center,
+                  style: textos.labelMedium?.copyWith(color: Cores.tintaSuave),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  conquista.secreta ? 'Missão secreta' : 'Missão',
+                  style: textos.labelLarge?.copyWith(
+                    color: Cores.verde,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  conquista.comoGanhar,
+                  textAlign: TextAlign.center,
+                  style: textos.bodyLarge,
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: data != null ? Cores.trofeuSuave : Cores.fundo,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    data != null
+                        ? 'Conquistado em ${_dataCurta(data)}'
+                        : 'Ainda não conquistado',
+                    style: textos.labelLarge?.copyWith(
+                      color: data != null ? Cores.tinta : Cores.tintaSuave,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
+        );
+      },
+    );
+  }
+
+  /// Número que diferencia os troféus de uma mesma fileira.
+  static String? _numero(Conquista conquista) => switch (conquista.categoria) {
+    CategoriaConquista.chegada ||
+    CategoriaConquista.modulos => '${conquista.modulo}',
+    CategoriaConquista.quizzes => '${conquista.quizzes}',
+    CategoriaConquista.jogos || null => null,
+  };
+
+  static String _dataCurta(DateTime data) =>
+      '${data.day.toString().padLeft(2, '0')}/'
+      '${data.month.toString().padLeft(2, '0')}/${data.year}';
+}
+
+class _SeloNumero extends StatelessWidget {
+  const _SeloNumero(this.texto, {required this.ganho});
+
+  final String texto;
+  final bool ganho;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minWidth: 18),
+      height: 18,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: ganho ? Cores.tinta : Cores.tintaSuave,
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Text(
+        texto,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          height: 1,
         ),
       ),
     );
   }
 }
+
+/// Ícone de cada troféu: o mesmo dentro de uma fileira, com o número no selo.
+IconData iconeDoTrofeu(Conquista conquista) => switch (conquista) {
+  Conquista.conexoesCertas => Icons.extension,
+  _ when conquista.secreta => Icons.question_mark,
+  _ => switch (conquista.categoria) {
+    CategoriaConquista.chegada => Icons.flag,
+    CategoriaConquista.quizzes => Icons.chat_bubble,
+    CategoriaConquista.modulos => Icons.emoji_events,
+    CategoriaConquista.jogos || null => Icons.star,
+  },
+};

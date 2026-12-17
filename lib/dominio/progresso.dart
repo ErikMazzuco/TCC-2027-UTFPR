@@ -31,6 +31,18 @@ enum NivelAprendizagem {
     'Base consolidada',
     150,
     'Fundamentos dominados com aprovação no quiz.',
+  ),
+  corpoEmFoco(
+    5,
+    'Corpo em foco',
+    230,
+    'Reconhecendo os músculos que movem o corpo.',
+  ),
+  movimentoConsciente(
+    6,
+    'Movimento consciente',
+    300,
+    'Fundamentos e grupos musculares compreendidos.',
   );
 
   const NivelAprendizagem(
@@ -180,13 +192,17 @@ class ResumoProgresso {
       totalQuizzesDisponiveis: totalQuizzes,
       desafiosConcluidos: desafiosFeitos,
       totalDesafiosDisponiveis: totalDesafios,
-      trofeusConquistados: conquistas.length,
-      totalTrofeus: Conquista.values.length,
+      // Troféus aposentados ficam no banco, mas não contam.
+      trofeusConquistados: conquistas.keys
+          .where(Conquista.visiveis.contains)
+          .length,
+      totalTrofeus: Conquista.visiveis.length,
       pontos: pontos,
       nivel: NivelAprendizagem.paraPontos(pontos),
       proximoPasso:
           proximoPasso ??
-          'Módulo 1 concluído! Você pode revisar lições ou refazer o quiz.',
+          'Trilha em dia! Revise lições ou refaça os quizzes enquanto o '
+              'próximo módulo não chega.',
     );
   }
 }

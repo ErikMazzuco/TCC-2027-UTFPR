@@ -26,7 +26,12 @@ class CaminhoLicoes extends StatelessWidget {
     this.aoAbrirQuiz,
     this.aoAbrirDesafio,
     this.chaveAtual,
+    this.motivoBloqueio,
   });
+
+  /// Quando o módulo ainda não abriu: todas as paradas ficam bloqueadas e o
+  /// toque explica o que falta.
+  final String? motivoBloqueio;
 
   final Modulo modulo;
   final Set<String> concluidas;
@@ -48,7 +53,7 @@ class CaminhoLicoes extends StatelessWidget {
     final quiz = modulo.quiz;
     final situacaoQuiz = modulo.situacaoQuiz(concluidas, resultadoQuiz);
 
-    final paradas = <_Parada>[
+    final paradasDoModulo = <_Parada>[
       for (final (i, licao) in modulo.licoes.indexed)
         _Parada(
           icone: iconeDaLicao(licao.id),
@@ -112,14 +117,34 @@ class CaminhoLicoes extends StatelessWidget {
       ),
     ];
 
+    final bloqueio = motivoBloqueio;
+    final paradas = bloqueio == null
+        ? paradasDoModulo
+        : [
+            for (final parada in paradasDoModulo)
+              _Parada(
+                icone: parada.icone,
+                titulo: parada.titulo,
+                situacao: SituacaoLicao.bloqueada,
+                detalhe: null,
+                aoTocar: () => aoTocarBloqueada(bloqueio),
+              ),
+          ];
+
     // A parada da vez é a primeira ainda não concluída: ganha o anel e a
     // chave para a trilha rolar até ela. O caminho fica verde até ela, e o
     // trecho depois da última só fica verde com tudo concluído.
     final daVez = paradas.indexWhere(
       (p) => p.situacao != SituacaoLicao.concluida,
     );
-    final percorrido = daVez == -1 ? paradas.length + 1 : daVez + 1;
-    assert(atual == null || daVez == modulo.licoes.indexOf(atual));
+    final percorrido = bloqueio != null
+        ? 0
+        : (daVez == -1 ? paradas.length + 1 : daVez + 1);
+    assert(
+      bloqueio != null ||
+          atual == null ||
+          daVez == modulo.licoes.indexOf(atual),
+    );
 
     // Cresce com a letra do aparelho, para títulos e legendas longas caberem.
     final passo = max(144.0, MediaQuery.textScalerOf(context).scale(140));
@@ -167,7 +192,7 @@ class CaminhoLicoes extends StatelessWidget {
                   parada.posicionada(
                     aDireita: i.isOdd,
                     daVez: i == daVez && parada.situacao == SituacaoLicao.atual,
-                    chave: i == daVez ? chaveAtual : null,
+                    chave: i == daVez && bloqueio == null ? chaveAtual : null,
                   ),
                 ),
             ],

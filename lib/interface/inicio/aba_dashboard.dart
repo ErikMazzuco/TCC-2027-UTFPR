@@ -7,6 +7,7 @@ import '../../dominio/modulo.dart';
 import '../../dominio/progresso.dart';
 import '../../dominio/quiz.dart';
 import '../tema.dart';
+import 'aba_trilha.dart' show bloqueioDoModulo;
 import 'cartao_modulo.dart';
 
 /// Página inicial (Dashboard) separada da trilha detalhada, dando visão geral
@@ -39,7 +40,12 @@ class AbaDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
-    final moduloPrincipal = trilhaInicial.first;
+    // O próximo passo vem do módulo em que a pessoa está (o 2 só depois da
+    // aprovação no quiz do 1).
+    final moduloPrincipal = trilhaInicial.moduloDaVez(
+      concluidas,
+      resultadosQuiz,
+    );
     final proximaLicao = moduloPrincipal.licaoAtual(concluidas);
     final quiz = moduloPrincipal.quiz;
     final resultadoQuiz = quiz == null ? null : resultadosQuiz[quiz.id];
@@ -113,6 +119,7 @@ class AbaDashboard extends StatelessWidget {
                   resultadoQuiz: modulo.quiz == null
                       ? null
                       : resultadosQuiz[modulo.quiz!.id],
+                  bloqueadoPeloModulo: bloqueioDoModulo(modulo, resultadosQuiz),
                   aoTocar: modulo.disponivel
                       ? () => aoAbrirModulo(modulo)
                       : null,

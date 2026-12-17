@@ -230,7 +230,10 @@ void main() {
       expect(find.text('Nível 1'), findsOneWidget);
       expect(find.text('Módulo 1'), findsOneWidget);
       expect(find.text('Módulo 2'), findsOneWidget);
-      expect(find.text('Lança em breve'), findsOneWidget);
+      expect(
+        find.text('Abre com a aprovação no quiz do módulo 1'),
+        findsOneWidget,
+      );
 
       // Entra na trilha pelo botão do Dashboard e volta pelo botão Voltar.
       await tocar(tester, find.text('Ver trilha'));
@@ -242,7 +245,7 @@ void main() {
       await irParaTrilha(tester);
       expect(find.text('Comece aqui'), findsOneWidget);
       await irParaTrofeus(tester);
-      expect(find.text('0 de 5 conquistados'), findsOneWidget);
+      expect(find.text('0 de 16 conquistados'), findsOneWidget);
       await irParaPerfil(tester);
       expect(find.text('Ana Lima'), findsOneWidget);
       await irParaInicio(tester);
@@ -305,9 +308,17 @@ void main() {
       await criarAna(tester);
       await esperar(tester, find.text('Olá, Ana!'));
 
+      // O módulo 2 abre os detalhes, mas avisa que espera o quiz do 1, e
+      // não dá o troféu de chegada.
       await tocar(tester, find.text('Grupos musculares'));
       await tester.pumpAndSettle();
-      expect(find.text('Objetivo'), findsNothing);
+      expect(
+        find.textContaining('Este módulo abre quando você for aprovado'),
+        findsOneWidget,
+      );
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Troféu conquistado'), findsNothing);
 
       await tocar(tester, find.text('Módulo 1'));
       await tester.pumpAndSettle();
@@ -432,7 +443,7 @@ void main() {
     await criarAna(tester);
     await esperar(tester, find.text('Olá, Ana!'));
     await irParaTrofeus(tester);
-    await esperar(tester, find.text('0 de 5 conquistados'));
+    await esperar(tester, find.text('0 de 16 conquistados'));
     await irParaInicio(tester);
 
     await tocar(tester, find.text('Módulo 1'));
@@ -441,8 +452,15 @@ void main() {
     final aviso = find.text('Troféu conquistado: Ponto de partida');
     await esperar(tester, aviso);
     await tester.tap(find.text('Ver'));
-    await esperar(tester, find.text('1 de 5 conquistados'));
+    await esperar(tester, find.text('1 de 16 conquistados'));
+    // Só a bola aparece; a missão e a data vêm ao tocar nela.
+    expect(find.textContaining('Conquistado em'), findsNothing);
+    await tocar(tester, dica('Ponto de partida'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('Conquistado em'), findsOneWidget);
+    expect(find.text('Missão'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
     expect(aviso, findsNothing);
 
     await irParaInicio(tester);
@@ -521,7 +539,7 @@ void main() {
     await criarAna(tester);
     await esperar(tester, find.text('Olá, Ana!'));
     await irParaTrofeus(tester);
-    await esperar(tester, find.text('0 de 5 conquistados'));
+    await esperar(tester, find.text('0 de 16 conquistados'));
     await irParaPerfil(tester);
     await tester.tap(find.byTooltip('Editar perfil'));
     await tester.pumpAndSettle();
@@ -589,7 +607,7 @@ void main() {
       await esperar(tester, find.text('Comece aqui'));
 
       // Quiz fica bloqueado antes de concluir todas as lições.
-      await tocar(tester, find.text('Quiz do módulo'));
+      await tocar(tester, find.text('Quiz do módulo').first);
       await esperar(
         tester,
         find.text('Conclua todas as lições do módulo para liberar o quiz.'),
@@ -599,7 +617,7 @@ void main() {
       expect(find.text('Concluída'), findsNWidgets(5));
       expect(find.text('Responder agora'), findsOneWidget);
 
-      await tocar(tester, find.text('Quiz do módulo'));
+      await tocar(tester, find.text('Quiz do módulo').first);
       await tester.pumpAndSettle();
 
       // Primeira tentativa: erra a primeira (4/5 -> aprovado com revisão).
@@ -625,9 +643,10 @@ void main() {
       await tester.tap(find.byTooltip('Voltar ao início'));
       await esperar(tester, find.text('Nível 4'));
 
-      // Todos os 4 troféus conquistados e salvos na aba Troféus.
+      // Chegada ao módulo 1, primeiro quiz e módulo 1 concluído, salvos na
+      // aba Troféus.
       await irParaTrofeus(tester);
-      await esperar(tester, find.text('4 de 5 conquistados'));
+      await esperar(tester, find.text('3 de 16 conquistados'));
 
       // Reabrir o app abre no Início (não fica preso na trilha) preservando tudo.
       await abrir(tester);
@@ -652,7 +671,7 @@ void main() {
       await irParaTrilha(tester);
       await esperar(tester, find.text('Comece aqui'));
       await concluirTodasLicoesModulo1(tester);
-      await tocar(tester, find.text('Quiz do módulo'));
+      await tocar(tester, find.text('Quiz do módulo').first);
       await tester.pumpAndSettle();
       await responderQuizModulo1(tester);
       await esperar(tester, find.text('Excelente domínio!'));

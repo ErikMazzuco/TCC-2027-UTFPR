@@ -6,6 +6,10 @@ const _guia =
     'Guia de Atividade Física para a População Brasileira '
     '(Ministério da Saúde, 2021)';
 
+/// Fonte do Módulo 2: o Guia não trata de grupos musculares (#21). Livro
+/// universitário aberto (CC BY-NC-SA 4.0), citado por seção.
+const _openstax = 'Betts et al., Anatomy and Physiology 2e (OpenStax, 2022)';
+
 /// Aviso educativo obrigatório segundo o escopo do TCC (Seções 2.4 e 3.2.3).
 const avisoEducativoTcc =
     'Conteúdo introdutório com finalidade educativa, baseado em referências '
@@ -547,6 +551,280 @@ const trilhaInicial = <Modulo>[
     numero: 2,
     titulo: 'Grupos musculares',
     objetivo: 'Identificar os principais grupos musculares do corpo.',
-    status: StatusModulo.emBreve,
+    status: StatusModulo.disponivel,
+    licoes: [
+      Licao(
+        id: 'm2-tipos-de-musculo',
+        titulo: 'Três tipos de músculo',
+        objetivo:
+            'Diferenciar os músculos esquelético, cardíaco e liso pelo lugar '
+            'onde estão e por quem comanda cada um.',
+        pontoChave:
+            'O corpo tem três tipos de músculo: o esquelético, que move o '
+            'corpo quando você decide; o cardíaco, do coração; e o liso, das '
+            'paredes das artérias e dos órgãos internos.',
+        fonte: '$_openstax, seção 10.1.',
+        paginas: [
+          PaginaLicao(
+            'O que você comanda',
+            'O músculo esquelético trabalha com os ossos para mover o corpo. '
+                'Ele depende do comando do sistema nervoso: contrai quando '
+                'você decide andar, pegar um copo ou sorrir.',
+          ),
+          PaginaLicao(
+            'O que trabalha sozinho',
+            'O músculo cardíaco forma o coração e bate sem você precisar '
+                'pensar. O músculo liso fica nas paredes das artérias e dos '
+                'órgãos internos. Os dois também respondem a hormônios e a '
+                'estímulos do próprio corpo.',
+          ),
+          PaginaLicao(
+            'O foco deste módulo',
+            'Neste módulo, "grupos musculares" são conjuntos de músculos '
+                'esqueléticos que trabalham juntos para mover uma parte do '
+                'corpo, como os braços, as pernas ou o tronco.',
+          ),
+        ],
+      ),
+      Licao(
+        id: 'm2-como-movem',
+        titulo: 'Como os músculos movem o corpo',
+        objetivo:
+            'Explicar como os músculos esqueléticos trabalham em pares para '
+            'produzir e controlar os movimentos.',
+        pontoChave:
+            'Os músculos esqueléticos movem os ossos por meio dos tendões e '
+            'trabalham em pares: o agonista faz o movimento e o antagonista '
+            'faz a ação oposta.',
+        fonte: '$_openstax, seções 10.2, 11.1 e 11.5.',
+        paginas: [
+          PaginaLicao(
+            'Músculo, tendão e osso',
+            'Ao contrair, o músculo esquelético encurta e puxa o osso em que '
+                'está preso. Essa ligação entre o músculo e o osso é feita '
+                'pelo tendão.',
+          ),
+          PaginaLicao(
+            'Quem faz o movimento',
+            'O músculo principal de um movimento se chama agonista. Ao dobrar '
+                'o cotovelo, por exemplo, o agonista é o bíceps braquial, na '
+                'frente do braço.',
+          ),
+          PaginaLicao(
+            'Quem faz o contrário',
+            'O antagonista tem a ação oposta à do agonista. O tríceps '
+                'braquial, atrás do braço, estende o cotovelo: é o '
+                'antagonista do bíceps. Juntos, eles controlam o movimento.',
+          ),
+        ],
+      ),
+      Licao(
+        id: 'm2-tronco',
+        titulo: 'Os músculos do tronco',
+        objetivo:
+            'Reconhecer os principais músculos do tronco e a função de cada '
+            'um na postura, no movimento e na respiração.',
+        pontoChave:
+            'No tronco, o reto do abdome flexiona a coluna, o eretor da '
+            'espinha a estende e mantém a postura, e o diafragma é o músculo '
+            'principal da respiração.',
+        fonte: '$_openstax, seções 11.3 e 11.4.',
+        paginas: [
+          PaginaLicao(
+            'Na frente: o abdome',
+            'O reto do abdome vai das costelas até o quadril, na frente da '
+                'barriga. Ele flexiona a coluna, como quando você se senta a '
+                'partir da posição deitada.',
+          ),
+          PaginaLicao(
+            'Atrás: as costas',
+            'O eretor da espinha acompanha a coluna, nas costas. Ele é o '
+                'principal músculo que estende a coluna e ajuda a manter o '
+                'corpo ereto.',
+          ),
+          PaginaLicao(
+            'Por dentro: a respiração',
+            'O diafragma separa o peito da barriga. Contraindo e relaxando, '
+                'ele é o músculo principal da respiração: faz o ar entrar e '
+                'sair dos pulmões.',
+          ),
+        ],
+      ),
+      Licao(
+        id: 'm2-membros',
+        titulo: 'Braços e pernas',
+        objetivo:
+            'Relacionar os principais grupos musculares dos braços e das '
+            'pernas aos movimentos que eles produzem no dia a dia.',
+        pontoChave:
+            'Nos braços, o deltoide afasta o braço do corpo e o bíceps e o '
+            'tríceps dobram e estendem o cotovelo. Nas pernas, o quadríceps '
+            'estende o joelho, os isquiotibiais o flexionam, o glúteo máximo '
+            'leva a coxa para trás e a panturrilha ergue o calcanhar.',
+        fonte: '$_openstax, seções 11.5 e 11.6.',
+        paginas: [
+          PaginaLicao(
+            'Ombro e braço',
+            'O deltoide cobre o ombro e é o principal músculo que afasta o '
+                'braço do corpo, como ao levantar o braço para o lado. O '
+                'peitoral maior, no peito, também move o braço.',
+          ),
+          PaginaLicao(
+            'Coxa e quadril',
+            'Na frente da coxa, o quadríceps femoral estende o joelho, como '
+                'ao chutar uma bola. Atrás, os isquiotibiais flexionam o '
+                'joelho. O glúteo máximo, no quadril, leva a coxa para trás.',
+          ),
+          PaginaLicao(
+            'A panturrilha',
+            'Na parte de trás da perna, a panturrilha reúne o gastrocnêmio e '
+                'o sóleo. Eles abaixam a ponta do pé, o que faz o calcanhar '
+                'subir, como ao ficar na ponta dos pés.',
+          ),
+        ],
+      ),
+    ],
+    quiz: QuizModulo(
+      id: 'm2-quiz',
+      titulo: 'Quiz do módulo 2',
+      objetivo:
+          'Verificar o reconhecimento dos tipos de músculo, do trabalho em '
+          'pares e dos principais grupos musculares do tronco e dos membros.',
+      minimoAcertos: 4,
+      perguntas: [
+        PerguntaQuiz(
+          id: 'm2-q1',
+          licaoRelacionadaId: 'm2-tipos-de-musculo',
+          enunciado:
+              'Qual tipo de músculo você controla quando decide mexer o braço?',
+          alternativas: [
+            AlternativaQuiz(
+              'Músculo cardíaco.',
+              feedback:
+                  'O músculo cardíaco forma o coração e bate sem você '
+                  'precisar decidir.',
+            ),
+            AlternativaQuiz('Músculo esquelético.'),
+            AlternativaQuiz(
+              'Músculo liso.',
+              feedback:
+                  'O músculo liso fica nas paredes das artérias e dos órgãos '
+                  'internos e trabalha sem você precisar decidir.',
+            ),
+          ],
+          indiceCorreta: 1,
+          explicacao:
+              'O músculo esquelético depende do comando do sistema nervoso: '
+              'contrai quando você decide se mover.',
+          fonte: '$_openstax, seção 10.1.',
+        ),
+        PerguntaQuiz(
+          id: 'm2-q2',
+          licaoRelacionadaId: 'm2-como-movem',
+          enunciado: 'O que liga o músculo esquelético ao osso?',
+          alternativas: [
+            AlternativaQuiz(
+              'O ligamento.',
+              feedback: 'Quem prende o músculo ao osso é outra estrutura.',
+            ),
+            AlternativaQuiz(
+              'A cartilagem.',
+              feedback: 'Quem prende o músculo ao osso é outra estrutura.',
+            ),
+            AlternativaQuiz('O tendão.'),
+            AlternativaQuiz(
+              'O nervo.',
+              feedback:
+                  'O nervo leva o comando para o músculo, mas não o prende '
+                  'ao osso.',
+            ),
+          ],
+          indiceCorreta: 2,
+          explicacao:
+              'O tendão liga o músculo ao osso: quando o músculo contrai, '
+              'puxa o osso por meio dele.',
+          fonte: '$_openstax, seções 10.2 e 11.1.',
+        ),
+        PerguntaQuiz(
+          id: 'm2-q3',
+          licaoRelacionadaId: 'm2-como-movem',
+          enunciado:
+              'Ao dobrar o cotovelo, o bíceps braquial é o agonista. Qual é o '
+              'papel do tríceps braquial nesse movimento?',
+          alternativas: [
+            AlternativaQuiz(
+              'É outro agonista, que faz a mesma ação do bíceps.',
+              feedback: 'O tríceps faz a ação oposta: estende o cotovelo.',
+            ),
+            AlternativaQuiz(
+              'É o antagonista, com a ação oposta: estender o cotovelo.',
+            ),
+            AlternativaQuiz(
+              'Não participa, porque fica no ombro.',
+              feedback: 'O tríceps fica atrás do braço, não no ombro.',
+            ),
+          ],
+          indiceCorreta: 1,
+          explicacao:
+              'O antagonista tem a ação oposta à do agonista. O tríceps '
+              'estende o cotovelo e, junto com o bíceps, controla o '
+              'movimento.',
+          fonte: '$_openstax, seções 11.1 e 11.5.',
+        ),
+        PerguntaQuiz(
+          id: 'm2-q4',
+          licaoRelacionadaId: 'm2-tronco',
+          enunciado: 'Qual é o músculo principal da respiração?',
+          alternativas: [
+            AlternativaQuiz(
+              'O reto do abdome.',
+              feedback: 'O reto do abdome flexiona a coluna.',
+            ),
+            AlternativaQuiz('O diafragma.'),
+            AlternativaQuiz(
+              'O eretor da espinha.',
+              feedback:
+                  'O eretor da espinha estende a coluna e ajuda na postura.',
+            ),
+            AlternativaQuiz(
+              'O deltoide.',
+              feedback: 'O deltoide fica no ombro e move o braço.',
+            ),
+          ],
+          indiceCorreta: 1,
+          explicacao:
+              'O diafragma separa o peito da barriga. Ao contrair e relaxar, '
+              'faz o ar entrar e sair dos pulmões.',
+          fonte: '$_openstax, seção 11.4.',
+        ),
+        PerguntaQuiz(
+          id: 'm2-q5',
+          licaoRelacionadaId: 'm2-membros',
+          enunciado:
+              'Qual grupo muscular estende o joelho, como ao chutar uma bola?',
+          alternativas: [
+            AlternativaQuiz(
+              'Os isquiotibiais.',
+              feedback: 'Os isquiotibiais, atrás da coxa, flexionam o joelho.',
+            ),
+            AlternativaQuiz(
+              'A panturrilha.',
+              feedback:
+                  'A panturrilha abaixa a ponta do pé e ergue o calcanhar.',
+            ),
+            AlternativaQuiz('O quadríceps femoral.'),
+            AlternativaQuiz(
+              'O glúteo máximo.',
+              feedback: 'O glúteo máximo leva a coxa para trás.',
+            ),
+          ],
+          indiceCorreta: 2,
+          explicacao:
+              'O quadríceps femoral fica na frente da coxa e estende o '
+              'joelho; os isquiotibiais, atrás, fazem o contrário.',
+          fonte: '$_openstax, seção 11.6.',
+        ),
+      ],
+    ),
   ),
 ];

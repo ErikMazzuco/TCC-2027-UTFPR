@@ -91,7 +91,7 @@ void main() {
       for (final nome in nomes) tester.getTopLeft(find.text(nome)).dy,
     ];
     expect(posicoes, [...posicoes]..sort());
-    expect(find.text('Lições 1/5'), findsOneWidget);
+    expect(find.text('Lições 1/9'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'carla');
     await tester.pumpAndSettle();
@@ -104,7 +104,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(trilhaInicial.first.licoes.first.titulo), findsOneWidget);
     expect(find.textContaining('Concluída em'), findsOneWidget);
-    expect(find.text('Ainda não respondido'), findsOneWidget);
+    // Os quizzes dos dois módulos.
+    expect(find.text('Ainda não respondido'), findsNWidgets(2));
   });
 
   testWidgets('sem internet mostra o aviso e deixa tentar de novo', (

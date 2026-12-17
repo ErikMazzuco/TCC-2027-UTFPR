@@ -4,7 +4,8 @@ import '../../dominio/modulo.dart';
 import '../../dominio/quiz.dart';
 import '../tema.dart';
 
-/// Placa do módulo na trilha. Verde quando disponível, cinza quando não.
+/// Placa do módulo na trilha. Verde quando aberto, cinza quando ainda não
+/// foi lançado ou espera a aprovação no quiz do módulo anterior.
 class CartaoModulo extends StatelessWidget {
   const CartaoModulo({
     super.key,
@@ -12,11 +13,16 @@ class CartaoModulo extends StatelessWidget {
     this.concluidas = const {},
     this.resultadoQuiz,
     this.aoTocar,
+    this.bloqueadoPeloModulo,
   });
 
   final Modulo modulo;
   final Set<String> concluidas;
   final ResultadoQuiz? resultadoQuiz;
+
+  /// Número do módulo cujo quiz ainda precisa ser aprovado para este abrir.
+  /// Nulo quando o módulo já está aberto.
+  final int? bloqueadoPeloModulo;
 
   /// Nulo quando o módulo ainda não está disponível.
   final VoidCallback? aoTocar;
@@ -24,7 +30,8 @@ class CartaoModulo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
-    final disponivel = modulo.disponivel;
+    final bloqueadoPor = bloqueadoPeloModulo;
+    final disponivel = modulo.disponivel && bloqueadoPor == null;
     final tinta = disponivel ? Colors.white : Cores.tintaSuave;
     final borda = BorderRadius.circular(22);
     final feitas = modulo.licoesFeitas(concluidas);
@@ -47,8 +54,10 @@ class CartaoModulo extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Semantics(
           button: true,
-          enabled: disponivel,
-          hint: disponivel ? 'Ver objetivo e lista de lições do módulo' : null,
+          enabled: aoTocar != null,
+          hint: aoTocar != null
+              ? 'Ver objetivo e lista de lições do módulo'
+              : null,
           child: InkWell(
             onTap: aoTocar,
             child: Padding(
@@ -134,7 +143,9 @@ class CartaoModulo extends StatelessWidget {
                     ),
                   ] else
                     Text(
-                      'Lança em breve',
+                      bloqueadoPor != null
+                          ? 'Abre com a aprovação no quiz do módulo $bloqueadoPor'
+                          : 'Lança em breve',
                       style: textos.bodyMedium?.copyWith(color: tinta),
                     ),
                 ],

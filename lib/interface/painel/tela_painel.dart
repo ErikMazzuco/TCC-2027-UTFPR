@@ -415,7 +415,7 @@ class TelaAlunoPainel extends StatelessWidget {
               ],
               Text('Troféus', style: titulo),
               const SizedBox(height: 4),
-              for (final conquista in Conquista.values)
+              for (final conquista in Conquista.visiveis)
                 _LinhaDetalhe(
                   feito: aluno.progresso.conquistas.containsKey(conquista),
                   titulo: conquista.titulo,

@@ -209,10 +209,21 @@ class _TelaInicioState extends State<TelaInicio> {
     );
   }
 
-  Future<void> _darPontoDePartida() async {
-    if (await _concederConquista(Conquista.pontoDePartida)) {
-      _comemorarConquistas([Conquista.pontoDePartida]);
+  /// Troféu de chegada: abrir um módulo já liberado ou concluir a primeira
+  /// lição dele.
+  Future<void> _darChegada(Modulo modulo) async {
+    if (!trilhaInicial.liberado(modulo, _resultadosQuiz)) return;
+    final conquista = Conquista.chegadaAo(modulo.numero);
+    if (conquista != null && await _concederConquista(conquista)) {
+      _comemorarConquistas([conquista]);
     }
+  }
+
+  static Modulo? _moduloDaLicao(Licao licao) {
+    for (final modulo in trilhaInicial) {
+      if (modulo.licoes.contains(licao)) return modulo;
+    }
+    return null;
   }
 
   Future<void> _abrirModulo(Modulo modulo) async {
@@ -226,9 +237,11 @@ class _TelaInicioState extends State<TelaInicio> {
         resultadoQuiz: modulo.quiz == null
             ? null
             : _resultadosQuiz[modulo.quiz!.id],
+        liberado: trilhaInicial.liberado(modulo, _resultadosQuiz),
+        moduloAnterior: trilhaInicial.anteriorA(modulo),
       ),
     );
-    if (mounted && modulo.numero == 1) await _darPontoDePartida();
+    if (mounted) await _darChegada(modulo);
   }
 
   Future<void> _abrirLicao(Licao licao) async {
@@ -246,7 +259,7 @@ class _TelaInicioState extends State<TelaInicio> {
       if (!mounted) return;
       setState(() => _concluidas = {...?_concluidas, licao.id});
       if (_abaAtual == AbaPrincipal.trilha) _rolarAteAtual();
-      await _darPontoDePartida();
+      if (_moduloDaLicao(licao) case final modulo?) await _darChegada(modulo);
     } catch (e) {
       debugPrint('$e');
       if (mounted) _avisar('Não foi possível salvar a lição. Tente de novo.');
@@ -275,18 +288,25 @@ class _TelaInicioState extends State<TelaInicio> {
               });
             }
 
-            if (await _concederConquista(Conquista.primeiraResposta)) {
-              conquistasNovas.add(Conquista.primeiraResposta);
-            }
-            if (acertos == quiz.totalPerguntas &&
-                await _concederConquista(Conquista.naPontaDaLingua)) {
-              conquistasNovas.add(Conquista.naPontaDaLingua);
-            }
-            if (modulo.numero == 1 &&
-                modulo.todasLicoesConcluidas(_concluidas ?? const {}) &&
-                resultado.aprovado &&
-                await _concederConquista(Conquista.baseFormada)) {
-              conquistasNovas.add(Conquista.baseFormada);
+            // Conta quizzes de módulos diferentes já respondidos.
+            final respondidos = trilhaInicial
+                .where(
+                  (m) =>
+                      m.quiz != null &&
+                      (m.quiz!.id == quiz.id ||
+                          _resultadosQuiz.containsKey(m.quiz!.id)),
+                )
+                .length;
+            final ganhos = [
+              ...Conquista.porQuizzesRespondidos(respondidos),
+              if (modulo.todasLicoesConcluidas(_concluidas ?? const {}) &&
+                  resultado.aprovado)
+                ?Conquista.conclusaoDo(modulo.numero),
+            ];
+            for (final conquista in ganhos) {
+              if (await _concederConquista(conquista)) {
+                conquistasNovas.add(conquista);
+              }
             }
 
             return resultado;
@@ -315,8 +335,7 @@ class _TelaInicioState extends State<TelaInicio> {
               if (mounted) {
                 setState(() => _concluidas = {...?_concluidas, desafio.id});
               }
-              if (modulo.numero == 1 &&
-                  await _concederConquista(Conquista.conexoesCertas)) {
+              if (await _concederConquista(Conquista.conexoesCertas)) {
                 conquistasNovas.add(Conquista.conexoesCertas);
               }
             } catch (e) {

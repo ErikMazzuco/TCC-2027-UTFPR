@@ -14,11 +14,17 @@ class DetalhesModulo extends StatelessWidget {
     required this.modulo,
     this.concluidas = const {},
     this.resultadoQuiz,
+    this.liberado = true,
+    this.moduloAnterior,
   });
 
   final Modulo modulo;
   final Set<String> concluidas;
   final ResultadoQuiz? resultadoQuiz;
+
+  /// Falso enquanto o quiz do [moduloAnterior] não foi aprovado.
+  final bool liberado;
+  final Modulo? moduloAnterior;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +54,31 @@ class DetalhesModulo extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(modulo.objetivo, style: textos.bodyLarge),
+            if (!liberado && moduloAnterior != null) ...[
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Cores.fundo,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Cores.bordaSuave),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.lock_outline, color: Cores.tintaSuave),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Este módulo abre quando você for aprovado no quiz do '
+                        'módulo ${moduloAnterior!.numero} '
+                        '(${moduloAnterior!.titulo}).',
+                        style: textos.bodyMedium,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             Text(
               'O que você vai ver',
@@ -57,7 +88,9 @@ class DetalhesModulo extends StatelessWidget {
             for (final licao in modulo.licoes) ...[
               Builder(
                 builder: (_) {
-                  final situacao = modulo.situacao(licao, concluidas);
+                  final situacao = liberado
+                      ? modulo.situacao(licao, concluidas)
+                      : SituacaoLicao.bloqueada;
                   final feita = situacao == SituacaoLicao.concluida;
                   final atual = situacao == SituacaoLicao.atual;
                   return ListTile(
