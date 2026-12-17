@@ -8,6 +8,14 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ## [Não publicado]
 
+### Adicionado
+
+- **Tema escuro (#56):**
+  - Por padrão, o app segue o tema claro ou escuro do aparelho. No Perfil, a opção "Tema" escolhe entre Automático, Claro e Escuro, salva no aparelho (banco na versão 7, com migração).
+  - As cores viraram uma paleta com versão clara e escura (`ThemeExtension`), lida pelo tema em vez de constantes fixas, e o app troca de tema sem reiniciar.
+  - No escuro, o verde de destaque e o dourado dos troféus ficam mais claros para manter o contraste do texto (4,5:1 ou mais, conferido por teste). Os preenchimentos da marca (cabeçalhos, botões, cartões dos módulos) seguem no mesmo verde nos dois temas.
+  - Testes da escolha salva, da migração da versão 6, do contraste e da troca pelo Perfil.
+
 ---
 
 ## [0.5.1] — 2026-12-17

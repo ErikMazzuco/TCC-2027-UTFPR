@@ -220,15 +220,15 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Cores.verdeSuave,
+                      color: context.cores.verdeSuave,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.verified_user_outlined,
-                          color: Cores.verde,
+                          color: context.cores.destaque,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -236,7 +236,7 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
                             'Lei Geral de Proteção de Dados (Lei nº 13.709/2018) '
                             '· Versão $versaoAvisoPrivacidade',
                             style: textos.labelLarge?.copyWith(
-                              color: Cores.tinta,
+                              color: context.cores.tinta,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -256,9 +256,9 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Cores.cartao,
+                        color: context.cores.cartao,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Cores.bordaSuave),
+                        border: Border.all(color: context.cores.bordaSuave),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -310,14 +310,14 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
                       secao.titulo,
                       style: textos.titleSmall?.copyWith(
                         fontWeight: FontWeight.w800,
-                        color: Cores.verde,
+                        color: context.cores.destaque,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       secao.conteudo,
                       style: textos.bodyMedium?.copyWith(
-                        color: Cores.tinta,
+                        color: context.cores.tinta,
                         height: 1.5,
                       ),
                     ),
@@ -338,7 +338,7 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
                       'Você pode apagar definitivamente sua conta e todo o '
                       'progresso, neste aparelho e na conta online.',
                       style: textos.bodyMedium?.copyWith(
-                        color: Cores.tintaSuave,
+                        color: context.cores.tintaSuave,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -379,12 +379,12 @@ class _LinhaDado extends StatelessWidget {
         children: [
           Text(
             rotulo,
-            style: textos.labelSmall?.copyWith(color: Cores.tintaSuave),
+            style: textos.labelSmall?.copyWith(color: context.cores.tintaSuave),
           ),
           Text(
             valor,
             style: textos.bodyMedium?.copyWith(
-              color: Cores.tinta,
+              color: context.cores.tinta,
               fontWeight: FontWeight.w600,
             ),
           ),

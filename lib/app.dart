@@ -7,8 +7,10 @@ import 'dados/contas_repositorio.dart';
 import 'dados/progresso_repositorio.dart';
 import 'dados/sincronizacao_repositorio.dart';
 import 'dominio/conta.dart';
+import 'dominio/preferencia_tema.dart';
 import 'dominio/privacidade.dart';
 import 'interface/acesso/tela_login.dart';
+import 'interface/controle_tema.dart';
 import 'interface/inicio/tela_inicio.dart';
 import 'interface/onboarding/tela_onboarding.dart';
 import 'interface/privacidade/tela_consentimento.dart';
@@ -48,6 +50,9 @@ class _AppState extends State<App> {
   late Future<void> _abertura = _abrir();
   Conta? _conta;
   bool _onboardingConcluido = false;
+
+  /// Tema escolhido no Perfil (#56), lido do banco ao abrir.
+  PreferenciaTema _tema = PreferenciaTema.automatico;
 
   /// Preenche o login depois de sair, para a pessoa só digitar a senha.
   String? _ultimoEmail;
@@ -90,11 +95,13 @@ class _AppState extends State<App> {
     final atraso = widget.duracaoMinimaSplash > Duration.zero
         ? Future<void>.delayed(widget.duracaoMinimaSplash)
         : Future<void>.value();
-    final (conta, onboarding, _) = await (
+    final (conta, onboarding, tema, _) = await (
       widget.contas.contaAtual(),
       widget.contas.onboardingConcluido(),
+      widget.contas.preferenciaTema(),
       atraso,
     ).wait;
+    if (mounted) setState(() => _tema = tema);
     _conta = conta;
     _onboardingConcluido = onboarding || conta != null;
     _sincronizar();
@@ -108,6 +115,16 @@ class _AppState extends State<App> {
     }
     if (!mounted) return;
     setState(() => _onboardingConcluido = true);
+  }
+
+  Future<void> _escolherTema(PreferenciaTema tema) async {
+    setState(() => _tema = tema);
+    try {
+      await widget.contas.salvarPreferenciaTema(tema);
+    } catch (e) {
+      // O tema já trocou na tela; só não fica salvo para a próxima abertura.
+      debugPrint('$e');
+    }
   }
 
   Future<void> _sair() async {
@@ -133,6 +150,8 @@ class _AppState extends State<App> {
       title: nomeDoApp,
       debugShowCheckedModeBanner: false,
       theme: criarTema(),
+      darkTheme: criarTema(brilho: Brightness.dark),
+      themeMode: modoDoTema(_tema),
       home: FutureBuilder<void>(
         future: _abertura,
         builder: (context, abertura) {
@@ -187,9 +206,14 @@ class _AppState extends State<App> {
       ),
     );
     final sincronizacao = widget.sincronizacao;
+    final comTema = ControleDeTema(
+      atual: _tema,
+      aoEscolher: _escolherTema,
+      child: app,
+    );
     return sincronizacao == null
-        ? app
-        : EscopoSincronizacao(sincronizacao: sincronizacao, child: app);
+        ? comTema
+        : EscopoSincronizacao(sincronizacao: sincronizacao, child: comTema);
   }
 }
 

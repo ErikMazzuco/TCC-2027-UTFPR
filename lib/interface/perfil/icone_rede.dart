@@ -5,15 +5,12 @@ import '../../dominio/rede_social.dart';
 import '../tema.dart';
 
 class IconeRede extends StatelessWidget {
-  const IconeRede(
-    this.rede, {
-    super.key,
-    this.cor = Cores.verde,
-    this.tamanho = 20,
-  });
+  const IconeRede(this.rede, {super.key, this.cor, this.tamanho = 20});
 
   final RedeSocial rede;
-  final Color cor;
+
+  /// Sem cor, usa o verde de destaque do tema atual.
+  final Color? cor;
   final double tamanho;
 
   @override
@@ -30,7 +27,7 @@ class IconeRede extends StatelessWidget {
             RedeSocial.site => FontAwesomeIcons.globe,
           },
           size: tamanho,
-          color: cor,
+          color: cor ?? context.cores.destaque,
         ),
       ),
     );

@@ -37,7 +37,7 @@ class EstruturaAcesso extends StatelessWidget {
             final painel = Container(
               width: double.infinity,
               decoration: BoxDecoration(
-                color: Cores.fundo,
+                color: context.cores.fundo,
                 borderRadius: larga
                     ? BorderRadius.circular(28)
                     : const BorderRadius.vertical(top: Radius.circular(28)),
@@ -60,7 +60,9 @@ class EstruturaAcesso extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     descricao,
-                    style: textos.bodyLarge?.copyWith(color: Cores.tintaSuave),
+                    style: textos.bodyLarge?.copyWith(
+                      color: context.cores.tintaSuave,
+                    ),
                   ),
                   const SizedBox(height: 24),
                   formulario,

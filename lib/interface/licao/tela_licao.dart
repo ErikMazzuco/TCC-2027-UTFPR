@@ -79,7 +79,7 @@ class _TelaLicaoState extends State<TelaLicao> {
                       value: valor,
                       minHeight: 10,
                       borderRadius: BorderRadius.circular(5),
-                      backgroundColor: Cores.bloqueado,
+                      backgroundColor: context.cores.bloqueado,
                       semanticsLabel:
                           'Página ${_indice + 1} de ${licao.paginas.length}',
                     ),
@@ -89,7 +89,7 @@ class _TelaLicaoState extends State<TelaLicao> {
                 Text(
                   '${_indice + 1}/${licao.paginas.length}',
                   style: textos.labelLarge?.copyWith(
-                    color: Cores.tintaSuave,
+                    color: context.cores.tintaSuave,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -122,14 +122,14 @@ class _TelaLicaoState extends State<TelaLicao> {
                               children: [
                                 Icon(
                                   iconeDaLicao(licao.id),
-                                  color: Cores.verde,
+                                  color: context.cores.destaque,
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
                                     licao.titulo,
                                     style: textos.titleSmall?.copyWith(
-                                      color: Cores.verde,
+                                      color: context.cores.destaque,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -142,8 +142,8 @@ class _TelaLicaoState extends State<TelaLicao> {
                                 icone: Icons.track_changes_outlined,
                                 titulo: 'Objetivo desta lição',
                                 texto: licao.objetivo!,
-                                fundo: Cores.verdeSuave,
-                                corDestaque: Cores.verde,
+                                fundo: context.cores.verdeSuave,
+                                corDestaque: context.cores.destaque,
                               ),
                             ],
                             const SizedBox(height: 24),
@@ -167,8 +167,8 @@ class _TelaLicaoState extends State<TelaLicao> {
                                 icone: Icons.lightbulb_outline,
                                 titulo: 'Para lembrar',
                                 texto: licao.pontoChave!,
-                                fundo: Cores.trofeuSuave,
-                                corDestaque: Cores.trofeuEscuro,
+                                fundo: context.cores.trofeuSuave,
+                                corDestaque: context.cores.trofeuTexto,
                               ),
                             ],
                             if (ultima) ...[
@@ -176,7 +176,7 @@ class _TelaLicaoState extends State<TelaLicao> {
                               Text(
                                 'Adaptado de: ${licao.fonte}',
                                 style: textos.bodySmall?.copyWith(
-                                  color: Cores.tintaSuave,
+                                  color: context.cores.tintaSuave,
                                 ),
                               ),
                             ],
@@ -204,7 +204,9 @@ class _TelaLicaoState extends State<TelaLicao> {
                             onPressed: ultima
                                 ? () => Navigator.of(context).pop(true)
                                 : () => setState(() => _indice++),
-                            child: Text(ultima ? 'Concluir lição' : 'Continuar'),
+                            child: Text(
+                              ultima ? 'Concluir lição' : 'Continuar',
+                            ),
                           ),
                         ),
                       ],
@@ -266,7 +268,7 @@ class _CartaoPedagogico extends StatelessWidget {
                 Text(
                   texto,
                   style: textos.bodyMedium?.copyWith(
-                    color: Cores.tinta,
+                    color: context.cores.tinta,
                     height: 1.4,
                   ),
                 ),

@@ -202,7 +202,7 @@ class _TelaEditarPerfilState extends State<TelaEditarPerfil>
                         'Cole o link do seu perfil. Deixe em branco o que não '
                         'usar.',
                         style: textos.bodyMedium?.copyWith(
-                          color: Cores.tintaSuave,
+                          color: context.cores.tintaSuave,
                         ),
                       ),
                       for (final MapEntry(key: rede, value: controlador)

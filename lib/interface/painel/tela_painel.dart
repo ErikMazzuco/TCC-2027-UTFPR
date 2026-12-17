@@ -99,7 +99,7 @@ class _TelaPainelState extends State<TelaPainel> {
                       'Em ordem alfabética. O painel é só para '
                       'acompanhamento: os alunos não veem uns aos outros.',
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: Cores.tintaSuave),
+                          ?.copyWith(color: context.cores.tintaSuave),
                     ),
                     const SizedBox(height: 8),
                     if (visiveis.isEmpty)
@@ -181,25 +181,27 @@ class _Indicador extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Cores.cartao,
+          color: context.cores.cartao,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Cores.bordaSuave),
+          border: Border.all(color: context.cores.bordaSuave),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icone, color: Cores.verde, size: 20),
+            Icon(icone, color: context.cores.destaque, size: 20),
             const SizedBox(height: 6),
             Text(
               valor,
               style: textos.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w800,
-                color: Cores.tinta,
+                color: context.cores.tinta,
               ),
             ),
             Text(
               rotulo,
-              style: textos.bodySmall?.copyWith(color: Cores.tintaSuave),
+              style: textos.bodySmall?.copyWith(
+                color: context.cores.tintaSuave,
+              ),
             ),
           ],
         ),
@@ -221,10 +223,10 @@ class _LinhaAluno extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(top: 8),
       elevation: 0,
-      color: Cores.cartao,
+      color: context.cores.cartao,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Cores.bordaSuave),
+        side: BorderSide(color: context.cores.bordaSuave),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -256,7 +258,7 @@ class _LinhaAluno extends StatelessWidget {
                         Text(
                           aluno.email,
                           style: textos.bodySmall?.copyWith(
-                            color: Cores.tintaSuave,
+                            color: context.cores.tintaSuave,
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -265,7 +267,9 @@ class _LinhaAluno extends StatelessWidget {
                   ),
                   Text(
                     quando(aluno.ultimaAtividade),
-                    style: textos.bodySmall?.copyWith(color: Cores.tintaSuave),
+                    style: textos.bodySmall?.copyWith(
+                      color: context.cores.tintaSuave,
+                    ),
                   ),
                 ],
               ),
@@ -303,7 +307,7 @@ class _LinhaAluno extends StatelessWidget {
                 value: total == 0 ? 0 : resumo.licoesConcluidas / total,
                 minHeight: 6,
                 borderRadius: BorderRadius.circular(6),
-                backgroundColor: Cores.bloqueado,
+                backgroundColor: context.cores.bloqueado,
                 semanticsLabel:
                     '${resumo.licoesConcluidas} de $total lições concluídas',
               ),
@@ -353,7 +357,7 @@ class TelaAlunoPainel extends StatelessWidget {
                         SelectableText(
                           aluno.email,
                           style: textos.bodyMedium?.copyWith(
-                            color: Cores.tintaSuave,
+                            color: context.cores.tintaSuave,
                           ),
                         ),
                       ],
@@ -469,10 +473,10 @@ class _LinhaDetalhe extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       dense: true,
       leading: switch (feito) {
-        true => const Icon(Icons.check_circle, color: Cores.verde),
-        false => const Icon(
+        true => Icon(Icons.check_circle, color: context.cores.destaque),
+        false => Icon(
           Icons.radio_button_unchecked,
-          color: Cores.bloqueadoEscuro,
+          color: context.cores.bloqueadoEscuro,
         ),
         null => null,
       },
@@ -493,14 +497,14 @@ class _Selo extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: destaque ? Cores.verdeSuave : Cores.fundo,
+        color: destaque ? context.cores.verdeSuave : context.cores.fundo,
         borderRadius: BorderRadius.circular(20),
-        border: destaque ? null : Border.all(color: Cores.bordaSuave),
+        border: destaque ? null : Border.all(color: context.cores.bordaSuave),
       ),
       child: Text(
         texto,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: destaque ? Cores.verde : Cores.tinta,
+          color: destaque ? context.cores.destaque : context.cores.tinta,
           fontWeight: destaque ? FontWeight.w800 : FontWeight.w600,
         ),
       ),
@@ -562,7 +566,7 @@ class _Aviso extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icone, size: 48, color: Cores.tintaSuave),
+              Icon(icone, size: 48, color: context.cores.tintaSuave),
               const SizedBox(height: 12),
               Text(
                 titulo,

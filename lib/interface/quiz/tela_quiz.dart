@@ -161,7 +161,7 @@ class _TelaQuizState extends State<TelaQuiz> {
                       value: valor,
                       minHeight: 10,
                       borderRadius: BorderRadius.circular(5),
-                      backgroundColor: Cores.bloqueado,
+                      backgroundColor: context.cores.bloqueado,
                       semanticsLabel: _concluiu
                           ? 'Quiz concluído'
                           : 'Pergunta ${_indice + 1} de $total',
@@ -172,7 +172,7 @@ class _TelaQuizState extends State<TelaQuiz> {
                 Text(
                   _concluiu ? '$total/$total' : '${_indice + 1}/$total',
                   style: textos.labelLarge?.copyWith(
-                    color: Cores.tintaSuave,
+                    color: context.cores.tintaSuave,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -206,9 +206,8 @@ class _TelaQuizState extends State<TelaQuiz> {
     final textos = Theme.of(context).textTheme;
     final pergunta = widget.quiz.perguntas[_indice];
     final ultima = _indice == widget.quiz.perguntas.length - 1;
-    final acertou = _confirmada &&
-        _selecionada != null &&
-        pergunta.acertou(_selecionada!);
+    final acertou =
+        _confirmada && _selecionada != null && pergunta.acertou(_selecionada!);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -222,13 +221,13 @@ class _TelaQuizState extends State<TelaQuiz> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.quiz_outlined, color: Cores.verde),
+                    Icon(Icons.quiz_outlined, color: context.cores.destaque),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         widget.quiz.titulo,
                         style: textos.titleSmall?.copyWith(
-                          color: Cores.verde,
+                          color: context.cores.destaque,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -244,7 +243,8 @@ class _TelaQuizState extends State<TelaQuiz> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                for (final (i, alternativa) in pergunta.alternativas.indexed) ...[
+                for (final (i, alternativa)
+                    in pergunta.alternativas.indexed) ...[
                   _CartaoAlternativa(
                     letra: i < _letras.length ? _letras[i] : '${i + 1}',
                     texto: alternativa.texto,
@@ -297,11 +297,11 @@ class _TelaQuizState extends State<TelaQuiz> {
                       ? _avancar
                       : (_selecionada == null ? null : _confirmarResposta)),
             child: _salvando
-                ? const SizedBox.square(
+                ? SizedBox.square(
                     dimension: 22,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      color: Cores.verde,
+                      color: context.cores.destaque,
                       semanticsLabel: 'Salvando resultado',
                     ),
                   )
@@ -338,32 +338,32 @@ class _CartaoAlternativa extends StatelessWidget {
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
 
-    Color fundo = Cores.cartao;
-    Color borda = Cores.bordaSuave;
-    Color corBadge = Cores.fundo;
-    Color corLetra = Cores.tinta;
+    Color fundo = context.cores.cartao;
+    Color borda = context.cores.bordaSuave;
+    Color corBadge = context.cores.fundo;
+    Color corLetra = context.cores.tinta;
     IconData? iconeFinal;
     Color? corIcone;
 
     if (confirmada) {
       if (ehCorreta) {
-        fundo = Cores.verdeSuave;
-        borda = Cores.verde;
+        fundo = context.cores.verdeSuave;
+        borda = context.cores.destaque;
         corBadge = Cores.verde;
         corLetra = Colors.white;
         iconeFinal = Icons.check_circle;
-        corIcone = Cores.verde;
+        corIcone = context.cores.destaque;
       } else if (selecionada) {
-        fundo = Cores.revisaoFundo;
-        borda = Cores.revisaoTinta;
-        corBadge = Cores.revisaoTinta;
-        corLetra = Colors.white;
+        fundo = context.cores.revisaoFundo;
+        borda = context.cores.revisaoTinta;
+        corBadge = context.cores.revisaoTinta;
+        corLetra = context.cores.cartao;
         iconeFinal = Icons.info;
-        corIcone = Cores.revisaoTinta;
+        corIcone = context.cores.revisaoTinta;
       }
     } else if (selecionada) {
-      fundo = Cores.verdeSuave;
-      borda = Cores.verde;
+      fundo = context.cores.verdeSuave;
+      borda = context.cores.destaque;
       corBadge = Cores.verde;
       corLetra = Colors.white;
     }
@@ -411,7 +411,7 @@ class _CartaoAlternativa extends StatelessWidget {
                     child: Text(
                       texto,
                       style: textos.bodyLarge?.copyWith(
-                        color: Cores.tinta,
+                        color: context.cores.tinta,
                         fontWeight: selecionada
                             ? FontWeight.w600
                             : FontWeight.w400,
@@ -447,8 +447,12 @@ class _CartaoFeedback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
-    final fundo = acertou ? Cores.verdeSuave : Cores.revisaoFundo;
-    final destaque = acertou ? Cores.verde : Cores.revisaoTinta;
+    final fundo = acertou
+        ? context.cores.verdeSuave
+        : context.cores.revisaoFundo;
+    final destaque = acertou
+        ? context.cores.destaque
+        : context.cores.revisaoTinta;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -483,14 +487,14 @@ class _CartaoFeedback extends StatelessWidget {
           Text(
             explicacao,
             style: textos.bodyMedium?.copyWith(
-              color: Cores.tinta,
+              color: context.cores.tinta,
               height: 1.45,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             'Fonte: $fonte',
-            style: textos.bodySmall?.copyWith(color: Cores.tintaSuave),
+            style: textos.bodySmall?.copyWith(color: context.cores.tintaSuave),
           ),
         ],
       ),
@@ -541,12 +545,14 @@ class _ResumoResultado extends StatelessWidget {
                     height: 88,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: aprovadoAgora ? Cores.trofeu : Cores.revisaoFundo,
+                      color: aprovadoAgora
+                          ? Cores.trofeu
+                          : context.cores.revisaoFundo,
                       boxShadow: [
                         BoxShadow(
                           color: aprovadoAgora
-                              ? Cores.trofeuEscuro
-                              : Cores.bordaSuave,
+                              ? context.cores.trofeuEscuro
+                              : context.cores.bordaSuave,
                           offset: const Offset(0, 5),
                         ),
                       ],
@@ -556,7 +562,9 @@ class _ResumoResultado extends StatelessWidget {
                           ? Icons.emoji_events
                           : Icons.auto_stories_outlined,
                       size: 40,
-                      color: aprovadoAgora ? Cores.tinta : Cores.revisaoTinta,
+                      color: aprovadoAgora
+                          ? Cores.sobreTrofeu
+                          : context.cores.revisaoTinta,
                     ),
                   ),
                 ),
@@ -577,7 +585,7 @@ class _ResumoResultado extends StatelessWidget {
                   'Você acertou $acertosTentativa de $total perguntas.',
                   textAlign: TextAlign.center,
                   style: textos.titleMedium?.copyWith(
-                    color: Cores.verde,
+                    color: context.cores.destaque,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -591,7 +599,7 @@ class _ResumoResultado extends StatelessWidget {
                             'pontos abaixo e tente novamente quando quiser.',
                   textAlign: TextAlign.center,
                   style: textos.bodyLarge?.copyWith(
-                    color: Cores.tintaSuave,
+                    color: context.cores.tintaSuave,
                     height: 1.45,
                   ),
                 ),
@@ -599,9 +607,9 @@ class _ResumoResultado extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Cores.cartao,
+                    color: context.cores.cartao,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Cores.bordaSuave),
+                    border: Border.all(color: context.cores.bordaSuave),
                   ),
                   child: Wrap(
                     alignment: WrapAlignment.spaceEvenly,
@@ -628,7 +636,7 @@ class _ResumoResultado extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Cores.revisaoFundo,
+                      color: context.cores.revisaoFundo,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Column(
@@ -637,7 +645,7 @@ class _ResumoResultado extends StatelessWidget {
                         Text(
                           'Vale revisar na trilha',
                           style: textos.titleSmall?.copyWith(
-                            color: Cores.revisaoTinta,
+                            color: context.cores.revisaoTinta,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -647,17 +655,17 @@ class _ResumoResultado extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(vertical: 3),
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.menu_book_outlined,
                                   size: 18,
-                                  color: Cores.revisaoTinta,
+                                  color: context.cores.revisaoTinta,
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     licao.titulo,
                                     style: textos.bodyMedium?.copyWith(
-                                      color: Cores.tinta,
+                                      color: context.cores.tinta,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -711,13 +719,13 @@ class _Indicador extends StatelessWidget {
           valor,
           style: textos.titleMedium?.copyWith(
             fontWeight: FontWeight.w800,
-            color: Cores.tinta,
+            color: context.cores.tinta,
           ),
         ),
         const SizedBox(height: 2),
         Text(
           rotulo,
-          style: textos.bodySmall?.copyWith(color: Cores.tintaSuave),
+          style: textos.bodySmall?.copyWith(color: context.cores.tintaSuave),
         ),
       ],
     );

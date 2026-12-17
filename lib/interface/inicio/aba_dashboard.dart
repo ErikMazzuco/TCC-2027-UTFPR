@@ -101,7 +101,7 @@ class AbaDashboard extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 28),
-              const Divider(height: 1, color: Cores.bordaSuave),
+              Divider(height: 1, color: context.cores.bordaSuave),
               const SizedBox(height: 20),
               _CabecalhoDaSecao(
                 titulo: 'Sua trilha',
@@ -131,7 +131,7 @@ class AbaDashboard extends StatelessWidget {
                 avisoEducativoTcc,
                 textAlign: TextAlign.center,
                 style: textos.bodySmall?.copyWith(
-                  color: Cores.tintaSuave,
+                  color: context.cores.tintaSuave,
                   height: 1.4,
                 ),
               ),
@@ -161,7 +161,7 @@ class _CartaoContinuar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Cores.verdeSuave,
+        color: context.cores.verdeSuave,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -169,13 +169,13 @@ class _CartaoContinuar extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.route_outlined, color: Cores.verde),
+              Icon(Icons.route_outlined, color: context.cores.destaque),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Próximo passo',
                   style: textos.labelLarge?.copyWith(
-                    color: Cores.verde,
+                    color: context.cores.destaque,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -186,7 +186,7 @@ class _CartaoContinuar extends StatelessWidget {
           Text(
             resumo.proximoPasso,
             style: textos.bodyLarge?.copyWith(
-              color: Cores.tinta,
+              color: context.cores.tinta,
               fontWeight: FontWeight.w600,
               height: 1.35,
             ),
@@ -251,7 +251,7 @@ class _CabecalhoDaSecao extends StatelessWidget {
         ),
         Text(
           descricao,
-          style: textos.bodyMedium?.copyWith(color: Cores.tintaSuave),
+          style: textos.bodyMedium?.copyWith(color: context.cores.tintaSuave),
         ),
       ],
     );

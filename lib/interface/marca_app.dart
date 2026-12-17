@@ -7,11 +7,7 @@ const _caminhoIcone = 'assets/icon/fittrilha_icon.png';
 /// Emblema oficial do FitTrilha usado na Splash Screen, no Onboarding e nas
 /// telas de acesso.
 class EmblemaApp extends StatelessWidget {
-  const EmblemaApp({
-    super.key,
-    this.tamanho = 96,
-    this.bordaClara = false,
-  });
+  const EmblemaApp({super.key, this.tamanho = 96, this.bordaClara = false});
 
   final double tamanho;
 
@@ -31,8 +27,11 @@ class EmblemaApp extends StatelessWidget {
         border: bordaClara
             ? Border.all(color: Colors.white.withValues(alpha: 0.35), width: 2)
             : null,
-        boxShadow: const [
-          BoxShadow(color: Cores.verdeEscuro, offset: Offset(0, 6)),
+        boxShadow: [
+          BoxShadow(
+            color: context.cores.verdeEscuro,
+            offset: const Offset(0, 6),
+          ),
         ],
       ),
       child: ClipRRect(

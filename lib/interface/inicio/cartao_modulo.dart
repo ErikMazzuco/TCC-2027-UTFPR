@@ -32,7 +32,7 @@ class CartaoModulo extends StatelessWidget {
     final textos = Theme.of(context).textTheme;
     final bloqueadoPor = bloqueadoPeloModulo;
     final disponivel = modulo.disponivel && bloqueadoPor == null;
-    final tinta = disponivel ? Colors.white : Cores.tintaSuave;
+    final tinta = disponivel ? Colors.white : context.cores.tintaSuave;
     final borda = BorderRadius.circular(22);
     final feitas = modulo.licoesFeitas(concluidas);
     final quizAprovado = resultadoQuiz?.aprovado ?? false;
@@ -43,13 +43,15 @@ class CartaoModulo extends StatelessWidget {
         // Sombra sólida: dá a aparência de botão em relevo.
         boxShadow: [
           BoxShadow(
-            color: disponivel ? Cores.verdeEscuro : Cores.bloqueadoEscuro,
+            color: disponivel
+                ? context.cores.verdeEscuro
+                : context.cores.bloqueadoEscuro,
             offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Material(
-        color: disponivel ? Cores.verde : Cores.bloqueado,
+        color: disponivel ? Cores.verde : context.cores.bloqueado,
         borderRadius: borda,
         clipBehavior: Clip.antiAlias,
         child: Semantics(
@@ -107,7 +109,7 @@ class CartaoModulo extends StatelessWidget {
                           minHeight: 10,
                           borderRadius: BorderRadius.circular(5),
                           color: Cores.trofeu,
-                          backgroundColor: Cores.verdeEscuro,
+                          backgroundColor: context.cores.verdeEscuro,
                         ),
                       ),
                     ),
@@ -134,7 +136,7 @@ class CartaoModulo extends StatelessWidget {
                             child: Text(
                               'Quiz ${resultadoQuiz!.melhorAcertos}/${resultadoQuiz!.totalPerguntas}',
                               style: textos.labelSmall?.copyWith(
-                                color: Cores.tinta,
+                                color: Cores.sobreTrofeu,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),

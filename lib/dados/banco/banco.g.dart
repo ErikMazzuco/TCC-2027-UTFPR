@@ -2342,7 +2342,17 @@ class $ConfiguracoesAppTable extends ConfiguracoesApp
     defaultValue: const Constant(false),
   );
   @override
-  List<GeneratedColumn> get $columns => [id, onboardingConcluido];
+  late final GeneratedColumnWithTypeConverter<PreferenciaTema, String> tema =
+      GeneratedColumn<String>(
+        'tema',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(PreferenciaTema.automatico.name),
+      ).withConverter<PreferenciaTema>($ConfiguracoesAppTable.$convertertema);
+  @override
+  List<GeneratedColumn> get $columns => [id, onboardingConcluido, tema];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2384,6 +2394,12 @@ class $ConfiguracoesAppTable extends ConfiguracoesApp
         DriftSqlType.bool,
         data['${effectivePrefix}onboarding_concluido'],
       )!,
+      tema: $ConfiguracoesAppTable.$convertertema.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}tema'],
+        )!,
+      ),
     );
   }
 
@@ -2391,21 +2407,33 @@ class $ConfiguracoesAppTable extends ConfiguracoesApp
   $ConfiguracoesAppTable createAlias(String alias) {
     return $ConfiguracoesAppTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<PreferenciaTema, String, String> $convertertema =
+      const EnumNameConverter<PreferenciaTema>(PreferenciaTema.values);
 }
 
 class LinhaConfiguracaoApp extends DataClass
     implements Insertable<LinhaConfiguracaoApp> {
   final int id;
   final bool onboardingConcluido;
+
+  /// Tema escolhido no Perfil (#56).
+  final PreferenciaTema tema;
   const LinhaConfiguracaoApp({
     required this.id,
     required this.onboardingConcluido,
+    required this.tema,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['onboarding_concluido'] = Variable<bool>(onboardingConcluido);
+    {
+      map['tema'] = Variable<String>(
+        $ConfiguracoesAppTable.$convertertema.toSql(tema),
+      );
+    }
     return map;
   }
 
@@ -2413,6 +2441,7 @@ class LinhaConfiguracaoApp extends DataClass
     return ConfiguracoesAppCompanion(
       id: Value(id),
       onboardingConcluido: Value(onboardingConcluido),
+      tema: Value(tema),
     );
   }
 
@@ -2426,6 +2455,9 @@ class LinhaConfiguracaoApp extends DataClass
       onboardingConcluido: serializer.fromJson<bool>(
         json['onboardingConcluido'],
       ),
+      tema: $ConfiguracoesAppTable.$convertertema.fromJson(
+        serializer.fromJson<String>(json['tema']),
+      ),
     );
   }
   @override
@@ -2434,20 +2466,28 @@ class LinhaConfiguracaoApp extends DataClass
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'onboardingConcluido': serializer.toJson<bool>(onboardingConcluido),
+      'tema': serializer.toJson<String>(
+        $ConfiguracoesAppTable.$convertertema.toJson(tema),
+      ),
     };
   }
 
-  LinhaConfiguracaoApp copyWith({int? id, bool? onboardingConcluido}) =>
-      LinhaConfiguracaoApp(
-        id: id ?? this.id,
-        onboardingConcluido: onboardingConcluido ?? this.onboardingConcluido,
-      );
+  LinhaConfiguracaoApp copyWith({
+    int? id,
+    bool? onboardingConcluido,
+    PreferenciaTema? tema,
+  }) => LinhaConfiguracaoApp(
+    id: id ?? this.id,
+    onboardingConcluido: onboardingConcluido ?? this.onboardingConcluido,
+    tema: tema ?? this.tema,
+  );
   LinhaConfiguracaoApp copyWithCompanion(ConfiguracoesAppCompanion data) {
     return LinhaConfiguracaoApp(
       id: data.id.present ? data.id.value : this.id,
       onboardingConcluido: data.onboardingConcluido.present
           ? data.onboardingConcluido.value
           : this.onboardingConcluido,
+      tema: data.tema.present ? data.tema.value : this.tema,
     );
   }
 
@@ -2455,50 +2495,59 @@ class LinhaConfiguracaoApp extends DataClass
   String toString() {
     return (StringBuffer('LinhaConfiguracaoApp(')
           ..write('id: $id, ')
-          ..write('onboardingConcluido: $onboardingConcluido')
+          ..write('onboardingConcluido: $onboardingConcluido, ')
+          ..write('tema: $tema')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, onboardingConcluido);
+  int get hashCode => Object.hash(id, onboardingConcluido, tema);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is LinhaConfiguracaoApp &&
           other.id == this.id &&
-          other.onboardingConcluido == this.onboardingConcluido);
+          other.onboardingConcluido == this.onboardingConcluido &&
+          other.tema == this.tema);
 }
 
 class ConfiguracoesAppCompanion extends UpdateCompanion<LinhaConfiguracaoApp> {
   final Value<int> id;
   final Value<bool> onboardingConcluido;
+  final Value<PreferenciaTema> tema;
   const ConfiguracoesAppCompanion({
     this.id = const Value.absent(),
     this.onboardingConcluido = const Value.absent(),
+    this.tema = const Value.absent(),
   });
   ConfiguracoesAppCompanion.insert({
     this.id = const Value.absent(),
     this.onboardingConcluido = const Value.absent(),
+    this.tema = const Value.absent(),
   });
   static Insertable<LinhaConfiguracaoApp> custom({
     Expression<int>? id,
     Expression<bool>? onboardingConcluido,
+    Expression<String>? tema,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (onboardingConcluido != null)
         'onboarding_concluido': onboardingConcluido,
+      if (tema != null) 'tema': tema,
     });
   }
 
   ConfiguracoesAppCompanion copyWith({
     Value<int>? id,
     Value<bool>? onboardingConcluido,
+    Value<PreferenciaTema>? tema,
   }) {
     return ConfiguracoesAppCompanion(
       id: id ?? this.id,
       onboardingConcluido: onboardingConcluido ?? this.onboardingConcluido,
+      tema: tema ?? this.tema,
     );
   }
 
@@ -2511,6 +2560,11 @@ class ConfiguracoesAppCompanion extends UpdateCompanion<LinhaConfiguracaoApp> {
     if (onboardingConcluido.present) {
       map['onboarding_concluido'] = Variable<bool>(onboardingConcluido.value);
     }
+    if (tema.present) {
+      map['tema'] = Variable<String>(
+        $ConfiguracoesAppTable.$convertertema.toSql(tema.value),
+      );
+    }
     return map;
   }
 
@@ -2518,7 +2572,8 @@ class ConfiguracoesAppCompanion extends UpdateCompanion<LinhaConfiguracaoApp> {
   String toString() {
     return (StringBuffer('ConfiguracoesAppCompanion(')
           ..write('id: $id, ')
-          ..write('onboardingConcluido: $onboardingConcluido')
+          ..write('onboardingConcluido: $onboardingConcluido, ')
+          ..write('tema: $tema')
           ..write(')'))
         .toString();
   }
@@ -4891,11 +4946,13 @@ typedef $$ConfiguracoesAppTableCreateCompanionBuilder =
     ConfiguracoesAppCompanion Function({
       Value<int> id,
       Value<bool> onboardingConcluido,
+      Value<PreferenciaTema> tema,
     });
 typedef $$ConfiguracoesAppTableUpdateCompanionBuilder =
     ConfiguracoesAppCompanion Function({
       Value<int> id,
       Value<bool> onboardingConcluido,
+      Value<PreferenciaTema> tema,
     });
 
 class $$ConfiguracoesAppTableFilterComposer
@@ -4915,6 +4972,12 @@ class $$ConfiguracoesAppTableFilterComposer
   ColumnFilters<bool> get onboardingConcluido => $composableBuilder(
     column: $table.onboardingConcluido,
     builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<PreferenciaTema, PreferenciaTema, String>
+  get tema => $composableBuilder(
+    column: $table.tema,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 }
 
@@ -4936,6 +4999,11 @@ class $$ConfiguracoesAppTableOrderingComposer
     column: $table.onboardingConcluido,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get tema => $composableBuilder(
+    column: $table.tema,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ConfiguracoesAppTableAnnotationComposer
@@ -4954,6 +5022,9 @@ class $$ConfiguracoesAppTableAnnotationComposer
     column: $table.onboardingConcluido,
     builder: (column) => column,
   );
+
+  GeneratedColumnWithTypeConverter<PreferenciaTema, String> get tema =>
+      $composableBuilder(column: $table.tema, builder: (column) => column);
 }
 
 class $$ConfiguracoesAppTableTableManager
@@ -4993,17 +5064,21 @@ class $$ConfiguracoesAppTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<bool> onboardingConcluido = const Value.absent(),
+                Value<PreferenciaTema> tema = const Value.absent(),
               }) => ConfiguracoesAppCompanion(
                 id: id,
                 onboardingConcluido: onboardingConcluido,
+                tema: tema,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 Value<bool> onboardingConcluido = const Value.absent(),
+                Value<PreferenciaTema> tema = const Value.absent(),
               }) => ConfiguracoesAppCompanion.insert(
                 id: id,
                 onboardingConcluido: onboardingConcluido,
+                tema: tema,
               ),
           withReferenceMapper: (p0) => p0
               .map(

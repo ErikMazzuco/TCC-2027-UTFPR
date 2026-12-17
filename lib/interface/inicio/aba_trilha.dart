@@ -97,7 +97,7 @@ class AbaTrilha extends StatelessWidget {
                 avisoEducativoTcc,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: Cores.tintaSuave, height: 1.4),
+                    ?.copyWith(color: context.cores.tintaSuave, height: 1.4),
               ),
             ],
           ),

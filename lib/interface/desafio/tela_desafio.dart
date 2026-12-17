@@ -169,7 +169,7 @@ class _TelaDesafioState extends State<TelaDesafio> {
           'Fase ${partida.indiceFase + 1} de ${widget.desafio.fases.length} · '
           '${fase.titulo}',
           style: textos.labelLarge?.copyWith(
-            color: Cores.verde,
+            color: context.cores.destaque,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -178,7 +178,7 @@ class _TelaDesafioState extends State<TelaDesafio> {
           value: ligadosAgora / total,
           minHeight: 8,
           borderRadius: BorderRadius.circular(8),
-          backgroundColor: Cores.bloqueado,
+          backgroundColor: context.cores.bloqueado,
           semanticsLabel: 'Progresso do desafio: $ligadosAgora de $total pares',
         ),
         const SizedBox(height: 16),
@@ -189,7 +189,7 @@ class _TelaDesafioState extends State<TelaDesafio> {
         const SizedBox(height: 4),
         Text(
           'Toque num item de cada coluna para formar um par.',
-          style: textos.bodySmall?.copyWith(color: Cores.tintaSuave),
+          style: textos.bodySmall?.copyWith(color: context.cores.tintaSuave),
         ),
         const SizedBox(height: 16),
         Row(
@@ -286,14 +286,21 @@ class _TelaDesafioState extends State<TelaDesafio> {
           child: Container(
             width: 96,
             height: 96,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: Cores.trofeu,
               boxShadow: [
-                BoxShadow(color: Cores.trofeuEscuro, offset: Offset(0, 5)),
+                BoxShadow(
+                  color: context.cores.trofeuEscuro,
+                  offset: const Offset(0, 5),
+                ),
               ],
             ),
-            child: const Icon(Icons.extension, size: 48, color: Cores.tinta),
+            child: const Icon(
+              Icons.extension,
+              size: 48,
+              color: Cores.sobreTrofeu,
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -330,7 +337,7 @@ class _TelaDesafioState extends State<TelaDesafio> {
           for (final licao in revisar)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.menu_book, color: Cores.revisaoTinta),
+              leading: Icon(Icons.menu_book, color: context.cores.revisaoTinta),
               title: Text(licao.titulo),
               subtitle: licao.pontoChave == null
                   ? null
@@ -340,7 +347,7 @@ class _TelaDesafioState extends State<TelaDesafio> {
         const SizedBox(height: 8),
         Text(
           'Fonte: ${widget.desafio.fonte}',
-          style: textos.bodySmall?.copyWith(color: Cores.tintaSuave),
+          style: textos.bodySmall?.copyWith(color: context.cores.tintaSuave),
         ),
         const SizedBox(height: 24),
         FilledButton(
@@ -373,7 +380,7 @@ class _Coluna extends StatelessWidget {
           child: Text(
             rotulo.toUpperCase(),
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Cores.tintaSuave,
+              color: context.cores.tintaSuave,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.8,
             ),
@@ -412,9 +419,13 @@ class _ItemPar extends StatelessWidget {
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
     final (fundo, borda, largura) = switch ((ligado, escolhido)) {
-      (true, _) => (Cores.verdeSuave, Cores.verde, 1.5),
-      (false, true) => (Cores.trofeuSuave, Cores.trofeuEscuro, 3.0),
-      _ => (Cores.cartao, Cores.bordaSuave, 1.5),
+      (true, _) => (context.cores.verdeSuave, context.cores.destaque, 1.5),
+      (false, true) => (
+        context.cores.trofeuSuave,
+        context.cores.trofeuEscuro,
+        3.0,
+      ),
+      _ => (context.cores.cartao, context.cores.bordaSuave, 1.5),
     };
     final estado = ligado
         ? 'Ligado'
@@ -462,21 +473,21 @@ class _ItemPar extends StatelessWidget {
                                         ? FontWeight.w800
                                         : FontWeight.w500,
                                     color: ligado
-                                        ? Cores.verdeEscuro
-                                        : Cores.tinta,
+                                        ? context.cores.destaque
+                                        : context.cores.tinta,
                                   ),
                         ),
                       ),
                       if (ligado)
-                        const Icon(
+                        Icon(
                           Icons.check_circle,
-                          color: Cores.verde,
+                          color: context.cores.destaque,
                           size: 20,
                         )
                       else if (escolhido)
-                        const Icon(
+                        Icon(
                           Icons.touch_app,
-                          color: Cores.trofeuEscuro,
+                          color: context.cores.trofeuTexto,
                           size: 20,
                         ),
                     ],
@@ -555,11 +566,13 @@ class _Aviso extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
-    final destaque = acerto ? Cores.verde : Cores.revisaoTinta;
+    final destaque = acerto
+        ? context.cores.destaque
+        : context.cores.revisaoTinta;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: acerto ? Cores.verdeSuave : Cores.revisaoFundo,
+        color: acerto ? context.cores.verdeSuave : context.cores.revisaoFundo,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(

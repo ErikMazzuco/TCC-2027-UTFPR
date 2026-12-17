@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../dominio/conquista.dart';
+import '../../dominio/preferencia_tema.dart';
 import '../../dominio/rede_social.dart';
 import '../protetor_senha.dart';
 
@@ -110,6 +111,11 @@ class ConfiguracoesApp extends Table {
   BoolColumn get onboardingConcluido =>
       boolean().withDefault(const Constant(false))();
 
+  /// Tema escolhido no Perfil (#56).
+  TextColumn get tema => textEnum<PreferenciaTema>().withDefault(
+    Constant(PreferenciaTema.automatico.name),
+  )();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -129,7 +135,7 @@ class Banco extends _$Banco {
   Banco([QueryExecutor? conexao]) : super(conexao ?? _abrir());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -159,6 +165,11 @@ class Banco extends _$Banco {
         );
         await migrador.addColumn(usuarios, usuarios.perfilAtualizadoEm);
         await migrador.addColumn(usuarios, usuarios.perfilEnviadoEm);
+      }
+      // Versão 7: tema escolhido no Perfil (#56). Quem vem de antes da
+      // versão 5 já ganhou a tabela inteira, com a coluna, no passo acima.
+      if (de >= 5 && de < 7) {
+        await migrador.addColumn(configuracoesApp, configuracoesApp.tema);
       }
     },
     // O SQLite só respeita as chaves estrangeiras se isto estiver ligado.

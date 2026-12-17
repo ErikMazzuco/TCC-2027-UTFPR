@@ -108,7 +108,7 @@ class _TelaOnboardingState extends State<TelaOnboarding> {
     final ultima = _indice == _etapas.length - 1;
 
     return Scaffold(
-      backgroundColor: Cores.fundo,
+      backgroundColor: context.cores.fundo,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: const Text(
@@ -151,13 +151,13 @@ class _TelaOnboardingState extends State<TelaOnboarding> {
                                 width: 108,
                                 height: 108,
                                 decoration: BoxDecoration(
-                                  color: Cores.verdeSuave,
+                                  color: context.cores.verdeSuave,
                                   borderRadius: BorderRadius.circular(28),
                                 ),
                                 child: Icon(
                                   etapa.icone,
                                   size: 52,
-                                  color: Cores.verde,
+                                  color: context.cores.destaque,
                                 ),
                               ),
                             const SizedBox(height: 24),
@@ -167,13 +167,13 @@ class _TelaOnboardingState extends State<TelaOnboarding> {
                                 vertical: 5,
                               ),
                               decoration: BoxDecoration(
-                                color: Cores.verdeSuave,
+                                color: context.cores.verdeSuave,
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
                                 etapa.destaque,
                                 style: textos.labelLarge?.copyWith(
-                                  color: Cores.verde,
+                                  color: context.cores.destaque,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -192,7 +192,7 @@ class _TelaOnboardingState extends State<TelaOnboarding> {
                               etapa.descricao,
                               textAlign: TextAlign.center,
                               style: textos.bodyLarge?.copyWith(
-                                color: Cores.tintaSuave,
+                                color: context.cores.tintaSuave,
                                 height: 1.5,
                               ),
                             ),
@@ -230,8 +230,8 @@ class _TelaOnboardingState extends State<TelaOnboarding> {
                                 height: 8,
                                 decoration: BoxDecoration(
                                   color: i == _indice
-                                      ? Cores.verde
-                                      : Cores.bloqueado,
+                                      ? context.cores.destaque
+                                      : context.cores.bloqueado,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                               ),

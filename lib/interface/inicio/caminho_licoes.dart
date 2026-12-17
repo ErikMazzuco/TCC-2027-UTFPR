@@ -173,6 +173,8 @@ class CaminhoLicoes extends StatelessWidget {
                   curve: Curves.easeInOut,
                   builder: (_, valor, _) => CustomPaint(
                     painter: _PintorCaminho(
+                      corDoCaminho: context.cores.bloqueado,
+                      corPercorrida: context.cores.caminho,
                       pontos: [
                         // Começa logo abaixo do relevo da placa do módulo.
                         Offset(largura / 2, 6),
@@ -295,13 +297,15 @@ class _Parada extends StatelessWidget {
               offset: Offset(0, 3),
             ),
           BoxShadow(
-            color: aberta ? Cores.verdeEscuro : Cores.bloqueadoEscuro,
+            color: aberta
+                ? context.cores.verdeEscuro
+                : context.cores.bloqueadoEscuro,
             offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Material(
-        color: aberta ? Cores.verde : Cores.bloqueado,
+        color: aberta ? Cores.verde : context.cores.bloqueado,
         shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -309,7 +313,7 @@ class _Parada extends StatelessWidget {
           child: Icon(
             situacao == SituacaoLicao.concluida ? Icons.check : icone,
             size: 32,
-            color: aberta ? Colors.white : Cores.tintaSuave,
+            color: aberta ? Colors.white : context.cores.tintaSuave,
           ),
         ),
       ),
@@ -331,7 +335,7 @@ class _Parada extends StatelessWidget {
               style: textos.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
                 height: 1.2,
-                color: aberta ? Cores.tinta : Cores.tintaSuave,
+                color: aberta ? context.cores.tinta : context.cores.tintaSuave,
               ),
             ),
             if (detalhe case final detalhe?)
@@ -339,7 +343,9 @@ class _Parada extends StatelessWidget {
                 detalhe,
                 textAlign: alinhamento,
                 style: textos.labelLarge?.copyWith(
-                  color: aberta ? Cores.verde : Cores.tintaSuave,
+                  color: aberta
+                      ? context.cores.destaque
+                      : context.cores.tintaSuave,
                 ),
               ),
           ],
@@ -361,9 +367,18 @@ class _Parada extends StatelessWidget {
 }
 
 class _PintorCaminho extends CustomPainter {
-  const _PintorCaminho({required this.pontos, required this.percorrido});
+  const _PintorCaminho({
+    required this.pontos,
+    required this.percorrido,
+    required this.corDoCaminho,
+    required this.corPercorrida,
+  });
 
   final List<Offset> pontos;
+
+  /// Cores do tema atual (#56): o pintor não lê o tema sozinho.
+  final Color corDoCaminho;
+  final Color corPercorrida;
 
   /// Quantos trechos estão verdes. A parte decimal pinta um trecho pela metade
   /// durante a animação.
@@ -382,19 +397,22 @@ class _PintorCaminho extends CustomPainter {
       final trecho = Path()
         ..moveTo(a.dx, a.dy)
         ..cubicTo(a.dx, meio, b.dx, meio, b.dx, b.dy);
-      canvas.drawPath(trecho, pincel..color = Cores.bloqueado);
+      canvas.drawPath(trecho, pincel..color = corDoCaminho);
 
       final parte = (percorrido - i).clamp(0.0, 1.0);
       if (parte == 0) continue;
       final medida = trecho.computeMetrics().first;
       canvas.drawPath(
         medida.extractPath(0, medida.length * parte),
-        pincel..color = Cores.caminho,
+        pincel..color = corPercorrida,
       );
     }
   }
 
   @override
   bool shouldRepaint(_PintorCaminho antigo) =>
-      antigo.percorrido != percorrido || !listEquals(antigo.pontos, pontos);
+      antigo.percorrido != percorrido ||
+      antigo.corDoCaminho != corDoCaminho ||
+      antigo.corPercorrida != corPercorrida ||
+      !listEquals(antigo.pontos, pontos);
 }

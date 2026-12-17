@@ -51,7 +51,7 @@ class LinhaSincronizacao extends StatelessWidget {
                     child: CircularProgressIndicator(strokeWidth: 2.5),
                   ),
                 )
-              : Icon(icone, color: Cores.verde),
+              : Icon(icone, color: context.cores.destaque),
           title: Text(titulo),
           subtitle: Text(detalhe),
           trailing: rodando ? null : const Icon(Icons.refresh),

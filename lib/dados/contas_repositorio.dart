@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../dominio/conta.dart';
 import '../dominio/nuvem.dart';
 import '../dominio/painel.dart';
+import '../dominio/preferencia_tema.dart';
 import '../dominio/privacidade.dart';
 import '../dominio/rede_social.dart';
 import 'banco/banco.dart';
@@ -58,6 +59,22 @@ class ContasRepositorio {
             id: Value(1),
             onboardingConcluido: Value(true),
           ),
+        );
+  }
+
+  /// Tema escolhido no Perfil (#56). Automático se nunca foi escolhido.
+  Future<PreferenciaTema> preferenciaTema() async {
+    final config = await (_banco.select(
+      _banco.configuracoesApp,
+    )..where((c) => c.id.equals(1))).getSingleOrNull();
+    return config?.tema ?? PreferenciaTema.automatico;
+  }
+
+  Future<void> salvarPreferenciaTema(PreferenciaTema tema) {
+    return _banco
+        .into(_banco.configuracoesApp)
+        .insertOnConflictUpdate(
+          ConfiguracoesAppCompanion(id: const Value(1), tema: Value(tema)),
         );
   }
 

@@ -28,7 +28,7 @@ class SeloNivel extends StatelessWidget {
             '${resumo.pontos} pontos. Ver detalhes',
         excludeSemantics: true,
         child: Material(
-          color: Cores.verdeSuave,
+          color: context.cores.verdeSuave,
           shape: const StadiumBorder(),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -49,7 +49,7 @@ class SeloNivel extends StatelessWidget {
                     Text(
                       'Nível ${nivel.numero}',
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: Cores.verde,
+                        color: context.cores.destaque,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -83,11 +83,11 @@ class _AnelDoNivel extends StatelessWidget {
             builder: (_, valor, _) => CircularProgressIndicator(
               value: valor,
               strokeWidth: 3,
-              color: Cores.verde,
-              backgroundColor: Cores.cartao,
+              color: context.cores.destaque,
+              backgroundColor: context.cores.cartao,
             ),
           ),
-          const Icon(Icons.star_rounded, size: 16, color: Cores.verde),
+          Icon(Icons.star_rounded, size: 16, color: context.cores.destaque),
         ],
       ),
     );
@@ -104,7 +104,7 @@ Future<void> mostrarDetalhesDoNivel(
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
-    backgroundColor: Cores.cartao,
+    backgroundColor: context.cores.cartao,
     builder: (contexto) {
       final textos = Theme.of(contexto).textTheme;
       final nivel = resumo.nivel;
@@ -120,7 +120,7 @@ Future<void> mostrarDetalhesDoNivel(
               Text(
                 'Nível ${nivel.numero} · ${resumo.pontos} pts',
                 style: textos.labelLarge?.copyWith(
-                  color: Cores.verde,
+                  color: context.cores.destaque,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -129,7 +129,7 @@ Future<void> mostrarDetalhesDoNivel(
                 nivel.titulo,
                 style: textos.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: Cores.tinta,
+                  color: context.cores.tinta,
                 ),
               ),
               const SizedBox(height: 14),
@@ -137,8 +137,8 @@ Future<void> mostrarDetalhesDoNivel(
                 value: resumo.progressoNoNivel,
                 minHeight: 8,
                 borderRadius: BorderRadius.circular(4),
-                color: Cores.verde,
-                backgroundColor: Cores.verdeSuave,
+                color: context.cores.destaque,
+                backgroundColor: context.cores.verdeSuave,
                 semanticsLabel:
                     'Progresso no nível ${nivel.numero}: ${nivel.titulo}',
               ),
@@ -147,7 +147,9 @@ Future<void> mostrarDetalhesDoNivel(
                 faltam > 0
                     ? 'Faltam $faltam pts para o nível ${nivel.numero + 1}'
                     : nivel.descricao,
-                style: textos.bodySmall?.copyWith(color: Cores.tintaSuave),
+                style: textos.bodySmall?.copyWith(
+                  color: context.cores.tintaSuave,
+                ),
               ),
               const SizedBox(height: 16),
               Wrap(
@@ -200,25 +202,25 @@ class _MetricaChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icone, size: 16, color: Cores.verde),
+          Icon(icone, size: 16, color: context.cores.destaque),
           const SizedBox(width: 6),
           Text(
             texto,
             style: textos.labelMedium?.copyWith(
-              color: Cores.tinta,
+              color: context.cores.tinta,
               fontWeight: FontWeight.w700,
             ),
           ),
           if (aoTocar != null) ...[
             const SizedBox(width: 2),
-            const Icon(Icons.chevron_right, size: 16, color: Cores.verde),
+            Icon(Icons.chevron_right, size: 16, color: context.cores.destaque),
           ],
         ],
       ),
     );
 
     return Material(
-      color: Cores.fundo,
+      color: context.cores.fundo,
       borderRadius: BorderRadius.circular(12),
       clipBehavior: Clip.antiAlias,
       child: aoTocar == null

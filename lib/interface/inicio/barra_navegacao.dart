@@ -42,7 +42,7 @@ class BarraNavegacaoFlutuante extends StatelessWidget {
                 borderRadius: borda,
                 boxShadow: [
                   BoxShadow(
-                    color: Cores.tinta.withValues(alpha: 0.12),
+                    color: context.cores.tinta.withValues(alpha: 0.12),
                     blurRadius: 24,
                     offset: const Offset(0, 8),
                   ),
@@ -56,10 +56,10 @@ class BarraNavegacaoFlutuante extends StatelessWidget {
                     decoration: BoxDecoration(
                       // Translúcida o bastante para parecer igual em todas as
                       // abas, com conteúdo colorido ou fundo claro atrás.
-                      color: Cores.cartao.withValues(alpha: 0.5),
+                      color: context.cores.cartao.withValues(alpha: 0.5),
                       borderRadius: borda,
                       border: Border.all(
-                        color: Cores.cartao.withValues(alpha: 0.7),
+                        color: context.cores.cartao.withValues(alpha: 0.7),
                       ),
                     ),
                     child: NavigationBar(

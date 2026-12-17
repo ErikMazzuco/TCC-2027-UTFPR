@@ -58,11 +58,11 @@ class BotaoEnviar extends StatelessWidget {
         FilledButton(
           onPressed: enviando ? null : aoEnviar,
           child: enviando
-              ? const SizedBox.square(
+              ? SizedBox.square(
                   dimension: 22,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.5,
-                    color: Cores.verde,
+                    color: context.cores.destaque,
                     semanticsLabel: 'Aguarde',
                   ),
                 )

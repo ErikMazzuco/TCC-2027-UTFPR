@@ -30,13 +30,13 @@ class AbaTrofeus extends StatelessWidget {
           minHeight: 8,
           borderRadius: BorderRadius.circular(4),
           color: Cores.trofeu,
-          backgroundColor: Cores.bloqueado,
+          backgroundColor: context.cores.bloqueado,
           semanticsLabel: '$ganhos de $total troféus conquistados',
         ),
         const SizedBox(height: 8),
         Text(
           'Toque em um troféu para ver a missão.',
-          style: textos.bodySmall?.copyWith(color: Cores.tintaSuave),
+          style: textos.bodySmall?.copyWith(color: context.cores.tintaSuave),
         ),
         for (final categoria in CategoriaConquista.values) ...[
           const SizedBox(height: 24),
@@ -45,7 +45,7 @@ class AbaTrofeus extends StatelessWidget {
             child: Text(
               categoria.titulo,
               style: textos.labelLarge?.copyWith(
-                color: Cores.tintaSuave,
+                color: context.cores.tintaSuave,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -108,13 +108,15 @@ class BolaTrofeu extends StatelessWidget {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: ganho ? Cores.trofeuEscuro : Cores.bloqueadoEscuro,
+                  color: ganho
+                      ? context.cores.trofeuEscuro
+                      : context.cores.bloqueadoEscuro,
                   offset: const Offset(0, 4),
                 ),
               ],
             ),
             child: Material(
-              color: ganho ? Cores.trofeu : Cores.bloqueado,
+              color: ganho ? Cores.trofeu : context.cores.bloqueado,
               shape: const CircleBorder(),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -127,7 +129,9 @@ class BolaTrofeu extends StatelessWidget {
                       Icon(
                         iconeDoTrofeu(conquista),
                         size: tamanho * 0.44,
-                        color: ganho ? Cores.tinta : Cores.tintaSuave,
+                        color: ganho
+                            ? Cores.sobreTrofeu
+                            : context.cores.tintaSuave,
                       ),
                       if (numero != null)
                         Positioned(
@@ -150,7 +154,7 @@ class BolaTrofeu extends StatelessWidget {
     return showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: Cores.cartao,
+      backgroundColor: context.cores.cartao,
       builder: (contexto) {
         final textos = Theme.of(contexto).textTheme;
         final data = obtidaEm;
@@ -182,13 +186,15 @@ class BolaTrofeu extends StatelessWidget {
                 Text(
                   conquista.categoria?.titulo ?? '',
                   textAlign: TextAlign.center,
-                  style: textos.labelMedium?.copyWith(color: Cores.tintaSuave),
+                  style: textos.labelMedium?.copyWith(
+                    color: context.cores.tintaSuave,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 Text(
                   conquista.secreta ? 'Missão secreta' : 'Missão',
                   style: textos.labelLarge?.copyWith(
-                    color: Cores.verde,
+                    color: context.cores.destaque,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -205,7 +211,9 @@ class BolaTrofeu extends StatelessWidget {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: data != null ? Cores.trofeuSuave : Cores.fundo,
+                    color: data != null
+                        ? context.cores.trofeuSuave
+                        : context.cores.fundo,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
@@ -213,7 +221,9 @@ class BolaTrofeu extends StatelessWidget {
                         ? 'Conquistado em ${_dataCurta(data)}'
                         : 'Ainda não conquistado',
                     style: textos.labelLarge?.copyWith(
-                      color: data != null ? Cores.tinta : Cores.tintaSuave,
+                      color: data != null
+                          ? context.cores.tinta
+                          : context.cores.tintaSuave,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -253,13 +263,13 @@ class _SeloNumero extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: ganho ? Cores.tinta : Cores.tintaSuave,
+        color: ganho ? context.cores.tinta : context.cores.tintaSuave,
         borderRadius: BorderRadius.circular(9),
       ),
       child: Text(
         texto,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: context.cores.fundo,
           fontSize: 11,
           fontWeight: FontWeight.w800,
           height: 1,

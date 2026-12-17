@@ -40,7 +40,7 @@ class DetalhesModulo extends StatelessWidget {
           children: [
             Text(
               'Módulo ${modulo.numero}',
-              style: textos.labelLarge?.copyWith(color: Cores.verde),
+              style: textos.labelLarge?.copyWith(color: context.cores.destaque),
             ),
             const SizedBox(height: 4),
             Text(
@@ -59,13 +59,13 @@ class DetalhesModulo extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Cores.fundo,
+                  color: context.cores.fundo,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Cores.bordaSuave),
+                  border: Border.all(color: context.cores.bordaSuave),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.lock_outline, color: Cores.tintaSuave),
+                    Icon(Icons.lock_outline, color: context.cores.tintaSuave),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -98,13 +98,17 @@ class DetalhesModulo extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(
                       feita ? Icons.check_circle : iconeDaLicao(licao.id),
-                      color: feita || atual ? Cores.verde : Cores.tintaSuave,
+                      color: feita || atual
+                          ? context.cores.destaque
+                          : context.cores.tintaSuave,
                     ),
                     title: Text(
                       licao.titulo,
                       style: TextStyle(
                         fontWeight: atual ? FontWeight.w700 : FontWeight.w400,
-                        color: feita || atual ? Cores.tinta : Cores.tintaSuave,
+                        color: feita || atual
+                            ? context.cores.tinta
+                            : context.cores.tintaSuave,
                       ),
                     ),
                     trailing: Text(
@@ -114,7 +118,9 @@ class DetalhesModulo extends StatelessWidget {
                         SituacaoLicao.bloqueada => 'Bloqueada',
                       },
                       style: textos.labelSmall?.copyWith(
-                        color: feita || atual ? Cores.verde : Cores.tintaSuave,
+                        color: feita || atual
+                            ? context.cores.destaque
+                            : context.cores.tintaSuave,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -131,8 +137,8 @@ class DetalhesModulo extends StatelessWidget {
                       ? Icons.check_circle
                       : Icons.extension_outlined,
                   color: concluidas.contains(desafio.id)
-                      ? Cores.verde
-                      : Cores.tintaSuave,
+                      ? context.cores.destaque
+                      : context.cores.tintaSuave,
                 ),
                 title: Text('Desafio: ${desafio.titulo}'),
                 subtitle: Text(desafio.objetivo),
@@ -146,8 +152,8 @@ class DetalhesModulo extends StatelessWidget {
                       ? Icons.check_circle
                       : Icons.quiz_outlined,
                   color: (resultadoQuiz?.aprovado ?? false)
-                      ? Cores.verde
-                      : Cores.tintaSuave,
+                      ? context.cores.destaque
+                      : context.cores.tintaSuave,
                 ),
                 title: Text(quiz.titulo),
                 subtitle: Text(
@@ -160,8 +166,8 @@ class DetalhesModulo extends StatelessWidget {
                         '${resultadoQuiz!.melhorAcertos}/${quiz.totalPerguntas}',
                         style: textos.labelSmall?.copyWith(
                           color: resultadoQuiz!.aprovado
-                              ? Cores.verde
-                              : Cores.tintaSuave,
+                              ? context.cores.destaque
+                              : context.cores.tintaSuave,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -170,19 +176,23 @@ class DetalhesModulo extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Cores.verdeSuave,
+                color: context.cores.verdeSuave,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.info_outline, size: 18, color: Cores.verde),
+                  Icon(
+                    Icons.info_outline,
+                    size: 18,
+                    color: context.cores.destaque,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       avisoEducativoTcc,
                       style: textos.bodySmall?.copyWith(
-                        color: Cores.tinta,
+                        color: context.cores.tinta,
                         height: 1.35,
                       ),
                     ),

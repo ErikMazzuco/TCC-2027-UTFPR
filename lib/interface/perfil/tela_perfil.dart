@@ -7,8 +7,10 @@ import '../../dados/progresso_repositorio.dart';
 import '../../dados/trilha_inicial.dart';
 import '../../dominio/conquista.dart';
 import '../../dominio/conta.dart';
+import '../../dominio/preferencia_tema.dart';
 import '../../dominio/progresso.dart';
 import '../../dominio/rede_social.dart';
+import '../controle_tema.dart';
 import '../onboarding/tela_onboarding.dart';
 import '../painel/tela_painel.dart';
 import '../privacidade/tela_privacidade.dart';
@@ -138,12 +140,17 @@ class CorpoPerfil extends StatelessWidget {
     // Ao puxar além do topo, aparece o verde do cabeçalho (e não uma faixa
     // clara entre a barra e o cabeçalho); além do fim, o fundo claro.
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Cores.verde, Cores.verde, Cores.fundo, Cores.fundo],
-          stops: [0, 0.5, 0.5, 1],
+          colors: [
+            Cores.verde,
+            Cores.verde,
+            context.cores.fundo,
+            context.cores.fundo,
+          ],
+          stops: const [0, 0.5, 0.5, 1],
         ),
       ),
       child: _corpo(context),
@@ -160,7 +167,7 @@ class CorpoPerfil extends StatelessWidget {
           ),
           // Material (e não uma cor simples) para o toque dos itens aparecer.
           Material(
-            color: Cores.fundo,
+            color: context.cores.fundo,
             child: Container(
               width: double.infinity,
               alignment: Alignment.topCenter,
@@ -472,9 +479,11 @@ class _Cabecalho extends StatelessWidget {
           ),
           Container(
             height: 24,
-            decoration: const BoxDecoration(
-              color: Cores.fundo,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            decoration: BoxDecoration(
+              color: context.cores.fundo,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
+              ),
             ),
           ),
         ],
@@ -555,7 +564,7 @@ class _BotaoTrofeus extends StatelessWidget {
         label: 'Ver troféus: $conquistados de $total conquistados',
         excludeSemantics: true,
         child: Material(
-          color: Cores.trofeuSuave,
+          color: context.cores.trofeuSuave,
           shape: const StadiumBorder(side: BorderSide(color: Cores.trofeu)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -567,23 +576,23 @@ class _BotaoTrofeus extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.emoji_events,
                       size: 20,
-                      color: Cores.trofeuEscuro,
+                      color: context.cores.trofeuTexto,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       '$conquistados/$total',
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: Cores.tinta,
+                        color: context.cores.tinta,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right,
                       size: 18,
-                      color: Cores.trofeuEscuro,
+                      color: context.cores.trofeuTexto,
                     ),
                   ],
                 ),
@@ -591,6 +600,57 @@ class _BotaoTrofeus extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Tema claro, escuro ou automático (#56). Some nos testes sem o app inteiro.
+class _EscolhaDoTema extends StatelessWidget {
+  const _EscolhaDoTema();
+
+  @override
+  Widget build(BuildContext context) {
+    final controle = ControleDeTema.maybeOf(context);
+    if (controle == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.contrast, color: context.cores.destaque),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  'Tema',
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<PreferenciaTema>(
+              showSelectedIcon: false,
+              segments: [
+                for (final opcao in PreferenciaTema.values)
+                  ButtonSegment(value: opcao, label: Text(opcao.rotulo)),
+              ],
+              selected: {controle.atual},
+              onSelectionChanged: (escolha) =>
+                  controle.aoEscolher(escolha.first),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Automático segue o tema claro ou escuro do aparelho.',
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: context.cores.tintaSuave),
+          ),
+        ],
       ),
     );
   }
@@ -628,9 +688,9 @@ class _Sobre extends StatelessWidget {
           Container(
             padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
             decoration: BoxDecoration(
-              color: Cores.cartao,
+              color: context.cores.cartao,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Cores.bordaSuave),
+              border: Border.all(color: context.cores.bordaSuave),
             ),
             child: Row(
               children: [
@@ -641,7 +701,7 @@ class _Sobre extends StatelessWidget {
                       Text(
                         'Nível ${dados.nivel.numero} · ${dados.nivel.titulo}',
                         style: textos.titleSmall?.copyWith(
-                          color: Cores.verde,
+                          color: context.cores.destaque,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -652,7 +712,7 @@ class _Sobre extends StatelessWidget {
                         '${dados.quizzesAprovados}/'
                         '${dados.totalQuizzesDisponiveis} quiz',
                         style: textos.bodySmall?.copyWith(
-                          color: Cores.tintaSuave,
+                          color: context.cores.tintaSuave,
                         ),
                       ),
                     ],
@@ -679,9 +739,9 @@ class _Sobre extends StatelessWidget {
         if (aoAbrirPainel case final abrir?)
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(
+            leading: Icon(
               Icons.admin_panel_settings_outlined,
-              color: Cores.verde,
+              color: context.cores.destaque,
             ),
             title: const Text('Painel do administrador'),
             subtitle: const Text('Acompanhar o progresso dos alunos'),
@@ -691,7 +751,10 @@ class _Sobre extends StatelessWidget {
         const LinhaSincronizacao(),
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.privacy_tip_outlined, color: Cores.verde),
+          leading: Icon(
+            Icons.privacy_tip_outlined,
+            color: context.cores.destaque,
+          ),
           title: const Text('Privacidade e dados (LGPD)'),
           subtitle: const Text(
             'Consultar, exportar ou excluir sua conta e seus dados',
@@ -701,22 +764,29 @@ class _Sobre extends StatelessWidget {
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.slideshow_outlined, color: Cores.verde),
+          leading: Icon(
+            Icons.slideshow_outlined,
+            color: context.cores.destaque,
+          ),
           title: const Text('Rever apresentação'),
           subtitle: const Text('Como funciona a trilha e a gamificação'),
           trailing: const Icon(Icons.chevron_right),
           onTap: aoReverOnboarding,
         ),
+        const _EscolhaDoTema(),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Cores.verdeSuave,
+            color: context.cores.verdeSuave,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
             avisoEducativoTcc,
-            style: textos.bodySmall?.copyWith(color: Cores.tinta, height: 1.4),
+            style: textos.bodySmall?.copyWith(
+              color: context.cores.tinta,
+              height: 1.4,
+            ),
           ),
         ),
         const SizedBox(height: 20),

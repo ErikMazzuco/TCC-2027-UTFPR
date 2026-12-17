@@ -181,7 +181,7 @@ class _TelaConsentimentoState extends State<TelaConsentimento> {
             'Se não concordar, você pode sair ou excluir sua conta e os dados '
             'dela.',
             textAlign: TextAlign.center,
-            style: textos.bodySmall?.copyWith(color: Cores.tintaSuave),
+            style: textos.bodySmall?.copyWith(color: context.cores.tintaSuave),
           ),
           const SizedBox(height: 4),
           TextButton(

@@ -131,13 +131,13 @@ class _TelaCriarContaState extends State<TelaCriarConta>
                 ),
                 const SizedBox(height: 16),
                 Material(
-                  color: Cores.cartao,
+                  color: context.cores.cartao,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                     side: BorderSide(
                       color: _erroConsentimento
                           ? cores.error
-                          : Cores.bordaSuave,
+                          : context.cores.bordaSuave,
                     ),
                   ),
                   clipBehavior: Clip.antiAlias,
@@ -176,7 +176,7 @@ class _TelaCriarContaState extends State<TelaCriarConta>
                                     'Li e concordo com o Aviso de Privacidade '
                                     '(LGPD) para o tratamento dos meus dados.',
                                     style: textos.bodySmall?.copyWith(
-                                      color: Cores.tinta,
+                                      color: context.cores.tinta,
                                       height: 1.35,
                                     ),
                                   ),
