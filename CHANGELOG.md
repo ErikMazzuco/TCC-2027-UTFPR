@@ -17,6 +17,9 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 ### Corrigido
 - No iPhone, pelo navegador ou pelo app na Tela de Início, voltar arrastando da borda não mostra mais a tela toda verde: o app deixou de criar entradas no histórico do navegador só no iOS, e o gesto fica com o próprio app, que volta uma tela. Nos outros sistemas, o botão "voltar" do navegador continua voltando uma tela (#50).
 
+### Corrigido
+- A última tela da apresentação não diz mais que os dados ficam só no aparelho "sem envio a servidores": com a conta online, ela explica que há uma cópia num servidor no Brasil, como no Aviso de Privacidade 2.1 (#53).
+
 ---
 
 ## [0.4.1] — 2026-12-16

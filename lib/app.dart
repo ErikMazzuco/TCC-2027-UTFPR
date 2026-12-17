@@ -167,7 +167,10 @@ class _AppState extends State<App> {
             );
           }
           if (!_onboardingConcluido) {
-            return TelaOnboarding(aoConcluir: _concluirOnboarding);
+            return TelaOnboarding(
+              aoConcluir: _concluirOnboarding,
+              contaOnline: widget.contas.nuvemAtiva,
+            );
           }
           return TelaLogin(
             contas: widget.contas,

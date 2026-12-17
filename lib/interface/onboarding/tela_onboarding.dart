@@ -8,16 +8,21 @@ import '../tema.dart';
 /// Apresentação inicial (Onboarding) voltada ao primeiro acesso.
 ///
 /// Introduz a proposta educacional do TCC, a gamificação sem competição
-/// punitiva e a transparência de dados offline segundo a LGPD.
+/// punitiva e a transparência sobre onde ficam os dados, segundo a LGPD.
 class TelaOnboarding extends StatefulWidget {
   const TelaOnboarding({
     super.key,
     required this.aoConcluir,
     this.rotuloFinal = 'Começar',
+    this.contaOnline = false,
   });
 
   final VoidCallback aoConcluir;
   final String rotuloFinal;
+
+  /// Com a conta online ligada, a última etapa conta que há uma cópia dos
+  /// dados no servidor; sem ela, que tudo fica só no aparelho.
+  final bool contaOnline;
 
   @override
   State<TelaOnboarding> createState() => _TelaOnboardingState();
@@ -27,7 +32,35 @@ class _TelaOnboardingState extends State<TelaOnboarding> {
   final _paginas = PageController();
   int _indice = 0;
 
-  static const _etapas = [
+  late final List<_EtapaOnboarding> _etapas = [
+    ..._etapasFixas,
+    widget.contaOnline ? _etapaDadosOnline : _etapaDadosNoAparelho,
+  ];
+
+  static const _etapaDadosOnline = _EtapaOnboarding(
+    icone: Icons.verified_user_outlined,
+    destaque: 'Funciona sem internet · LGPD',
+    titulo: 'Seus dados com você',
+    descricao:
+        'Tudo fica salvo no aparelho e funciona sem internet. Uma cópia vai '
+        'para a sua conta online, num servidor no Brasil, para você '
+        'continuar em outro aparelho. A senha é protegida por criptografia, '
+        'e você pode consultar, exportar ou excluir seus dados quando quiser.',
+    mostrarAvisoPrivacidade: true,
+  );
+
+  static const _etapaDadosNoAparelho = _EtapaOnboarding(
+    icone: Icons.verified_user_outlined,
+    destaque: 'Funciona sem internet · LGPD',
+    titulo: 'Seus dados ficam neste aparelho',
+    descricao:
+        'Sua conta, foto e progresso são salvos no aparelho, com senha '
+        'protegida por criptografia. Você pode consultar, exportar ou '
+        'excluir seus dados quando quiser.',
+    mostrarAvisoPrivacidade: true,
+  );
+
+  static const _etapasFixas = [
     _EtapaOnboarding(
       icone: null,
       destaque: 'Aprendizado conceitual',
@@ -47,16 +80,6 @@ class _TelaOnboardingState extends State<TelaOnboarding> {
           'sem rankings competitivos. Conteúdo educativo: não substitui '
           'profissionais habilitados.',
     ),
-    _EtapaOnboarding(
-      icone: Icons.verified_user_outlined,
-      destaque: 'Offline e conforme a LGPD',
-      titulo: 'Seus dados ficam só neste aparelho',
-      descricao:
-          'Sua conta, foto e progresso são salvos localmente no dispositivo, '
-          'com senha protegida por criptografia e sem envio a servidores. Você '
-          'pode consultar, exportar ou excluir seus dados quando quiser.',
-      mostrarAvisoPrivacidade: true,
-    ),
   ];
 
   @override
@@ -75,9 +98,7 @@ class _TelaOnboardingState extends State<TelaOnboarding> {
 
   void _abrirPrivacidade() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const TelaPrivacidade.aviso(),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const TelaPrivacidade.aviso()),
     );
   }
 

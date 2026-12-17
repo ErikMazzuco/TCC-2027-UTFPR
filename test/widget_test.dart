@@ -13,6 +13,7 @@ import 'package:plataforma_fitness/dados/progresso_repositorio.dart';
 import 'package:plataforma_fitness/dados/trilha_inicial.dart';
 import 'package:plataforma_fitness/dominio/rede_social.dart';
 import 'package:plataforma_fitness/interface/inicio/detalhes_modulo.dart';
+import 'package:plataforma_fitness/interface/onboarding/tela_onboarding.dart';
 import 'package:plataforma_fitness/interface/perfil/foto.dart';
 import 'package:plataforma_fitness/interface/perfil/tela_editar_perfil.dart';
 
@@ -209,7 +210,7 @@ void main() {
       await esperar(tester, find.text('Gamificação no seu ritmo'));
 
       await tocar(tester, find.text('Próximo'));
-      await esperar(tester, find.text('Offline e conforme a LGPD'));
+      await esperar(tester, find.text('Funciona sem internet · LGPD'));
       await tocar(tester, find.text('Começar'));
       await esperar(tester, find.text('Primeira vez aqui?'));
 
@@ -331,6 +332,29 @@ void main() {
     expect(find.text('As senhas não são iguais'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'apresentação conta onde ficam os dados, com e sem conta online',
+    (tester) async {
+      for (final online in [true, false]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            home: TelaOnboarding(aoConcluir: () {}, contaOnline: online),
+          ),
+        );
+        await tocar(tester, find.text('Próximo'));
+        await tocar(tester, find.text('Próximo'));
+        await tester.pumpAndSettle();
+        expect(find.text('Funciona sem internet · LGPD'), findsOneWidget);
+        expect(
+          find.textContaining('servidor no Brasil'),
+          online ? findsOneWidget : findsNothing,
+        );
+        expect(find.textContaining('sem envio a servidores'), findsNothing);
+      }
+    },
+  );
 
   testWidgets('editar o perfil atualiza o perfil e o início', (tester) async {
     await criarAna(tester);

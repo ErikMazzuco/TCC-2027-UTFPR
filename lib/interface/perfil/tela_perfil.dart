@@ -85,6 +85,7 @@ class CorpoPerfil extends StatelessWidget {
       MaterialPageRoute<void>(
         builder: (context) => TelaOnboarding(
           rotuloFinal: 'Voltar ao perfil',
+          contaOnline: contas.nuvemAtiva,
           aoConcluir: () => Navigator.of(context).pop(),
         ),
       ),
@@ -282,6 +283,7 @@ class _TelaPerfilState extends State<TelaPerfil>
       MaterialPageRoute<void>(
         builder: (context) => TelaOnboarding(
           rotuloFinal: 'Voltar ao perfil',
+          contaOnline: widget.contas.nuvemAtiva,
           aoConcluir: () => Navigator.of(context).pop(),
         ),
       ),

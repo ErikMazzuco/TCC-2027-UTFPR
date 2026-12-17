@@ -66,6 +66,7 @@ class _TelaLoginState extends State<TelaLogin> with EnvioDeFormulario {
       MaterialPageRoute<void>(
         builder: (context) => TelaOnboarding(
           rotuloFinal: 'Voltar ao login',
+          contaOnline: widget.contas.nuvemAtiva,
           aoConcluir: () => Navigator.of(context).pop(),
         ),
       ),
