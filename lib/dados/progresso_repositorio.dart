@@ -20,7 +20,7 @@ class ProgressoRepositorio {
   /// O desafio é guardado como as lições: uma etapa concluída da trilha, com
   /// a data da primeira vez. Assim ele sincroniza com a conta online e
   /// aparece no painel sem tabela nova. Jogar de novo não muda nada.
-  Future<void> concluirDesafio(int contaId, DesafioPares desafio) =>
+  Future<void> concluirDesafio(int contaId, Desafio desafio) =>
       _concluirEtapa(contaId, desafio.id);
 
   Future<void> _concluirEtapa(int contaId, String etapa) {

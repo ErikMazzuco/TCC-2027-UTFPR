@@ -8,10 +8,12 @@ import '../../dados/trilha_inicial.dart';
 import '../../dominio/conquista.dart';
 import '../../dominio/conta.dart';
 import '../../dominio/desafio.dart';
+import '../../dominio/mapa_corpo.dart';
 import '../../dominio/modulo.dart';
 import '../../dominio/progresso.dart';
 import '../../dominio/quiz.dart';
-import '../desafio/tela_desafio.dart';
+import '../desafio/tela_ligue_os_pares.dart';
+import '../desafio/tela_mapa_corpo.dart';
 import '../licao/tela_licao.dart';
 import '../perfil/aba_trofeus.dart';
 import '../perfil/avatar.dart';
@@ -319,33 +321,43 @@ class _TelaInicioState extends State<TelaInicio> {
     _comemorarConquistas(conquistasNovas);
   }
 
-  Future<void> _abrirDesafio(Modulo modulo, DesafioPares desafio) async {
+  Future<void> _abrirDesafio(Modulo modulo, Desafio desafio) async {
     ScaffoldMessenger.of(context).clearSnackBars();
     final conquistasNovas = <Conquista>[];
+
+    Future<void> aoConcluir(int _) async {
+      try {
+        await widget.progresso.concluirDesafio(widget.conta.id, desafio);
+        if (mounted) {
+          setState(() => _concluidas = {...?_concluidas, desafio.id});
+        }
+        if (await _concederConquista(desafio.conquista)) {
+          conquistasNovas.add(desafio.conquista);
+        }
+      } catch (e) {
+        debugPrint('$e');
+        if (mounted) {
+          _avisar('Não foi possível salvar o desafio. Tente de novo.');
+        }
+      }
+    }
 
     await Navigator.of(context).push(
       MaterialPageRoute<bool>(
         fullscreenDialog: true,
-        builder: (_) => TelaDesafio(
-          modulo: modulo,
-          desafio: desafio,
-          aoConcluir: (_) async {
-            try {
-              await widget.progresso.concluirDesafio(widget.conta.id, desafio);
-              if (mounted) {
-                setState(() => _concluidas = {...?_concluidas, desafio.id});
-              }
-              if (await _concederConquista(Conquista.conexoesCertas)) {
-                conquistasNovas.add(Conquista.conexoesCertas);
-              }
-            } catch (e) {
-              debugPrint('$e');
-              if (mounted) {
-                _avisar('Não foi possível salvar o desafio. Tente de novo.');
-              }
-            }
-          },
-        ),
+        builder: (_) => switch (desafio) {
+          DesafioPares() => TelaLigueOsPares(
+            modulo: modulo,
+            desafio: desafio,
+            aoConcluir: aoConcluir,
+          ),
+          DesafioMapa() => TelaMapaCorpo(
+            modulo: modulo,
+            desafio: desafio,
+            aoConcluir: aoConcluir,
+          ),
+          _ => throw UnimplementedError('Desafio sem tela: ${desafio.id}'),
+        },
       ),
     );
 

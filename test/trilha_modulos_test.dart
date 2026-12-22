@@ -81,6 +81,23 @@ void main() {
     });
   });
 
+  test('o módulo 3 aparece no fim, mas não abre nem conta (#58)', () {
+    final modulo3 = trilhaInicial.last;
+    expect((modulo3.numero, modulo3.disponivel), (3, false));
+    final tudoFeito = {
+      for (final m in trilhaInicial) ...[
+        for (final l in m.licoes) l.id,
+        ?m.desafio?.id,
+      ],
+    };
+    final aprovados = {
+      for (final m in trilhaInicial)
+        if (m.quiz case final quiz?) quiz.id: resultado(quiz, aprovado: true),
+    };
+    expect(trilhaInicial.liberado(modulo3, aprovados), isFalse);
+    expect(trilhaInicial.moduloDaVez(tudoFeito, aprovados), modulo2);
+  });
+
   group('troféus em fileiras (#54)', () {
     test('quatro fileiras de quatro, sem o troféu aposentado', () {
       expect(Conquista.visiveis, hasLength(16));
@@ -90,7 +107,7 @@ void main() {
       expect(Conquista.visiveis, isNot(contains(Conquista.naPontaDaLingua)));
       expect(
         Conquista.daCategoria(CategoriaConquista.jogos).where((c) => c.secreta),
-        hasLength(3),
+        hasLength(2),
       );
     });
 

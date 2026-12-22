@@ -110,7 +110,9 @@ enum Conquista {
     modulo: 4,
   ),
 
-  // Jogos: um troféu por jogo. Os que ainda não existem ficam em segredo.
+  // Jogos: um troféu por jogo. Os que ainda não existem ficam em segredo. O
+  // nome no código é o que está gravado no banco: quando o jogo chega, mudam
+  // só os textos.
   conexoesCertas(
     'Conexões certas',
     'Complete o jogo "Ligue os pares".',
@@ -120,11 +122,12 @@ enum Conquista {
     categoria: CategoriaConquista.jogos,
   ),
   jogoSecreto2(
-    'Troféu secreto',
-    'Este troféu chega junto com um jogo novo. Fique de olho!',
-    finalidade: 'Reservado para um jogo futuro.',
+    'Corpo mapeado',
+    'Complete o jogo "Mapa do corpo".',
+    finalidade:
+        'Reconhecer a localização e a função dos grupos musculares no corpo '
+        '(objetivo específico 3 do TCC).',
     categoria: CategoriaConquista.jogos,
-    secreta: true,
   ),
   jogoSecreto3(
     'Troféu secreto',

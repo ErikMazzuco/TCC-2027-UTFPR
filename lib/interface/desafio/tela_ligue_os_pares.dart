@@ -5,14 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../dominio/desafio.dart';
 import '../../dominio/modulo.dart';
 import '../tema.dart';
+import 'pecas_desafio.dart';
 
 /// Desafio "Ligue os pares" (#25): duas colunas, toca-se um item de cada lado.
 ///
 /// Sem cronômetro e sem vidas. O par errado treme, e aparece o que o conceito
 /// escolhido significa. Certo e errado nunca dependem só da cor: há ícone,
 /// texto e anúncio para o leitor de tela.
-class TelaDesafio extends StatefulWidget {
-  const TelaDesafio({
+class TelaLigueOsPares extends StatefulWidget {
+  const TelaLigueOsPares({
     super.key,
     required this.modulo,
     required this.desafio,
@@ -30,10 +31,10 @@ class TelaDesafio extends StatefulWidget {
   final Random? sorteio;
 
   @override
-  State<TelaDesafio> createState() => _TelaDesafioState();
+  State<TelaLigueOsPares> createState() => _TelaLigueOsParesState();
 }
 
-class _TelaDesafioState extends State<TelaDesafio> {
+class _TelaLigueOsParesState extends State<TelaLigueOsPares> {
   late PartidaPares _partida = _novaPartida();
 
   /// Mensagem da última jogada errada, com o par que tremeu.
@@ -101,27 +102,9 @@ class _TelaDesafioState extends State<TelaDesafio> {
   }
 
   Future<void> _confirmarSaida() async {
-    final sair = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Sair do desafio?'),
-        content: const Text(
-          'Os pares desta partida não ficam salvos. Ao voltar, o desafio '
-          'recomeça.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Continuar jogando'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Sair'),
-          ),
-        ],
-      ),
-    );
-    if (sair == true && mounted) Navigator.of(context).pop(_terminou);
+    if (await confirmarSaidaDoDesafio(context) && mounted) {
+      Navigator.of(context).pop(_terminou);
+    }
   }
 
   @override
@@ -143,7 +126,7 @@ class _TelaDesafioState extends State<TelaDesafio> {
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
-              child: _terminou ? _resultado(context) : _tabuleiro(context),
+              child: _terminou ? _resultado() : _tabuleiro(context),
             ),
           ),
         ),
@@ -235,7 +218,7 @@ class _TelaDesafioState extends State<TelaDesafio> {
         Semantics(
           liveRegion: true,
           child: switch ((partida.faseConcluida, _ultimoErro)) {
-            (true, _) => _Aviso(
+            (true, _) => AvisoDesafio(
               acerto: true,
               titulo: partida.ultimaFase
                   ? 'Todos os pares ligados!'
@@ -246,7 +229,7 @@ class _TelaDesafioState extends State<TelaDesafio> {
                   ? '1 tentativa errada nesta fase.'
                   : '${partida.errosNaFase} tentativas erradas nesta fase.',
             ),
-            (false, final erro?) => _Aviso(
+            (false, final erro?) => AvisoDesafio(
               acerto: false,
               titulo: 'Ainda não',
               texto: erro.feedback,
@@ -270,99 +253,18 @@ class _TelaDesafioState extends State<TelaDesafio> {
     );
   }
 
-  Widget _resultado(BuildContext context) {
-    final textos = Theme.of(context).textTheme;
-    final erros = _partida.erros;
-    final revisar = [
+  Widget _resultado() => ResultadoDesafio(
+    desafio: widget.desafio,
+    feito: 'Você ligou os ${widget.desafio.totalPares} pares',
+    erros: _partida.erros,
+    elogioSemErros: 'Você já reconhece os conceitos do módulo no dia a dia.',
+    revisar: [
       for (final (i, fase) in widget.desafio.fases.indexed)
         if (_partida.errosPorFase[i] > 0)
           widget.modulo.buscarLicao(fase.licaoId),
-    ].nonNulls.toList();
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
-      children: [
-        Center(
-          child: Container(
-            width: 96,
-            height: 96,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Cores.trofeu,
-              boxShadow: [
-                BoxShadow(
-                  color: context.cores.trofeuEscuro,
-                  offset: const Offset(0, 5),
-                ),
-              ],
-            ),
-            child: const Icon(
-              Icons.extension,
-              size: 48,
-              color: Cores.sobreTrofeu,
-            ),
-          ),
-        ),
-        const SizedBox(height: 20),
-        Text(
-          'Desafio concluído!',
-          textAlign: TextAlign.center,
-          style: textos.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Você ligou os ${widget.desafio.totalPares} pares '
-          '${switch (erros) {
-            0 => 'sem nenhum erro.',
-            1 => 'com 1 tentativa errada.',
-            _ => 'com $erros tentativas erradas.',
-          }}',
-          textAlign: TextAlign.center,
-          style: textos.bodyLarge,
-        ),
-        const SizedBox(height: 20),
-        if (revisar.isEmpty)
-          const _Aviso(
-            acerto: true,
-            titulo: 'Conceitos na ponta da língua',
-            texto:
-                'Você já reconhece os conceitos do módulo no dia a dia. O '
-                'quiz é o próximo passo.',
-          )
-        else ...[
-          Text(
-            'Os erros mostram o que vale revisar:',
-            style: textos.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          for (final licao in revisar)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.menu_book, color: context.cores.revisaoTinta),
-              title: Text(licao.titulo),
-              subtitle: licao.pontoChave == null
-                  ? null
-                  : Text(licao.pontoChave!),
-            ),
-        ],
-        const SizedBox(height: 8),
-        Text(
-          'Fonte: ${widget.desafio.fonte}',
-          style: textos.bodySmall?.copyWith(color: context.cores.tintaSuave),
-        ),
-        const SizedBox(height: 24),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Voltar para a trilha'),
-        ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: _jogarDeNovo,
-          icon: const Icon(Icons.replay),
-          label: const Text('Jogar de novo'),
-        ),
-      ],
-    );
-  }
+    ].nonNulls.toList(),
+    aoJogarDeNovo: _jogarDeNovo,
+  );
 }
 
 class _Coluna extends StatelessWidget {
@@ -548,56 +450,6 @@ class _TremerState extends State<_Tremer> with SingleTickerProviderStateMixin {
           child: filho,
         );
       },
-    );
-  }
-}
-
-class _Aviso extends StatelessWidget {
-  const _Aviso({
-    required this.acerto,
-    required this.titulo,
-    required this.texto,
-  });
-
-  final bool acerto;
-  final String titulo;
-  final String texto;
-
-  @override
-  Widget build(BuildContext context) {
-    final textos = Theme.of(context).textTheme;
-    final destaque = acerto
-        ? context.cores.destaque
-        : context.cores.revisaoTinta;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: acerto ? context.cores.verdeSuave : context.cores.revisaoFundo,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(acerto ? Icons.check_circle : Icons.info, color: destaque),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  titulo,
-                  style: textos.titleSmall?.copyWith(
-                    color: destaque,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(texto, style: textos.bodyMedium),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

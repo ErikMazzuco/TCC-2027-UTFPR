@@ -285,9 +285,8 @@ class _LinhaAluno extends StatelessWidget {
                   _Selo('Lições ${resumo.licoesConcluidas}/$total'),
                   if (resumo.totalDesafiosDisponiveis > 0)
                     _Selo(
-                      resumo.desafiosConcluidos > 0
-                          ? 'Desafio feito'
-                          : 'Desafio não feito',
+                      'Desafios ${resumo.desafiosConcluidos}/'
+                      '${resumo.totalDesafiosDisponiveis}',
                     ),
                   _Selo(
                     resumo.quizzesAprovados > 0

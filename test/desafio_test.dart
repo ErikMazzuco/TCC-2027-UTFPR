@@ -11,10 +11,10 @@ import 'package:plataforma_fitness/dados/trilha_inicial.dart';
 import 'package:plataforma_fitness/dominio/desafio.dart';
 import 'package:plataforma_fitness/dominio/modulo.dart';
 import 'package:plataforma_fitness/dominio/progresso.dart';
-import 'package:plataforma_fitness/interface/desafio/tela_desafio.dart';
+import 'package:plataforma_fitness/interface/desafio/tela_ligue_os_pares.dart';
 
 final modulo = trilhaInicial.first;
-final desafio = modulo.desafio!;
+final desafio = modulo.desafio! as DesafioPares;
 
 /// Posição, na coluna da direita, do conceito certo para o item [esquerda].
 int certo(PartidaPares p, int esquerda) =>
@@ -136,7 +136,7 @@ void main() {
       expect(com.pontos - sem.pontos, ResumoProgresso.pontosPorDesafio);
       expect(com.licoesConcluidas, sem.licoesConcluidas);
       expect(com.desafiosConcluidos, 1);
-      expect(com.totalDesafiosDisponiveis, 1);
+      expect(com.totalDesafiosDisponiveis, 2);
     });
 
     test('depois das lições o próximo passo é o desafio, e depois o quiz', () {
@@ -179,7 +179,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: TelaDesafio(
+        home: TelaLigueOsPares(
           modulo: modulo,
           desafio: desafio,
           sorteio: Random(5),

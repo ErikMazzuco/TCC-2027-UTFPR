@@ -8,6 +8,21 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ## [Não publicado]
 
+### Adicionado
+
+- **Desafio "Mapa do corpo" no módulo 2 (#57):**
+  - A pessoa toca, num boneco de frente e de costas, no músculo que o jogo pede. São três fases (onde fica, o que faz e no dia a dia), com 4 perguntas sorteadas em cada uma.
+  - Ao errar, o app diz qual músculo foi tocado e o que ele faz. A partir do segundo erro na mesma pergunta, mostra uma dica do lugar. Sem cronômetro nem vidas.
+  - O conteúdo vem das lições do módulo 2 (Betts et al., OpenStax). O boneco é um esquema didático desenhado no próprio app, nos temas claro e escuro.
+  - "Responder pela lista" troca o boneco por uma lista de lugares do corpo, para teclado e leitor de tela.
+  - Libera com as lições, não bloqueia o quiz e vale 20 pontos na primeira conclusão. O primeiro troféu secreto da fileira de jogos foi revelado: "Corpo mapeado".
+- **Módulo 3 no fim da trilha (#58):** cartão bloqueado com "Lança em breve". O título é provisório até o tema e a fonte serem definidos com o orientador.
+
+### Alterado
+
+- Os desafios ganharam uma base comum (`Desafio`), com o troféu de cada jogo definido no conteúdo da trilha (#57).
+- O painel do administrador mostra quantos desafios o aluno fez ("Desafios 1/2") (#57).
+
 ---
 
 ## [0.6.0] — 2026-12-17

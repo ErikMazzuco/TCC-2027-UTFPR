@@ -29,7 +29,7 @@ class Modulo {
 
   /// Desafio de aplicação, entre as lições e o quiz (#25). Libera com as
   /// lições, como o quiz, mas não o bloqueia. Nulo quando não existe.
-  final DesafioPares? desafio;
+  final Desafio? desafio;
 
   /// Quiz de verificação ao final do módulo. Nulo quando ainda não existe.
   final QuizModulo? quiz;

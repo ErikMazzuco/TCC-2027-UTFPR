@@ -41,7 +41,7 @@ class AbaTrilha extends StatelessWidget {
   final ValueChanged<Modulo> aoAbrirModulo;
   final ValueChanged<Licao> aoAbrirLicao;
   final void Function(Modulo modulo, QuizModulo quiz) aoAbrirQuiz;
-  final void Function(Modulo modulo, DesafioPares desafio) aoAbrirDesafio;
+  final void Function(Modulo modulo, Desafio desafio) aoAbrirDesafio;
   final ValueChanged<String> aoTocarBloqueada;
 
   @override

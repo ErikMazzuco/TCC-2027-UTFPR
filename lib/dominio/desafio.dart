@@ -1,20 +1,16 @@
 import 'dart:math';
 
-/// Desafio "Ligue os pares" (#25, objetivo específico 3 do TCC): a pessoa
-/// aplica os conceitos do módulo a situações do dia a dia, ligando cada item
-/// da coluna da esquerda ao conceito da direita.
-///
-/// O erro também ensina: um par errado mostra o que o conceito escolhido
-/// significa, sem entregar a resposta (Hattie e Timperley, 2007). Não há
-/// cronômetro nem vidas, para não punir quem ainda está aprendendo
-/// (Seção 2.1.4 do TCC).
-class DesafioPares {
-  const DesafioPares({
+import 'conquista.dart';
+
+/// Jogo de aplicação de um módulo, entre as lições e o quiz. Cada tipo de jogo
+/// é uma subclasse, com a sua própria partida e a sua própria tela.
+abstract class Desafio {
+  const Desafio({
     required this.id,
     required this.titulo,
     required this.objetivo,
-    required this.fases,
     required this.fonte,
+    required this.conquista,
   });
 
   /// Gravado como etapa concluída da trilha: não mude os que já existem.
@@ -23,8 +19,31 @@ class DesafioPares {
 
   /// Verbo + complemento (Anderson e Krathwohl, 2001).
   final String objetivo;
-  final List<FaseDesafio> fases;
   final String fonte;
+
+  /// Troféu de quem completa o jogo pela primeira vez.
+  final Conquista conquista;
+}
+
+/// Desafio "Ligue os pares" (#25, objetivo específico 3 do TCC): a pessoa
+/// aplica os conceitos do módulo a situações do dia a dia, ligando cada item
+/// da coluna da esquerda ao conceito da direita.
+///
+/// O erro também ensina: um par errado mostra o que o conceito escolhido
+/// significa, sem entregar a resposta (Hattie e Timperley, 2007). Não há
+/// cronômetro nem vidas, para não punir quem ainda está aprendendo
+/// (Seção 2.1.4 do TCC).
+class DesafioPares extends Desafio {
+  const DesafioPares({
+    required super.id,
+    required super.titulo,
+    required super.objetivo,
+    required super.fonte,
+    required super.conquista,
+    required this.fases,
+  });
+
+  final List<FaseDesafio> fases;
 
   int get totalPares =>
       fases.fold(0, (soma, fase) => soma + fase.conceitos.length);

@@ -1,4 +1,6 @@
+import '../dominio/conquista.dart';
 import '../dominio/desafio.dart';
+import '../dominio/mapa_corpo.dart';
 import '../dominio/modulo.dart';
 import '../dominio/quiz.dart';
 
@@ -195,6 +197,7 @@ const trilhaInicial = <Modulo>[
     desafio: DesafioPares(
       id: 'm1-desafio-pares',
       titulo: 'Ligue os pares',
+      conquista: Conquista.conexoesCertas,
       objetivo:
           'Aplicar os conceitos do módulo a situações do dia a dia, ligando '
           'cada uma ao domínio, à intensidade ou à capacidade física certa.',
@@ -684,6 +687,181 @@ const trilhaInicial = <Modulo>[
         ],
       ),
     ],
+    desafio: DesafioMapa(
+      id: 'm2-desafio-mapa',
+      titulo: 'Mapa do corpo',
+      conquista: Conquista.jogoSecreto2,
+      objetivo:
+          'Localizar os principais grupos musculares no corpo e relacionar '
+          'cada um ao movimento que ele faz.',
+      fonte: '$_openstax, seções 11.3 a 11.6.',
+      musculos: {
+        Musculo.deltoide: FichaMusculo(
+          nome: 'deltoide',
+          lugar: 'No ombro',
+          explicacao: 'Ele cobre o ombro e afasta o braço do corpo.',
+          licaoId: 'm2-membros',
+        ),
+        Musculo.peitoral: FichaMusculo(
+          nome: 'peitoral maior',
+          lugar: 'No peito',
+          explicacao: 'Ele fica no peito e também move o braço.',
+          licaoId: 'm2-membros',
+        ),
+        Musculo.biceps: FichaMusculo(
+          nome: 'bíceps braquial',
+          lugar: 'Na frente do braço',
+          explicacao: 'Ele dobra o cotovelo.',
+          licaoId: 'm2-como-movem',
+        ),
+        Musculo.triceps: FichaMusculo(
+          nome: 'tríceps braquial',
+          lugar: 'Atrás do braço',
+          explicacao: 'Ele estende o cotovelo.',
+          licaoId: 'm2-como-movem',
+        ),
+        Musculo.retoDoAbdome: FichaMusculo(
+          nome: 'reto do abdome',
+          lugar: 'Na frente da barriga',
+          explicacao: 'Ele vai das costelas ao quadril e flexiona a coluna.',
+          licaoId: 'm2-tronco',
+        ),
+        Musculo.eretorDaEspinha: FichaMusculo(
+          nome: 'eretor da espinha',
+          lugar: 'Nas costas, ao longo da coluna',
+          explicacao: 'Ele estende a coluna e ajuda a manter o corpo ereto.',
+          licaoId: 'm2-tronco',
+        ),
+        Musculo.gluteoMaximo: FichaMusculo(
+          nome: 'glúteo máximo',
+          lugar: 'No quadril, atrás',
+          explicacao: 'Ele leva a coxa para trás.',
+          licaoId: 'm2-membros',
+        ),
+        Musculo.quadriceps: FichaMusculo(
+          nome: 'quadríceps femoral',
+          lugar: 'Na frente da coxa',
+          explicacao: 'Ele estende o joelho.',
+          licaoId: 'm2-membros',
+        ),
+        Musculo.isquiotibiais: FichaMusculo(
+          nome: 'isquiotibiais',
+          lugar: 'Atrás da coxa',
+          explicacao: 'Eles flexionam o joelho.',
+          licaoId: 'm2-membros',
+        ),
+        Musculo.panturrilha: FichaMusculo(
+          nome: 'panturrilha',
+          lugar: 'Atrás da perna, abaixo do joelho',
+          explicacao: 'Ela abaixa a ponta do pé e faz o calcanhar subir.',
+          licaoId: 'm2-membros',
+        ),
+      },
+      fases: [
+        FaseMapa(
+          titulo: 'Onde fica',
+          perguntas: [
+            PerguntaMapa(Musculo.deltoide, 'Toque no deltoide.'),
+            PerguntaMapa(Musculo.peitoral, 'Toque no peitoral maior.'),
+            PerguntaMapa(Musculo.biceps, 'Toque no bíceps braquial.'),
+            PerguntaMapa(Musculo.triceps, 'Toque no tríceps braquial.'),
+            PerguntaMapa(Musculo.retoDoAbdome, 'Toque no reto do abdome.'),
+            PerguntaMapa(
+              Musculo.eretorDaEspinha,
+              'Toque no eretor da espinha.',
+            ),
+            PerguntaMapa(Musculo.gluteoMaximo, 'Toque no glúteo máximo.'),
+            PerguntaMapa(Musculo.quadriceps, 'Toque no quadríceps femoral.'),
+            PerguntaMapa(Musculo.isquiotibiais, 'Toque nos isquiotibiais.'),
+            PerguntaMapa(Musculo.panturrilha, 'Toque na panturrilha.'),
+          ],
+        ),
+        FaseMapa(
+          titulo: 'O que faz',
+          perguntas: [
+            PerguntaMapa(
+              Musculo.deltoide,
+              'Qual é o principal músculo que afasta o braço do corpo?',
+            ),
+            PerguntaMapa(Musculo.biceps, 'Qual músculo dobra o cotovelo?'),
+            PerguntaMapa(Musculo.triceps, 'Qual músculo estende o cotovelo?'),
+            PerguntaMapa(
+              Musculo.retoDoAbdome,
+              'Qual músculo flexiona a coluna?',
+            ),
+            PerguntaMapa(
+              Musculo.eretorDaEspinha,
+              'Qual é o principal músculo que estende a coluna?',
+            ),
+            PerguntaMapa(
+              Musculo.gluteoMaximo,
+              'Qual músculo do quadril leva a coxa para trás?',
+            ),
+            PerguntaMapa(
+              Musculo.quadriceps,
+              'Qual grupo muscular estende o joelho?',
+            ),
+            PerguntaMapa(
+              Musculo.isquiotibiais,
+              'Qual grupo muscular da coxa flexiona o joelho?',
+            ),
+            PerguntaMapa(
+              Musculo.panturrilha,
+              'Qual grupo muscular faz o calcanhar subir?',
+            ),
+          ],
+        ),
+        FaseMapa(
+          titulo: 'No dia a dia',
+          perguntas: [
+            PerguntaMapa(
+              Musculo.deltoide,
+              'Você levanta o braço para o lado para chamar o ônibus. Qual '
+              'músculo afasta o braço do corpo?',
+            ),
+            PerguntaMapa(
+              Musculo.biceps,
+              'Você dobra o cotovelo para levar um copo à boca. Quem faz esse '
+              'movimento?',
+            ),
+            PerguntaMapa(
+              Musculo.triceps,
+              'Você estica o cotovelo para empurrar uma porta. Qual músculo do '
+              'braço o estende?',
+            ),
+            PerguntaMapa(
+              Musculo.retoDoAbdome,
+              'De barriga para cima na cama, você se senta. Qual músculo '
+              'flexiona a coluna?',
+            ),
+            PerguntaMapa(
+              Musculo.eretorDaEspinha,
+              'Você amarrou o tênis e agora endireita as costas. Qual músculo '
+              'estende a coluna?',
+            ),
+            PerguntaMapa(
+              Musculo.gluteoMaximo,
+              'De pé, você leva a perna toda para trás. Qual músculo do '
+              'quadril move a coxa?',
+            ),
+            PerguntaMapa(
+              Musculo.quadriceps,
+              'Você chuta uma bola e o joelho estica. Quem o estende?',
+            ),
+            PerguntaMapa(
+              Musculo.isquiotibiais,
+              'Você dobra o joelho para olhar a sola do tênis. Qual grupo da '
+              'coxa faz isso?',
+            ),
+            PerguntaMapa(
+              Musculo.panturrilha,
+              'Você fica na ponta dos pés para alcançar a prateleira. Quem '
+              'ergue o calcanhar?',
+            ),
+          ],
+        ),
+      ],
+    ),
     quiz: QuizModulo(
       id: 'm2-quiz',
       titulo: 'Quiz do módulo 2',
@@ -826,5 +1004,13 @@ const trilhaInicial = <Modulo>[
         ),
       ],
     ),
+  ),
+  // Só anuncia que a trilha continua (#58). O título fica neutro até o tema e
+  // a fonte serem definidos com o orientador.
+  Modulo(
+    numero: 3,
+    titulo: 'Novo tema',
+    objetivo: 'Continuar a trilha com um novo tema.',
+    status: StatusModulo.emBreve,
   ),
 ];

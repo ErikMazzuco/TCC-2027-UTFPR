@@ -38,7 +38,7 @@ class CaminhoLicoes extends StatelessWidget {
   final ValueChanged<Licao> aoAbrir;
   final ResultadoQuiz? resultadoQuiz;
   final ValueChanged<QuizModulo>? aoAbrirQuiz;
-  final ValueChanged<DesafioPares>? aoAbrirDesafio;
+  final ValueChanged<Desafio>? aoAbrirDesafio;
 
   /// Recebe o motivo de a parada ainda não abrir.
   final ValueChanged<String> aoTocarBloqueada;
@@ -77,7 +77,7 @@ class CaminhoLicoes extends StatelessWidget {
         ),
       if (desafio != null)
         _Parada(
-          icone: Icons.extension,
+          icone: iconeDoDesafio(desafio),
           titulo: desafio.titulo,
           situacao: modulo.situacaoDesafio(concluidas),
           // "Desafio" vai na legenda para o título caber em tela pequena.

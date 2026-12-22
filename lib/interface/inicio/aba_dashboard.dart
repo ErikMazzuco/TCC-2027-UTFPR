@@ -35,7 +35,7 @@ class AbaDashboard extends StatelessWidget {
   final ValueChanged<Modulo> aoAbrirModulo;
   final ValueChanged<Licao> aoAbrirLicao;
   final void Function(Modulo modulo, QuizModulo quiz) aoAbrirQuiz;
-  final void Function(Modulo modulo, DesafioPares desafio) aoAbrirDesafio;
+  final void Function(Modulo modulo, Desafio desafio) aoAbrirDesafio;
 
   @override
   Widget build(BuildContext context) {
