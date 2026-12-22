@@ -401,8 +401,7 @@ const trilhaInicial = <Modulo>[
             ),
             AlternativaQuiz(
               'Somente atividades que deixam a pessoa muito ofegante.',
-              feedback:
-                  'Atividades leves também contam e já trazem benefícios.',
+              feedback: 'Atividades leves também são atividade física.',
             ),
             AlternativaQuiz(
               'Apenas práticas orientadas em competições esportivas.',
@@ -472,7 +471,8 @@ const trilhaInicial = <Modulo>[
             ),
             AlternativaQuiz(
               'Repouso (esforço 0 em 10).',
-              feedback: 'Em repouso não há aumento perceptível da respiração.',
+              feedback:
+                  'A respiração mais rápida já indica esforço, não repouso.',
             ),
           ],
           indiceCorreta: 1,
@@ -549,9 +549,8 @@ const trilhaInicial = <Modulo>[
           ],
           indiceCorreta: 2,
           explicacao:
-              'A flexibilidade favorece a amplitude dos movimentos, '
-              'facilitando ações cotidianas como se vestir ou agachar para '
-              'pegar algo no chão.',
+              'A flexibilidade é a capacidade que ajuda você a se vestir ou a '
+              'agachar para pegar algo no chão sem dificuldade.',
           fonte: '$_guia, p. 9.',
         ),
       ],

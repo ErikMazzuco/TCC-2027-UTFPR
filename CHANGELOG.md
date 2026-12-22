@@ -30,6 +30,16 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 - Os desafios ganharam uma base comum (`Desafio`), com o troféu de cada jogo definido no conteúdo da trilha (#57).
 - O painel do administrador mostra quantos desafios o aluno fez ("Desafios 1/3") (#57).
+- Configuração do VS Code só com as três formas de rodar o app: normal, profile e release (#11).
+
+### Corrigido
+
+- Três explicações do quiz do módulo 1 iam além do Guia de Atividade Física; a da flexibilidade falava em "amplitude dos movimentos". Agora seguem o texto das páginas citadas. As dos módulos 2 e 3 também foram conferidas com as fontes (#12).
+
+### Documentação
+
+- Definição pedagógica de desafio, com regras de projeto e fundamentos, em `docs/especificacao/desafios.md` (#25).
+- Consulta que confere as regras de acesso do banco online, em `supabase/conferencia.sql` (#43).
 
 ---
 
