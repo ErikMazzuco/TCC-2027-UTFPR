@@ -283,6 +283,7 @@ class _SeloNumero extends StatelessWidget {
 IconData iconeDoTrofeu(Conquista conquista) => switch (conquista) {
   Conquista.conexoesCertas => Icons.extension,
   Conquista.jogoSecreto2 => Icons.accessibility,
+  Conquista.jogoSecreto3 => Icons.style,
   _ when conquista.secreta => Icons.question_mark,
   _ => switch (conquista.categoria) {
     CategoriaConquista.chegada => Icons.flag,

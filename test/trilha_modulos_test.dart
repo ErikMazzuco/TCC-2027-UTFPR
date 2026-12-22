@@ -81,9 +81,9 @@ void main() {
     });
   });
 
-  test('o módulo 3 aparece no fim, mas não abre nem conta (#58)', () {
-    final modulo3 = trilhaInicial.last;
-    expect((modulo3.numero, modulo3.disponivel), (3, false));
+  test('o módulo 4 aparece no fim, mas não abre nem conta (#58)', () {
+    final modulo4 = trilhaInicial.last;
+    expect((modulo4.numero, modulo4.disponivel), (4, false));
     final tudoFeito = {
       for (final m in trilhaInicial) ...[
         for (final l in m.licoes) l.id,
@@ -94,8 +94,8 @@ void main() {
       for (final m in trilhaInicial)
         if (m.quiz case final quiz?) quiz.id: resultado(quiz, aprovado: true),
     };
-    expect(trilhaInicial.liberado(modulo3, aprovados), isFalse);
-    expect(trilhaInicial.moduloDaVez(tudoFeito, aprovados), modulo2);
+    expect(trilhaInicial.liberado(modulo4, aprovados), isFalse);
+    expect(trilhaInicial.moduloDaVez(tudoFeito, aprovados), trilhaInicial[2]);
   });
 
   group('troféus em fileiras (#54)', () {
@@ -107,7 +107,7 @@ void main() {
       expect(Conquista.visiveis, isNot(contains(Conquista.naPontaDaLingua)));
       expect(
         Conquista.daCategoria(CategoriaConquista.jogos).where((c) => c.secreta),
-        hasLength(2),
+        hasLength(1),
       );
     });
 

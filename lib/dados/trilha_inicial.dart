@@ -1,5 +1,6 @@
 import '../dominio/conquista.dart';
 import '../dominio/desafio.dart';
+import '../dominio/jogo_memoria.dart';
 import '../dominio/mapa_corpo.dart';
 import '../dominio/modulo.dart';
 import '../dominio/quiz.dart';
@@ -11,6 +12,12 @@ const _guia =
 /// Fonte do Módulo 2: o Guia não trata de grupos musculares (#21). Livro
 /// universitário aberto (CC BY-NC-SA 4.0), citado por seção.
 const _openstax = 'Betts et al., Anatomy and Physiology 2e (OpenStax, 2022)';
+
+/// Fonte da lição sobre sono do Módulo 3 (#59): páginas "How Much Sleep Is
+/// Enough?" e "How Sleep Affects Your Health".
+const _nhlbi =
+    'National Heart, Lung, and Blood Institute, How Sleep Works e Sleep '
+    'Deprivation and Deficiency (NIH, 2022)';
 
 /// Aviso educativo obrigatório segundo o escopo do TCC (Seções 2.4 e 3.2.3).
 const avisoEducativoTcc =
@@ -1005,10 +1012,405 @@ const trilhaInicial = <Modulo>[
       ],
     ),
   ),
+  Modulo(
+    numero: 3,
+    titulo: 'Descanso e recuperação',
+    objetivo:
+        'Explicar o que é recuperação muscular e por que o descanso faz parte '
+        'do exercício.',
+    status: StatusModulo.disponivel,
+    licoes: [
+      Licao(
+        id: 'm3-fadiga',
+        titulo: 'Por que o músculo cansa',
+        objetivo:
+            'Descrever o que é fadiga muscular e por que a respiração continua '
+            'acelerada depois do esforço.',
+        pontoChave:
+            'O músculo guarda pouca energia pronta e precisa repô-la o tempo '
+            'todo. Na fadiga, ele deixa de responder ao comando de contrair.',
+        fonte: '$_openstax, seção 10.3.',
+        paginas: [
+          PaginaLicao(
+            'Pouca energia guardada',
+            'O músculo contrai usando uma molécula de energia chamada ATP. '
+                'Ele guarda só o bastante para alguns segundos, então precisa '
+                'repor o ATP enquanto trabalha.',
+          ),
+          PaginaLicao(
+            'O que é fadiga muscular',
+            'Fadiga é quando o músculo não consegue mais contrair em resposta '
+                'ao comando do sistema nervoso. A ciência ainda não conhece '
+                'todas as causas; a queda na reserva de ATP é uma das ligadas '
+                'a ela.',
+          ),
+          PaginaLicao(
+            'Ofegante depois de parar',
+            'Depois de um esforço intenso, o corpo ainda precisa de oxigênio '
+                'extra para repor a energia. Isso se chama dívida de oxigênio '
+                'e explica por que você continua ofegante por um tempo.',
+          ),
+        ],
+      ),
+      Licao(
+        id: 'm3-recuperacao',
+        titulo: 'O que é recuperação muscular',
+        objetivo:
+            'Explicar como o músculo se repara depois do exercício intenso e '
+            'por que ele precisa de tempo para isso.',
+        pontoChave:
+            'O esforço intenso danifica um pouco as fibras. Na recuperação, o '
+            'corpo repara esse dano e acrescenta proteínas: é aí que o músculo '
+            'ganha massa.',
+        fonte: '$_openstax, seção 10.6.',
+        paginas: [
+          PaginaLicao(
+            'O esforço deixa marcas',
+            'Um exercício intenso causa pequenos danos nas fibras do músculo. '
+                'Recuperação muscular é o período em que o corpo repara essas '
+                'fibras.',
+          ),
+          PaginaLicao(
+            'Reparar e crescer',
+            'Durante o reparo, o corpo troca as proteínas danificadas e '
+                'acrescenta outras. As fibras ficam mais grossas, e o músculo '
+                'aumenta. Esse aumento se chama hipertrofia.',
+          ),
+          PaginaLicao(
+            'Sem tempo, vem a lesão',
+            'Sem tempo suficiente para recuperar entre os treinos, podem '
+                'surgir lesões por uso excessivo no músculo, no tendão ou no '
+                'osso. Carga pesada demais também pode causá-las.',
+          ),
+        ],
+      ),
+      Licao(
+        id: 'm3-dor',
+        titulo: 'Dor: o que é comum e o que não é',
+        objetivo:
+            'Diferenciar a dor muscular leve de quem está começando de um '
+            'desconforto que pede ajuda.',
+        pontoChave:
+            'Um pouco de dor muscular é normal nas primeiras vezes. Aumente '
+            'aos poucos e, se sentir um desconforto anormal, procure uma '
+            'Unidade Básica de Saúde.',
+        fonte: '$_guia, p. 30 e 31; $_openstax, seção 10.6.',
+        paginas: [
+          PaginaLicao(
+            'A dor de quem começa',
+            'Nas primeiras vezes que você pratica atividade física, é normal '
+                'sentir um pouco de dor muscular depois. Os pequenos danos nas '
+                'fibras contribuem para essa sensação.',
+          ),
+          PaginaLicao(
+            'Aos poucos',
+            'Respeite seus limites e aumente aos poucos a quantidade e a '
+                'intensidade da atividade. Fazer o que for possível é melhor '
+                'do que não fazer nada.',
+          ),
+          PaginaLicao(
+            'Quando procurar ajuda',
+            'Dor no peito, tontura ou outro desconforto anormal não são '
+                'cansaço comum. Nesses casos, ou se tiver uma lesão, procure a '
+                'Unidade Básica de Saúde mais próxima.',
+          ),
+        ],
+      ),
+      Licao(
+        id: 'm3-sono',
+        titulo: 'Sono e água na recuperação',
+        objetivo:
+            'Relacionar o sono e a água aos cuidados com o corpo antes e '
+            'depois da atividade física.',
+        pontoChave:
+            'No sono profundo, o corpo libera um hormônio que ajuda a reparar '
+            'os tecidos. Para adultos, a recomendação é dormir de 7 a 9 horas '
+            'por noite.',
+        fonte: '$_nhlbi; $_guia, p. 31.',
+        paginas: [
+          PaginaLicao(
+            'O reparo durante o sono',
+            'No sono profundo, o corpo libera um hormônio que ajuda a reparar '
+                'células e tecidos e contribui para a massa muscular.',
+          ),
+          PaginaLicao(
+            'Quanto dormir',
+            'Especialistas recomendam que adultos durmam de 7 a 9 horas por '
+                'noite. Dormir pouco deixa a reação mais lenta e atrapalha a '
+                'atenção, o que também importa na hora de se exercitar.',
+          ),
+          PaginaLicao(
+            'Água antes, durante e depois',
+            'Beba água antes, durante e depois da atividade física. Uma '
+                'alimentação adequada e saudável, sempre que possível, também '
+                'faz parte do cuidado.',
+          ),
+        ],
+      ),
+    ],
+    desafio: DesafioMemoria(
+      id: 'm3-desafio-memoria',
+      titulo: 'Jogo da memória',
+      conquista: Conquista.jogoSecreto3,
+      objetivo:
+          'Associar os conceitos de cansaço, recuperação e cuidado com o corpo '
+          'às suas descrições.',
+      fonte: '$_openstax, seções 10.3 e 10.6; $_guia, p. 30 e 31; $_nhlbi.',
+      fases: [
+        FaseMemoria(
+          titulo: 'O cansaço',
+          pares: [
+            ParMemoria(
+              conceito: 'ATP',
+              descricao: 'Molécula de energia que o músculo usa para contrair',
+              explicacao:
+                  'O músculo guarda ATP só para alguns segundos e precisa '
+                  'repô-lo enquanto trabalha.',
+              licaoId: 'm3-fadiga',
+            ),
+            ParMemoria(
+              conceito: 'Fadiga muscular',
+              descricao: 'O músculo não responde mais ao comando de contrair',
+              explicacao:
+                  'A ciência ainda não conhece todas as causas da fadiga; a '
+                  'queda na reserva de energia é uma das ligadas a ela.',
+              licaoId: 'm3-fadiga',
+            ),
+            ParMemoria(
+              conceito: 'Dívida de oxigênio',
+              descricao: 'Mantém você ofegante depois do esforço intenso',
+              explicacao:
+                  'O corpo ainda precisa de oxigênio extra para repor a '
+                  'energia usada.',
+              licaoId: 'm3-fadiga',
+            ),
+          ],
+        ),
+        FaseMemoria(
+          titulo: 'A recuperação',
+          pares: [
+            ParMemoria(
+              conceito: 'Recuperação muscular',
+              descricao: 'Período em que o corpo repara as fibras do músculo',
+              explicacao:
+                  'O exercício intenso causa pequenos danos nas fibras, e o '
+                  'corpo precisa de tempo para repará-los.',
+              licaoId: 'm3-recuperacao',
+            ),
+            ParMemoria(
+              conceito: 'Hipertrofia',
+              descricao: 'Aumento do músculo, com fibras mais grossas',
+              explicacao:
+                  'No reparo, o corpo acrescenta proteínas às fibras, e o '
+                  'músculo ganha massa.',
+              licaoId: 'm3-recuperacao',
+            ),
+            ParMemoria(
+              conceito: 'Lesão por uso excessivo',
+              descricao: 'Pode surgir sem descanso entre os treinos',
+              explicacao:
+                  'Ela pode atingir o músculo, o tendão ou o osso. Carga '
+                  'pesada demais também pode causá-la.',
+              licaoId: 'm3-recuperacao',
+            ),
+            ParMemoria(
+              conceito: 'Progressão',
+              descricao: 'Aumentar aos poucos a quantidade e a intensidade',
+              explicacao:
+                  'Respeitar os próprios limites faz parte: fazer o que for '
+                  'possível é melhor do que não fazer nada.',
+              licaoId: 'm3-dor',
+            ),
+          ],
+        ),
+        FaseMemoria(
+          titulo: 'O cuidado',
+          pares: [
+            ParMemoria(
+              conceito: 'Dor leve',
+              descricao: 'Normal nas primeiras vezes que você se exercita',
+              explicacao:
+                  'Os pequenos danos nas fibras contribuem para essa dor.',
+              licaoId: 'm3-dor',
+            ),
+            ParMemoria(
+              conceito: 'Desconforto anormal',
+              descricao: 'Sinal para procurar uma Unidade Básica de Saúde',
+              explicacao:
+                  'Dor no peito e tontura são exemplos: não são cansaço comum.',
+              licaoId: 'm3-dor',
+            ),
+            ParMemoria(
+              conceito: 'Sono profundo',
+              descricao: 'Nele, um hormônio ajuda a reparar os tecidos',
+              explicacao:
+                  'Esse hormônio também contribui para a massa '
+                  'muscular.',
+              licaoId: 'm3-sono',
+            ),
+            ParMemoria(
+              conceito: '7 a 9 horas',
+              descricao: 'Sono recomendado por noite para adultos',
+              explicacao:
+                  'Dormir pouco deixa a reação mais lenta e atrapalha a '
+                  'atenção.',
+              licaoId: 'm3-sono',
+            ),
+            ParMemoria(
+              conceito: 'Água',
+              descricao: 'Para beber antes, durante e depois da atividade',
+              explicacao:
+                  'O Guia de Atividade Física recomenda os três momentos.',
+              licaoId: 'm3-sono',
+            ),
+          ],
+        ),
+      ],
+    ),
+    quiz: QuizModulo(
+      id: 'm3-quiz',
+      titulo: 'Quiz do módulo 3',
+      objetivo:
+          'Verificar a compreensão da fadiga, da recuperação muscular e dos '
+          'cuidados com o corpo depois da atividade física.',
+      minimoAcertos: 4,
+      perguntas: [
+        PerguntaQuiz(
+          id: 'm3-q1',
+          licaoRelacionadaId: 'm3-fadiga',
+          enunciado: 'O que é fadiga muscular?',
+          alternativas: [
+            AlternativaQuiz(
+              'O aumento do tamanho do músculo.',
+              feedback: 'O aumento do músculo se chama hipertrofia.',
+            ),
+            AlternativaQuiz(
+              'A dor que aparece depois do exercício.',
+              feedback:
+                  'A dor pode vir depois, mas a fadiga é a perda da resposta '
+                  'do músculo.',
+            ),
+            AlternativaQuiz(
+              'Quando o músculo não consegue mais contrair em resposta ao '
+              'comando nervoso.',
+            ),
+          ],
+          indiceCorreta: 2,
+          explicacao:
+              'Na fadiga, o músculo deixa de responder ao comando de contrair. '
+              'A queda na reserva de energia é um dos fatores ligados a ela.',
+          fonte: '$_openstax, seção 10.3.',
+        ),
+        PerguntaQuiz(
+          id: 'm3-q2',
+          licaoRelacionadaId: 'm3-fadiga',
+          enunciado:
+              'Você correu para pegar o ônibus, já se sentou e continua '
+              'ofegante. Por quê?',
+          alternativas: [
+            AlternativaQuiz(
+              'O corpo ainda precisa de oxigênio extra para repor a energia.',
+            ),
+            AlternativaQuiz(
+              'O músculo está aumentando de tamanho naquele momento.',
+              feedback:
+                  'O aumento do músculo depende do reparo das fibras, que leva '
+                  'tempo.',
+            ),
+            AlternativaQuiz(
+              'Os músculos das pernas continuam correndo.',
+              feedback: 'Sentado, as pernas já pararam de fazer o esforço.',
+            ),
+          ],
+          indiceCorreta: 0,
+          explicacao:
+              'É a dívida de oxigênio: a respiração fica acelerada por um '
+              'tempo, até o corpo repor o que usou no esforço.',
+          fonte: '$_openstax, seção 10.3.',
+        ),
+        PerguntaQuiz(
+          id: 'm3-q3',
+          licaoRelacionadaId: 'm3-recuperacao',
+          enunciado: 'Quando o músculo ganha massa?',
+          alternativas: [
+            AlternativaQuiz(
+              'Durante o esforço, enquanto as fibras são danificadas.',
+              feedback: 'O esforço é só o começo do processo.',
+            ),
+            AlternativaQuiz(
+              'Durante a recuperação, enquanto as fibras são reparadas.',
+            ),
+            AlternativaQuiz(
+              'Só quando a pessoa sente muita dor.',
+              feedback:
+                  'Sentir muita dor não é condição para o músculo '
+                  'ganhar massa.',
+            ),
+          ],
+          indiceCorreta: 1,
+          explicacao:
+              'No reparo, o corpo troca as proteínas danificadas e acrescenta '
+              'outras. Por isso o descanso faz parte do exercício.',
+          fonte: '$_openstax, seção 10.6.',
+        ),
+        PerguntaQuiz(
+          id: 'm3-q4',
+          licaoRelacionadaId: 'm3-dor',
+          enunciado:
+              'Durante uma caminhada, uma pessoa sente dor no peito e tontura. '
+              'O que o Guia orienta?',
+          alternativas: [
+            AlternativaQuiz(
+              'Continuar, porque dor é normal para quem está começando.',
+              feedback:
+                  'O normal no começo é um pouco de dor muscular, não dor no '
+                  'peito.',
+            ),
+            AlternativaQuiz(
+              'Aumentar a intensidade para o corpo se acostumar.',
+              feedback:
+                  'Um desconforto anormal não se resolve com mais '
+                  'esforço.',
+            ),
+            AlternativaQuiz('Procurar a Unidade Básica de Saúde mais próxima.'),
+          ],
+          indiceCorreta: 2,
+          explicacao:
+              'Dor no peito e tontura são desconfortos anormais: é preciso '
+              'procurar atendimento de saúde.',
+          fonte: '$_guia, p. 31.',
+        ),
+        PerguntaQuiz(
+          id: 'm3-q5',
+          licaoRelacionadaId: 'm3-sono',
+          enunciado: 'Como o sono ajuda na recuperação?',
+          alternativas: [
+            AlternativaQuiz(
+              'No sono profundo, o corpo libera um hormônio que ajuda a '
+              'reparar os tecidos.',
+            ),
+            AlternativaQuiz(
+              'O sono substitui a água e a alimentação.',
+              feedback: 'Os três fazem parte do cuidado com o corpo.',
+            ),
+            AlternativaQuiz(
+              'Ele só importa para crianças em crescimento.',
+              feedback: 'Adultos também precisam: de 7 a 9 horas por noite.',
+            ),
+          ],
+          indiceCorreta: 0,
+          explicacao:
+              'O hormônio liberado no sono profundo ajuda a reparar células e '
+              'tecidos em todas as idades.',
+          fonte: '$_nhlbi.',
+        ),
+      ],
+    ),
+  ),
   // Só anuncia que a trilha continua (#58). O título fica neutro até o tema e
   // a fonte serem definidos com o orientador.
   Modulo(
-    numero: 3,
+    numero: 4,
     titulo: 'Novo tema',
     objetivo: 'Continuar a trilha com um novo tema.',
     status: StatusModulo.emBreve,

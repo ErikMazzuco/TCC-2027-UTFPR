@@ -255,8 +255,10 @@ class _TelaLigueOsParesState extends State<TelaLigueOsPares> {
 
   Widget _resultado() => ResultadoDesafio(
     desafio: widget.desafio,
-    feito: 'Você ligou os ${widget.desafio.totalPares} pares',
-    erros: _partida.erros,
+    resumo: resumoComErros(
+      'Você ligou os ${widget.desafio.totalPares} pares',
+      _partida.erros,
+    ),
     elogioSemErros: 'Você já reconhece os conceitos do módulo no dia a dia.',
     revisar: [
       for (final (i, fase) in widget.desafio.fases.indexed)

@@ -80,6 +80,7 @@ Três decisões, baseadas na literatura do TCC, guiam o projeto:
 - [x] Níveis, pontos e troféus ligados à aprendizagem
 - [x] Desafio "Ligue os pares" no módulo 1
 - [x] Desafio "Mapa do corpo" no módulo 2
+- [x] Módulo 3 (Descanso e recuperação) com o desafio "Jogo da memória"
 - [ ] Desafios dos próximos módulos
 - [ ] Avaliação técnica: testes funcionais, inspeção heurística e checklist de requisitos
 
@@ -179,7 +180,7 @@ lib/
 │   ├── acesso/      login e criar conta
 │   ├── inicio/      trilha de módulos e lições
 │   ├── licao/       páginas de cada lição
-│   ├── desafio/     desafios "Ligue os pares" e "Mapa do corpo"
+│   ├── desafio/     desafios: pares, mapa do corpo e memória
 │   ├── painel/      painel do administrador
 │   └── perfil/      perfil, edição e troféus
 ├── dominio/         modelos e regras de negócio

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../dominio/desafio.dart';
+import '../dominio/jogo_memoria.dart';
 import '../dominio/mapa_corpo.dart';
 
 /// Ícone de cada lição, usado na trilha e dentro dela.
@@ -14,11 +15,16 @@ IconData iconeDaLicao(String id) => switch (id) {
   'm2-como-movem' => Icons.sync_alt,
   'm2-tronco' => Icons.airline_seat_recline_normal,
   'm2-membros' => Icons.directions_run,
+  'm3-fadiga' => Icons.battery_2_bar,
+  'm3-recuperacao' => Icons.healing,
+  'm3-dor' => Icons.sentiment_neutral,
+  'm3-sono' => Icons.bedtime,
   _ => Icons.menu_book,
 };
 
 /// Ícone de cada jogo, usado na trilha e no resultado.
 IconData iconeDoDesafio(Desafio desafio) => switch (desafio) {
   DesafioMapa() => Icons.accessibility,
+  DesafioMemoria() => Icons.style,
   _ => Icons.extension,
 };

@@ -8,10 +8,12 @@ import '../../dados/trilha_inicial.dart';
 import '../../dominio/conquista.dart';
 import '../../dominio/conta.dart';
 import '../../dominio/desafio.dart';
+import '../../dominio/jogo_memoria.dart';
 import '../../dominio/mapa_corpo.dart';
 import '../../dominio/modulo.dart';
 import '../../dominio/progresso.dart';
 import '../../dominio/quiz.dart';
+import '../desafio/tela_jogo_memoria.dart';
 import '../desafio/tela_ligue_os_pares.dart';
 import '../desafio/tela_mapa_corpo.dart';
 import '../licao/tela_licao.dart';
@@ -352,6 +354,11 @@ class _TelaInicioState extends State<TelaInicio> {
             aoConcluir: aoConcluir,
           ),
           DesafioMapa() => TelaMapaCorpo(
+            modulo: modulo,
+            desafio: desafio,
+            aoConcluir: aoConcluir,
+          ),
+          DesafioMemoria() => TelaJogoMemoria(
             modulo: modulo,
             desafio: desafio,
             aoConcluir: aoConcluir,

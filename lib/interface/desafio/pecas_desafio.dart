@@ -29,6 +29,13 @@ Future<bool> confirmarSaidaDoDesafio(BuildContext context) async {
   return sair ?? false;
 }
 
+/// Frase do resultado nos jogos em que cada toque errado conta.
+String resumoComErros(String feito, int erros) => switch (erros) {
+  0 => '$feito sem nenhum erro.',
+  1 => '$feito com 1 tentativa errada.',
+  _ => '$feito com $erros tentativas erradas.',
+};
+
 /// Retorno de uma jogada. Certo e errado nunca dependem só da cor: há ícone e
 /// texto.
 class AvisoDesafio extends StatelessWidget {
@@ -88,8 +95,7 @@ class ResultadoDesafio extends StatelessWidget {
   const ResultadoDesafio({
     super.key,
     required this.desafio,
-    required this.feito,
-    required this.erros,
+    required this.resumo,
     required this.elogioSemErros,
     required this.revisar,
     required this.aoJogarDeNovo,
@@ -97,9 +103,8 @@ class ResultadoDesafio extends StatelessWidget {
 
   final Desafio desafio;
 
-  /// Começo da frase do resultado, como "Você ligou os 15 pares".
-  final String feito;
-  final int erros;
+  /// O que a pessoa fez na partida.
+  final String resumo;
   final String elogioSemErros;
   final List<Licao> revisar;
   final VoidCallback aoJogarDeNovo;
@@ -138,15 +143,7 @@ class ResultadoDesafio extends StatelessWidget {
           style: textos.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
-        Text(
-          '$feito ${switch (erros) {
-            0 => 'sem nenhum erro.',
-            1 => 'com 1 tentativa errada.',
-            _ => 'com $erros tentativas erradas.',
-          }}',
-          textAlign: TextAlign.center,
-          style: textos.bodyLarge,
-        ),
+        Text(resumo, textAlign: TextAlign.center, style: textos.bodyLarge),
         const SizedBox(height: 20),
         if (revisar.isEmpty)
           AvisoDesafio(

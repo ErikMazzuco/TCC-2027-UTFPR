@@ -23,6 +23,8 @@ Future<void> esperar(WidgetTester tester, Finder alvo) async {
   expect(alvo, findsWidgets);
 }
 
+final totalDeLicoes = [for (final m in trilhaInicial) ...m.licoes].length;
+
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
@@ -91,7 +93,7 @@ void main() {
       for (final nome in nomes) tester.getTopLeft(find.text(nome)).dy,
     ];
     expect(posicoes, [...posicoes]..sort());
-    expect(find.text('Lições 1/9'), findsOneWidget);
+    expect(find.text('Lições 1/$totalDeLicoes'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'carla');
     await tester.pumpAndSettle();
@@ -104,8 +106,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(trilhaInicial.first.licoes.first.titulo), findsOneWidget);
     expect(find.textContaining('Concluída em'), findsOneWidget);
-    // Os quizzes dos dois módulos.
-    expect(find.text('Ainda não respondido'), findsNWidgets(2));
+    // Um quiz por módulo lançado.
+    expect(
+      find.text('Ainda não respondido'),
+      findsNWidgets(trilhaInicial.where((m) => m.disponivel).length),
+    );
   });
 
   testWidgets('sem internet mostra o aviso e deixa tentar de novo', (

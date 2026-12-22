@@ -16,12 +16,20 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
   - O conteúdo vem das lições do módulo 2 (Betts et al., OpenStax). O boneco é um esquema didático desenhado no próprio app, nos temas claro e escuro.
   - "Responder pela lista" troca o boneco por uma lista de lugares do corpo, para teclado e leitor de tela.
   - Libera com as lições, não bloqueia o quiz e vale 20 pontos na primeira conclusão. O primeiro troféu secreto da fileira de jogos foi revelado: "Corpo mapeado".
-- **Módulo 3 no fim da trilha (#58):** cartão bloqueado com "Lança em breve". O título é provisório até o tema e a fonte serem definidos com o orientador.
+- **Módulo 3, "Descanso e recuperação" (#59):**
+  - Quatro lições: por que o músculo cansa, o que é recuperação muscular, a dor comum e a que pede ajuda, e sono e água.
+  - Quiz de 5 perguntas, com explicação em cada resposta. O módulo abre com a aprovação no quiz do módulo 2.
+  - Fontes: Betts et al. (OpenStax, 2022), Guia de Atividade Física para a População Brasileira (2021) e National Heart, Lung, and Blood Institute (NIH, 2022).
+- **Desafio "Jogo da memória" no módulo 3 (#59):**
+  - Cada par junta um conceito e a sua descrição. São três fases, com 3, 4 e 5 pares.
+  - Sem cronômetro nem vidas: as cartas que não combinam ficam abertas até a pessoa tocar de novo. Só indica revisão quem erra com cartas que já conhecia.
+  - Outro troféu secreto da fileira de jogos foi revelado: "Memória afiada".
+- **Módulo 4 no fim da trilha (#58, #59):** cartão bloqueado com "Lança em breve". O título é provisório até o tema e a fonte serem definidos com o orientador.
 
 ### Alterado
 
 - Os desafios ganharam uma base comum (`Desafio`), com o troféu de cada jogo definido no conteúdo da trilha (#57).
-- O painel do administrador mostra quantos desafios o aluno fez ("Desafios 1/2") (#57).
+- O painel do administrador mostra quantos desafios o aluno fez ("Desafios 1/3") (#57).
 
 ---
 

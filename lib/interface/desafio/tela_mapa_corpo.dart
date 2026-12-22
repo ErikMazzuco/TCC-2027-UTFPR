@@ -110,8 +110,10 @@ class _TelaMapaCorpoState extends State<TelaMapaCorpo> {
 
   Widget _resultado() => ResultadoDesafio(
     desafio: widget.desafio,
-    feito: 'Você achou os ${_partida.total} músculos',
-    erros: _partida.erros,
+    resumo: resumoComErros(
+      'Você achou os ${_partida.total} músculos',
+      _partida.erros,
+    ),
     elogioSemErros:
         'Você já sabe onde ficam os grupos musculares e o que cada um faz.',
     revisar: _partida.licoesParaRevisar

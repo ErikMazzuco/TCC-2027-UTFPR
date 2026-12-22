@@ -37,7 +37,8 @@ enum Conquista {
   ),
   chegadaModulo3(
     'Terceira parada',
-    'Chegue ao módulo 3, quando ele for lançado.',
+    'Chegue ao módulo 3: abra o módulo depois de liberá-lo ou conclua a '
+        'primeira lição dele.',
     finalidade: 'Reconhecer a passagem para um novo tema da trilha.',
     categoria: CategoriaConquista.chegada,
     modulo: 3,
@@ -97,8 +98,8 @@ enum Conquista {
   ),
   moduloConcluido3(
     'Terceiro degrau',
-    'Conclua o módulo 3, quando ele for lançado.',
-    finalidade: 'Celebrar a consolidação de mais um tema da trilha.',
+    'Conclua o módulo 3: todas as lições e aprovação no quiz.',
+    finalidade: 'Celebrar a compreensão do papel do descanso.',
     categoria: CategoriaConquista.modulos,
     modulo: 3,
   ),
@@ -130,11 +131,12 @@ enum Conquista {
     categoria: CategoriaConquista.jogos,
   ),
   jogoSecreto3(
-    'Troféu secreto',
-    'Este troféu chega junto com um jogo novo. Fique de olho!',
-    finalidade: 'Reservado para um jogo futuro.',
+    'Memória afiada',
+    'Complete o "Jogo da memória".',
+    finalidade:
+        'Reconhecer a associação entre os conceitos de recuperação e as suas '
+        'descrições (objetivo específico 3 do TCC).',
     categoria: CategoriaConquista.jogos,
-    secreta: true,
   ),
   jogoSecreto4(
     'Troféu secreto',
