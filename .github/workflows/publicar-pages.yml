@@ -1,6 +1,6 @@
 # Publica o app no GitHub Pages a cada envio para a main (issue #38).
-# Só os arquivos do app ficam online: contas e progresso continuam no
-# navegador de cada pessoa, como define o TCC (Seção 3.1.2).
+# O site tem só os arquivos do app e as páginas públicas. Contas e progresso
+# ficam no aparelho de cada pessoa e no Supabase.
 name: Publicar no GitHub Pages
 
 on:
@@ -59,6 +59,10 @@ jobs:
           flutter build web --release --no-web-resources-cdn
           --dart-define-from-file=.env
           --base-href "/${{ github.event.repository.name }}/"
+
+      - name: Gerar as páginas públicas (apresentação e privacidade, #62)
+        # Antes do service worker, que guarda o que já estiver no site.
+        run: dart run ferramentas/gerar_paginas_publicas.dart build/web
 
       - name: Gerar o service worker (app instalado abre sem internet, #40)
         run: dart run ferramentas/gerar_service_worker.dart build/web

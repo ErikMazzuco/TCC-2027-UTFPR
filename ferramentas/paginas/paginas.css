@@ -1,0 +1,225 @@
+/* Páginas públicas do FitTrilha (#62). As cores são as de
+   lib/interface/tema.dart, nos temas claro e escuro. */
+:root {
+  --verde: #0b6e4f;
+  --fundo: #f4f7f2;
+  --tinta: #14291f;
+  --tinta-suave: #4b5e54;
+  --borda: #d5dfd7;
+  --destaque: #0b6e4f;
+  --caminho: #7dbfa3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #0f1613;
+    --tinta: #e6efea;
+    --tinta-suave: #a9bab1;
+    --borda: #2e3d35;
+    --destaque: #6ccfa4;
+    --caminho: #3e8a6a;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font: 1.0625rem/1.65 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.coluna {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+h2 {
+  margin: 2.75rem 0 0.75rem;
+  font-size: 1.375rem;
+}
+
+p,
+ul {
+  margin: 0 0 1rem;
+}
+
+ul {
+  padding-left: 1.25rem;
+}
+
+li {
+  margin-bottom: 0.5rem;
+}
+
+li::marker {
+  color: var(--destaque);
+}
+
+a {
+  color: var(--destaque);
+  text-underline-offset: 0.2em;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--caminho);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* O topo verde e a folha arredondada repetem a tela de entrada do app. */
+.topo {
+  padding: 3rem 0 4.5rem;
+  background: var(--verde);
+  color: #fff;
+  text-align: center;
+}
+
+.topo img {
+  border: 2px solid rgb(255 255 255 / 40%);
+  border-radius: 24%;
+}
+
+.topo h1 {
+  margin: 1rem 0 0.25rem;
+  font-size: 2.25rem;
+}
+
+.topo p {
+  margin-bottom: 1.75rem;
+  font-size: 1.125rem;
+  text-wrap: balance;
+}
+
+.topo-curto {
+  padding: 1rem 0 3rem;
+  text-align: left;
+}
+
+.marca {
+  display: inline-flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 3rem;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.botao {
+  display: inline-block;
+  padding: 0.75rem 2rem;
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--verde);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.botao:hover {
+  background: #e3f2eb;
+}
+
+.topo a:focus-visible {
+  outline-color: #fff;
+}
+
+main {
+  margin-top: -1.75rem;
+  padding: 0.25rem 0 2rem;
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: var(--fundo);
+}
+
+main h1 {
+  margin: 2.25rem 0 0.5rem;
+  font-size: 1.75rem;
+}
+
+.versao {
+  color: var(--tinta-suave);
+}
+
+/* Os módulos ligados por um caminho, como na trilha do app. */
+.trilha {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  counter-reset: modulo;
+  list-style: none;
+}
+
+.trilha li {
+  position: relative;
+  margin: 0;
+  padding: 0.4rem 0 2rem 4.25rem;
+  counter-increment: modulo;
+}
+
+.trilha li:last-child {
+  padding-bottom: 0;
+}
+
+.trilha li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--verde);
+  color: #fff;
+  content: counter(modulo);
+  font-weight: 700;
+  line-height: 2.75rem;
+  text-align: center;
+}
+
+.trilha li:not(:last-child)::after {
+  position: absolute;
+  top: 3.25rem;
+  bottom: 0.5rem;
+  left: calc(1.375rem - 2px);
+  border-left: 4px dotted var(--caminho);
+  content: "";
+}
+
+.trilha h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+}
+
+.trilha p {
+  margin: 0;
+}
+
+.trilha .partes {
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+}
+
+footer {
+  padding: 1rem 0 2rem;
+  border-top: 1px solid var(--borda);
+}
+
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.75rem;
+}
+
+footer a {
+  padding: 0.6rem 0;
+}

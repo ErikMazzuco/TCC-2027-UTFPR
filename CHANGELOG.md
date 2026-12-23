@@ -8,9 +8,17 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ## [Não publicado]
 
+### Adicionado
+
+- **Páginas públicas no site (#62):**
+  - [Sobre o FitTrilha](https://erikmazzuco.github.io/TCC-2027-UTFPR/sobre.html): o que é o app, os módulos da trilha, por que ele pede dados e quem faz.
+  - [Aviso de Privacidade](https://erikmazzuco.github.io/TCC-2027-UTFPR/privacidade.html) completo, com o mesmo texto e a mesma versão do app. Dá para ler antes de criar a conta.
+  - As duas abrem sem JavaScript e, no app instalado, sem internet. Cada publicação as gera a partir do código do app, então elas não ficam diferentes dele.
+  - Código que prova ao Google que o site é do projeto.
+
 ### Alterado
 
-- O guia da entrada com o Google explica que publicar vale na hora e que a aprovação da marca é opcional (#61).
+- O guia da entrada com o Google explica que publicar vale na hora e que a verificação da marca é opcional, com o passo a passo para tentar (#61, #62).
 
 ---
 

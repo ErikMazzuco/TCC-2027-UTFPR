@@ -15,6 +15,8 @@ Trabalho de Conclusão de Curso em Ciência da Computação, UTFPR Medianeira.
 
 Funciona no celular e no computador. Instalado, abre até sem internet.
 
+[Sobre o app](https://erikmazzuco.github.io/TCC-2027-UTFPR/sobre.html) &nbsp;·&nbsp; [Aviso de Privacidade](https://erikmazzuco.github.io/TCC-2027-UTFPR/privacidade.html)
+
 <br>
 
 <img src="docs/capturas/login.png" width="30%" alt="Tela de login com e-mail, senha e opção de criar conta">
@@ -188,6 +190,7 @@ lib/
 supabase/
 ├── migrations/      tabelas e regras de acesso (RLS) do banco online
 └── modelos_email/   mensagens com os códigos
+ferramentas/         páginas públicas e service worker do site
 ```
 
 | Tecnologia | Uso | Situação |
@@ -219,6 +222,7 @@ Cada lição mostra a fonte na última tela. Os textos são adaptados de:
 - Contas criadas antes da conta online passam para ela no primeiro login com internet, levando o progresso.
 - Para confirmar o e-mail ou trocar uma senha esquecida, a pessoa digita no app um **código** que chega por e-mail. Um link abriria no navegador, fora do app instalado. O envio depende da configuração descrita em `supabase/configurar_email.md` (issue #47).
 - Quem prefere entra com o **Google**, sem criar outra senha: o app abre a página do Google e volta sozinho. Se já existe conta com o mesmo e-mail, a pessoa continua nela, com o progresso. Uma conta criada assim não tem senha no aparelho, então entrar de novo precisa de internet. A configuração está em `supabase/configurar_google.md` (issue #61).
+- O [Aviso de Privacidade](https://erikmazzuco.github.io/TCC-2027-UTFPR/privacidade.html) também pode ser lido no site, sem abrir o app. Cada publicação gera a página a partir do mesmo texto que o app mostra (issue #62).
 - O banco do aparelho não é criptografado: as contas separam os perfis no app, mas não protegem os dados de quem tem acesso ao aparelho.
 
 ## Quem faz
