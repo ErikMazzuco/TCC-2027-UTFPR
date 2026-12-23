@@ -57,11 +57,71 @@ else
   falhou=1
 fi
 
+# Toca no elemento com o texto indicado. A tela do Flutter só se descreve para o
+# sistema quando alguém pergunta, então a primeira leitura pode vir vazia.
+tocar_em() { # texto
+  local centro
+  for _ in 1 2 3 4 5 6; do
+    adb shell uiautomator dump /sdcard/tela.xml >/dev/null 2>&1
+    centro=$(adb shell cat /sdcard/tela.xml 2>/dev/null | TEXTO="$1" python3 -c '
+import os, re, sys
+for no in re.findall(r"<node[^>]*>", sys.stdin.read()):
+    if os.environ["TEXTO"] in no:
+        x1, y1, x2, y2 = map(int, re.search(r"bounds=.\[(\d+),(\d+)\]\[(\d+),(\d+)\]", no).groups())
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+        break')
+    if [ -n "$centro" ]; then
+      # shellcheck disable=SC2086
+      adb shell input tap $centro
+      return 0
+    fi
+    sleep 2
+  done
+  return 1
+}
+
+# Entrada com o Google (#61): o botão abre o navegador, e o endereço da volta
+# leva ao app que já estava aberto, sem criar uma segunda cópia dele.
+echo "::group::Entrar com o Google"
+tocar_em Pular || echo "A apresentação não apareceu."
+sleep 4
+capturar 3-login
+if tocar_em "Continuar com o Google"; then
+  sleep 8
+  capturar 4-pagina-do-google
+  na_frente=$(adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity')
+  echo "Na frente: $na_frente"
+  if grep -q "$pacote" <<<"$na_frente"; then
+    echo "RESULTADO Abrir a página do Google: FALHOU (o app continua na frente)"
+    falhou=1
+  else
+    echo "RESULTADO Abrir a página do Google: OK"
+  fi
+else
+  echo "RESULTADO Abrir a página do Google: FALHOU (sem o botão no login)"
+  falhou=1
+fi
+adb shell am start -W -a android.intent.action.VIEW \
+  -c android.intent.category.BROWSABLE \
+  -d "'br.edu.utfpr.fittrilha://entrar?error=access_denied&error_description=teste'"
+sleep 5
+capturar 5-volta-do-google
+copias=$(adb shell dumpsys activity activities | grep -cE "Hist +#[0-9]+: ActivityRecord\{[^}]*$pacote/")
+na_frente=$(adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity')
+adb logcat -d -s AndroidRuntime:E flutter:* | tail -n 20
+echo "::endgroup::"
+if [ "$copias" = 1 ] && grep -q "$pacote" <<<"$na_frente"; then
+  echo "RESULTADO Voltar do Google para o app: OK"
+else
+  echo "RESULTADO Voltar do Google para o app: FALHOU ($copias cópias; na frente: $na_frente)"
+  falhou=1
+fi
+
 # Ícone na grade de apps (ícone adaptável recortado pelo launcher).
 adb shell input keyevent KEYCODE_HOME
 sleep 2
 adb shell input swipe 540 1800 540 400 300
 sleep 2
-capturar 3-grade-de-apps
+capturar 6-grade-de-apps
 
 exit $falhou

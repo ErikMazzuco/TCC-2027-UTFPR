@@ -1,9 +1,11 @@
-# Instala o APK de uma release num emulador Android (issues #27 e #49).
+# Instala o APK num emulador Android (issues #27 e #49).
 #
-# Pela aba Actions (Run workflow), informando a tag. Confere:
+# Pela aba Actions (Run workflow), informando a tag de uma release ou o número
+# da execução que gerou um APK de teste. Confere:
 # - instalação limpa e abertura do app;
 # - atualização por cima com a mesma chave (a próxima versão vai fazer isso);
 # - se informada uma versão anterior, o que acontece ao atualizar dela;
+# - entrada com o Google: abre o navegador e volta para o mesmo app (#61);
 # - capturas da abertura, do app aberto e do ícone na grade de apps (#55).
 name: Testar instalação do APK
 
@@ -11,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       versao:
-        description: 'Tag da release a testar (ex.: v0.4.0)'
+        description: 'Tag da release (ex.: v0.4.0) ou número da execução do APK de teste'
         required: true
       anterior:
         description: 'Tag anterior, para testar a atualização (opcional)'
@@ -19,6 +21,8 @@ on:
 
 permissions:
   contents: read
+  # Baixar o APK de teste de outra execução.
+  actions: read
 
 jobs:
   instalar:
@@ -33,7 +37,12 @@ jobs:
           VERSAO: ${{ inputs.versao }}
           ANTERIOR: ${{ inputs.anterior }}
         run: |
-          gh release download "$VERSAO" -R "$GITHUB_REPOSITORY" -p '*.apk' -O novo.apk
+          if [[ "$VERSAO" =~ ^[0-9]+$ ]]; then
+            gh run download "$VERSAO" -R "$GITHUB_REPOSITORY" -n apk-de-teste -D teste
+            mv teste/*.apk novo.apk
+          else
+            gh release download "$VERSAO" -R "$GITHUB_REPOSITORY" -p '*.apk' -O novo.apk
+          fi
           if [ -n "$ANTERIOR" ]; then
             gh release download "$ANTERIOR" -R "$GITHUB_REPOSITORY" -p '*.apk' -O anterior.apk
           fi
