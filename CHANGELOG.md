@@ -8,6 +8,10 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ## [Não publicado]
 
+### Alterado
+
+- O guia da entrada com o Google explica que publicar vale na hora e que a aprovação da marca é opcional (#61).
+
 ---
 
 ## [0.8.0] — 2026-12-23
