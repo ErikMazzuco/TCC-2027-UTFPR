@@ -7,6 +7,7 @@ import '../privacidade/tela_privacidade.dart';
 import '../tema.dart';
 import 'campo_senha.dart';
 import 'estrutura_acesso.dart';
+import 'tela_confirmar_email.dart';
 
 /// Ao terminar, fecha devolvendo a [Conta] criada.
 class TelaCriarConta extends StatefulWidget {
@@ -55,12 +56,29 @@ class _TelaCriarContaState extends State<TelaCriarConta>
       return;
     }
     enviar(() async {
-      final conta = await widget.contas.criar(
-        nome: _nome.text,
-        email: _email.text,
-        senha: _senha.text,
-      );
-      if (mounted) Navigator.of(context).pop(conta);
+      Conta? conta;
+      try {
+        conta = await widget.contas.criar(
+          nome: _nome.text,
+          email: _email.text,
+          senha: _senha.text,
+        );
+      } on ConfirmacaoNecessaria catch (pendente) {
+        if (!mounted) return;
+        conta = await Navigator.of(context).push(
+          MaterialPageRoute<Conta>(
+            builder: (_) => TelaConfirmarEmail(
+              contas: widget.contas,
+              nome: _nome.text,
+              email: _email.text,
+              senha: _senha.text,
+              codigoEnviado: pendente.codigoEnviado,
+            ),
+          ),
+        );
+      }
+      // Sem conta, a pessoa voltou para corrigir o cadastro.
+      if (mounted && conta != null) Navigator.of(context).pop(conta);
     });
   }
 
@@ -113,9 +131,10 @@ class _TelaCriarContaState extends State<TelaCriarConta>
                 const SizedBox(height: 16),
                 CampoSenha(
                   rotulo: 'Senha',
-                  ajuda:
-                      'Pelo menos $tamanhoMinimoSenha caracteres. '
-                      'Anote: não dá para recuperar.',
+                  ajuda: widget.contas.nuvemAtiva
+                      ? 'Pelo menos $tamanhoMinimoSenha caracteres.'
+                      : 'Pelo menos $tamanhoMinimoSenha caracteres. '
+                            'Anote: não dá para recuperar.',
                   controlador: _senha,
                   validar: validarSenhaNova,
                   nova: true,

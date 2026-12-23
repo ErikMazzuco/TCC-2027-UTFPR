@@ -74,7 +74,7 @@ Três decisões, baseadas na literatura do TCC, guiam o projeto:
 - [x] Aba de troféus, com o primeiro já conquistável
 - [x] Conta online (Supabase), com o app ainda funcionando sem internet
 - [x] Painel do administrador para acompanhar o progresso dos alunos
-- [ ] Recuperar senha por e-mail
+- [ ] Confirmar o e-mail e recuperar a senha por código (telas prontas; falta ligar o envio de e-mails)
 - [x] Quizzes com feedback explicativo
 - [x] Desbloqueio do módulo 2 pelo desempenho no quiz
 - [x] Níveis, pontos e troféus ligados à aprendizagem
@@ -109,7 +109,7 @@ flutter pub get
 
 Para usar a conta online, copie o `.env.exemplo` para `.env` e preencha com o endereço e a chave **publishable** do projeto no Supabase. O `.env` não vai para o Git, e o `rodar.bat` o usa sozinho. Sem ele, o app funciona só com o banco do aparelho. Na publicação, os mesmos valores vêm dos segredos do repositório (`SUPABASE_URL` e `SUPABASE_CHAVE_PUBLICA`).
 
-O esquema do banco online fica em `supabase/migrations/`.
+O esquema do banco online fica em `supabase/migrations/`, e o passo a passo do envio de e-mails, em `supabase/configurar_email.md`.
 
 <details>
 <summary><b>Painel do administrador</b></summary>
@@ -177,7 +177,7 @@ lib/
 ├── main.dart        ponto de entrada
 ├── app.dart         configuração e nome do app
 ├── interface/       telas, componentes e tema
-│   ├── acesso/      login e criar conta
+│   ├── acesso/      login, criar conta e códigos por e-mail
 │   ├── inicio/      trilha de módulos e lições
 │   ├── licao/       páginas de cada lição
 │   ├── desafio/     desafios: pares, mapa do corpo e memória
@@ -186,7 +186,8 @@ lib/
 ├── dominio/         modelos e regras de negócio
 └── dados/           banco local, conta online, sincronização e conteúdo
 supabase/
-└── migrations/      tabelas e regras de acesso (RLS) do banco online
+├── migrations/      tabelas e regras de acesso (RLS) do banco online
+└── modelos_email/   mensagens com os códigos
 ```
 
 | Tecnologia | Uso | Situação |
@@ -209,7 +210,7 @@ Os textos do módulo 1 são adaptados do [Guia de Atividade Física para a Popul
 - No banco online, regras de segurança por linha (RLS) deixam cada pessoa ler e gravar só os próprios dados. A foto fica num armazenamento privado, na pasta da própria pessoa.
 - A foto é reduzida e perde os dados ocultos do arquivo, como a localização, antes de ser salva ou enviada.
 - Contas criadas antes da conta online passam para ela no primeiro login com internet, levando o progresso.
-- Ainda não há como recuperar uma senha esquecida: isso depende de configurar o envio de e-mails (issue #47).
+- Para confirmar o e-mail ou trocar uma senha esquecida, a pessoa digita no app um **código** que chega por e-mail. Um link abriria no navegador, fora do app instalado. O envio depende da configuração descrita em `supabase/configurar_email.md` (issue #47).
 - O banco do aparelho não é criptografado: as contas separam os perfis no app, mas não protegem os dados de quem tem acesso ao aparelho.
 
 ## Quem faz

@@ -41,20 +41,75 @@ class NuvemSupabase implements ServicoNuvem {
     required String nome,
     required String email,
     required String senha,
-  }) => _traduzir(() async {
+  }) => _enviandoEmail(() async {
     final resposta = await _cliente.auth.signUp(
       email: email,
       password: senha,
       data: {'nome': nome},
     );
     final usuario = resposta.user;
-    // Sem sessão, o projeto está pedindo confirmação de e-mail.
-    if (usuario == null || resposta.session == null) {
-      throw const RecusaNuvem(
-        'Confirme o e-mail pelo link que enviamos e depois entre no app.',
-      );
+    if (usuario != null && resposta.session != null) return usuario.id;
+    // Sem sessão, o projeto pede confirmação de e-mail. Se o e-mail já tem
+    // conta confirmada, o Supabase devolve um usuário sem identidades em vez
+    // de um erro.
+    if (usuario?.identities?.isEmpty ?? false) throw const EmailJaCadastrado();
+    throw const EmailNaoConfirmado(codigoEnviado: true);
+  });
+
+  @override
+  Future<String> confirmarEmail({
+    required String email,
+    required String senha,
+    required String codigo,
+  }) => _traduzir(() async {
+    final resposta = await _cliente.auth.verifyOTP(
+      email: email,
+      token: codigo,
+      type: OtpType.signup,
+    );
+    // Quem repete o cadastro antes de confirmar continua, no Supabase, com a
+    // senha da primeira vez. Agora que o e-mail foi provado, vale a última. O
+    // código já foi gasto: uma falha aqui não pode impedir a entrada.
+    try {
+      await _cliente.auth.updateUser(UserAttributes(password: senha));
+    } on AuthException {
+      // Quase sempre é "same_password": a senha já era esta.
     }
-    return usuario.id;
+    return resposta.user!.id;
+  });
+
+  @override
+  Future<void> reenviarConfirmacao(String email) => _enviandoEmail(
+    () => _cliente.auth.resend(email: email, type: OtpType.signup),
+  );
+
+  @override
+  Future<void> enviarCodigoSenha(String email) =>
+      _enviandoEmail(() => _cliente.auth.resetPasswordForEmail(email));
+
+  @override
+  Future<void> confirmarCodigoSenha({
+    required String email,
+    required String codigo,
+  }) => _traduzir(
+    () => _cliente.auth.verifyOTP(
+      email: email,
+      token: codigo,
+      type: OtpType.recovery,
+    ),
+  );
+
+  @override
+  Future<String> trocarSenha(String senha) => _traduzir(() async {
+    final usuario = usuarioConectado;
+    if (usuario == null) throw const SemSessao();
+    try {
+      await _cliente.auth.updateUser(UserAttributes(password: senha));
+    } on AuthApiException catch (erro) {
+      // Lembrou da senha antiga e digitou a mesma: já está valendo.
+      if (erro.code != 'same_password') rethrow;
+    }
+    return usuario;
   });
 
   @override
@@ -82,6 +137,7 @@ class NuvemSupabase implements ServicoNuvem {
 
     return RetratoConta(
       perfil: perfil == null ? null : await _perfil(perfil),
+      nomeCadastro: _cliente.auth.currentUser?.userMetadata?['nome'] as String?,
       progresso: ProgressoNuvem(
         licoes: {
           for (final linha in licoes)
@@ -270,6 +326,20 @@ class NuvemSupabase implements ServicoNuvem {
   static DateTime _data(Object? valor) =>
       aoSegundo(DateTime.parse(valor! as String).toLocal());
 
+  /// Como [_traduzir], para operações que mandam e-mail: erro 500 aqui é
+  /// falha no envio (configuração ou limite do serviço), não falta de internet.
+  static Future<T> _enviandoEmail<T>(Future<T> Function() operacao) =>
+      _traduzir(() async {
+        try {
+          return await operacao();
+        } on AuthRetryableFetchException catch (erro) {
+          if (erro.statusCode != '500') rethrow;
+          throw const RecusaNuvem(
+            'Não conseguimos enviar o e-mail agora. Tente de novo mais tarde.',
+          );
+        }
+      });
+
   /// Converte os erros do Supabase nas falhas que o app entende.
   static Future<T> _traduzir<T>(Future<T> Function() operacao) async {
     try {
@@ -286,8 +356,14 @@ class NuvemSupabase implements ServicoNuvem {
       throw switch (erro.code) {
         'invalid_credentials' => const CredenciaisInvalidas(),
         'user_already_exists' || 'email_exists' => const EmailJaCadastrado(),
-        'email_not_confirmed' => const RecusaNuvem(
-          'Confirme o e-mail pelo link que enviamos e tente de novo.',
+        'email_not_confirmed' => const EmailNaoConfirmado(),
+        'otp_expired' => const CodigoInvalido(),
+        'email_address_invalid' => const RecusaNuvem(
+          'Não conseguimos enviar mensagens para este e-mail. Confira se '
+          'digitou certo.',
+        ),
+        'email_address_not_authorized' => const RecusaNuvem(
+          'O envio de e-mails do app ainda não está ligado.',
         ),
         'over_request_rate_limit' ||
         'over_email_send_rate_limit' => const RecusaNuvem(

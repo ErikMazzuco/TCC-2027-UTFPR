@@ -10,6 +10,15 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ### Adicionado
 
+- **"Esqueci minha senha" (#47):**
+  - A pessoa informa o e-mail, digita o código que recebeu e cria uma senha nova, que passa a valer na conta online e na entrada sem internet daquele aparelho.
+  - O código é digitado no app, em vez de um link, que abriria no navegador, fora do app instalado.
+  - O app não diz se o e-mail tem conta, para não revelar a estranhos quem o usa.
+- **Confirmação do e-mail ao criar a conta (#47):**
+  - Com a opção ligada no Supabase, a conta só é criada no aparelho depois do código certo. Quem fecha o app antes disso continua pelo login.
+  - Contas que já existem continuam entrando sem confirmar nada.
+  - O painel do administrador deixa de fora os cadastros não confirmados.
+- Modelos das mensagens e passo a passo da configuração do envio, em `supabase/` (#47).
 - **Desafio "Mapa do corpo" no módulo 2 (#57):**
   - A pessoa toca, num boneco de frente e de costas, no músculo que o jogo pede. São três fases (onde fica, o que faz e no dia a dia), com 4 perguntas sorteadas em cada uma.
   - Ao errar, o app diz qual músculo foi tocado e o que ele faz. A partir do segundo erro na mesma pergunta, mostra uma dica do lugar. Sem cronômetro nem vidas.
@@ -28,6 +37,7 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ### Alterado
 
+- Aviso de Privacidade na versão 2.2: explica os códigos por e-mail e o envio pelo Gmail. Todos consentem de novo na próxima entrada (#47).
 - Os desafios ganharam uma base comum (`Desafio`), com o troféu de cada jogo definido no conteúdo da trilha (#57).
 - O painel do administrador mostra quantos desafios o aluno fez ("Desafios 1/3") (#57).
 - Configuração do VS Code só com as três formas de rodar o app: normal, profile e release (#11).

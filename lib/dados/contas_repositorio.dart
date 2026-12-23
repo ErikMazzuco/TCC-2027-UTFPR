@@ -21,6 +21,8 @@ class ContasRepositorio {
   static const _emailRepetido = ErroConta(
     'Já existe uma conta com este e-mail.',
   );
+  static const _codigoSemInternet =
+      'Para usar o código é preciso estar conectado à internet.';
   static const _credenciaisInvalidas = ErroConta('E-mail ou senha incorretos.');
 
   final Banco _banco;
@@ -89,7 +91,9 @@ class ContasRepositorio {
     return linha == null ? null : _paraConta(linha.readTable(_banco.usuarios));
   }
 
-  /// Cria a conta registrando o consentimento LGPD e já entra nela.
+  /// Cria a conta registrando o consentimento LGPD e já entra nela. Lança
+  /// [ConfirmacaoNecessaria] se a conta online pedir o código do e-mail: aí a
+  /// conta só é gravada no aparelho em [confirmarCadastro].
   Future<Conta> criar({
     required String nome,
     required String email,
@@ -112,17 +116,108 @@ class ContasRepositorio {
                 'Depois, o app funciona também sem conexão.',
           )
         : null;
+    return _gravarNova(
+      nome: nome,
+      email: emailNormalizado,
+      senha: senha,
+      versaoPrivacidade: versaoPrivacidade,
+      idNuvem: idNuvem,
+    );
+  }
 
+  /// Termina o cadastro com o código recebido por e-mail e entra na conta.
+  ///
+  /// [nome] vem de quem acabou de preencher o cadastro e aceitou o Aviso de
+  /// Privacidade. Sem ele (a pessoa fechou o app e voltou pelo login), o nome
+  /// vem da nuvem e o consentimento é pedido na entrada.
+  Future<Conta> confirmarCadastro({
+    required String email,
+    required String senha,
+    required String codigo,
+    String? nome,
+    String versaoPrivacidade = versaoAvisoPrivacidade,
+  }) async {
+    final emailNormalizado = normalizarEmail(email);
+    final idNuvem = await _naNuvem(
+      () => _nuvem.confirmarEmail(
+        email: emailNormalizado,
+        senha: senha,
+        codigo: codigo,
+      ),
+      semInternet: _codigoSemInternet,
+    );
+    final local = await _buscar(emailNormalizado);
+    if (local != null || nome == null) {
+      return _vincular(local, idNuvem, emailNormalizado, senha);
+    }
+    return _gravarNova(
+      nome: nome,
+      email: emailNormalizado,
+      senha: senha,
+      versaoPrivacidade: versaoPrivacidade,
+      idNuvem: idNuvem,
+    );
+  }
+
+  Future<void> reenviarConfirmacao(String email) => _naNuvem(
+    () => _nuvem.reenviarConfirmacao(normalizarEmail(email)),
+    semInternet: _codigoSemInternet,
+  );
+
+  /// Envia por e-mail o código para criar uma senha nova (#47).
+  Future<void> enviarCodigoSenha(String email) => _naNuvem(
+    () => _nuvem.enviarCodigoSenha(normalizarEmail(email)),
+    semInternet: _codigoSemInternet,
+  );
+
+  /// Confere o código. Depois dele, [redefinirSenha] troca a senha; quem
+  /// desistir no meio deve chamar [sair].
+  Future<void> confirmarCodigoSenha({
+    required String email,
+    required String codigo,
+  }) => _naNuvem(
+    () => _nuvem.confirmarCodigoSenha(
+      email: normalizarEmail(email),
+      codigo: codigo,
+    ),
+    semInternet: _codigoSemInternet,
+  );
+
+  /// Troca a senha na nuvem e neste aparelho e entra na conta.
+  Future<Conta> redefinirSenha({
+    required String email,
+    required String senha,
+  }) async {
+    final emailNormalizado = normalizarEmail(email);
+    final idNuvem = await _naNuvem(
+      () => _nuvem.trocarSenha(senha),
+      semInternet: _codigoSemInternet,
+    );
+    return _vincular(
+      await _buscar(emailNormalizado),
+      idNuvem,
+      emailNormalizado,
+      senha,
+    );
+  }
+
+  Future<Conta> _gravarNova({
+    required String nome,
+    required String email,
+    required String senha,
+    required String versaoPrivacidade,
+    required String? idNuvem,
+  }) async {
     final protegida = await protegerSenha(senha);
     final agora = aoSegundo(DateTime.now());
     return _banco.transaction(() async {
-      if (await _buscar(emailNormalizado) != null) throw _emailRepetido;
+      if (await _buscar(email) != null) throw _emailRepetido;
       final usuario = await _banco
           .into(_banco.usuarios)
           .insertReturning(
             UsuariosCompanion.insert(
               nome: nome.trim(),
-              email: emailNormalizado,
+              email: email,
               hashSenha: protegida.hash,
               salSenha: protegida.sal,
               esquemaSenha: protegida.esquema,
@@ -243,7 +338,10 @@ class ContasRepositorio {
             .into(_banco.usuarios)
             .insertReturning(
               UsuariosCompanion.insert(
-                nome: perfil?.nome ?? email.split('@').first,
+                nome:
+                    perfil?.nome ??
+                    retrato!.nomeCadastro ??
+                    email.split('@').first,
                 email: email,
                 hashSenha: protegida.hash,
                 salSenha: protegida.sal,
@@ -441,6 +539,12 @@ class ContasRepositorio {
     ),
     CredenciaisInvalidas() => _credenciaisInvalidas,
     EmailJaCadastrado() => _emailRepetido,
+    EmailNaoConfirmado(:final codigoEnviado) => ConfirmacaoNecessaria(
+      codigoEnviado: codigoEnviado,
+    ),
+    CodigoInvalido() => const ErroConta(
+      'Código errado ou vencido. Confira os números ou peça outro código.',
+    ),
     SemSessao() => const ErroConta(
       'Sua sessão online terminou. Saia e entre de novo na conta.',
     ),

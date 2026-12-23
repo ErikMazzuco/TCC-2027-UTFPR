@@ -5,7 +5,7 @@ import 'conta.dart';
 import 'quiz.dart';
 
 /// Versão vigente do Aviso de Privacidade registrado no consentimento (LGPD).
-const versaoAvisoPrivacidade = '2.1 (2026)';
+const versaoAvisoPrivacidade = '2.2 (2026)';
 
 extension ConsentimentoConta on Conta {
   /// Falta o consentimento quando ele nunca foi registrado (contas anteriores à
@@ -26,8 +26,9 @@ class SecaoPrivacidade {
 /// Conteúdo do Aviso de Privacidade adequado à Lei nº 13.709/2018 (LGPD).
 ///
 /// Versão 2.0: conta online no Supabase (#46). Versão 2.1: acompanhamento
-/// pelo responsável pelo TCC no painel do administrador (#48). Mudar o texto
-/// de forma relevante exige nova versão, para todos consentirem de novo.
+/// pelo responsável pelo TCC no painel do administrador (#48). Versão 2.2:
+/// códigos por e-mail para confirmar a conta e trocar a senha (#47). Mudar o
+/// texto de forma relevante exige nova versão, para todos consentirem de novo.
 const secoesPrivacidadeLgpd = <SecaoPrivacidade>[
   SecaoPrivacidade(
     titulo: '1. Finalidade e contexto acadêmico',
@@ -42,7 +43,9 @@ const secoesPrivacidadeLgpd = <SecaoPrivacidade>[
     titulo: '2. Dados pessoais tratados e finalidade (Art. 6º)',
     conteudo:
         '• Nome: exibir sua saudação e identificar seu perfil no aplicativo.\n'
-        '• E-mail: identificar sua conta para entrada no aplicativo.\n'
+        '• E-mail: identificar sua conta para entrada no aplicativo e '
+        'enviar os códigos para confirmar o cadastro ou criar uma senha nova. '
+        'Não enviamos propaganda.\n'
         '• Senha: nunca é armazenada em texto puro. No aparelho guardamos '
         'apenas um hash criptográfico com sal aleatório (Argon2id ou PBKDF2), '
         'para você entrar sem internet; na conta online, quem confere a senha '
@@ -64,7 +67,10 @@ const secoesPrivacidadeLgpd = <SecaoPrivacidade>[
         'e-mail, foto, redes sociais, progresso, quizzes, troféus e o registro '
         'deste consentimento) fica no Supabase, serviço de banco de dados que '
         'atua como operador, em servidores na região de São Paulo (Brasil). '
-        'Cada pessoa só tem acesso aos próprios dados. O aplicativo não '
+        'Cada pessoa só tem acesso aos próprios dados.\n'
+        'Os e-mails com códigos são enviados pelo Gmail (Google), que recebe '
+        'só o seu endereço de e-mail e a mensagem com o código, e pode '
+        'processá-los fora do Brasil. Fora esses serviços, o aplicativo não '
         'compartilha informações com terceiros e não utiliza rastreadores de '
         'publicidade ou analytics.',
   ),

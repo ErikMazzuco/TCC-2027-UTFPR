@@ -27,6 +27,28 @@ class NuvemDesligada implements ServicoNuvem {
       _indisponivel();
 
   @override
+  Future<String> confirmarEmail({
+    required String email,
+    required String senha,
+    required String codigo,
+  }) async => _indisponivel();
+
+  @override
+  Future<void> reenviarConfirmacao(String email) async => _indisponivel();
+
+  @override
+  Future<void> enviarCodigoSenha(String email) async => _indisponivel();
+
+  @override
+  Future<void> confirmarCodigoSenha({
+    required String email,
+    required String codigo,
+  }) async => _indisponivel();
+
+  @override
+  Future<String> trocarSenha(String senha) async => _indisponivel();
+
+  @override
   Future<void> sair() async {}
 
   @override

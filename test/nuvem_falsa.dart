@@ -13,6 +13,27 @@ class ServidorFalso {
   /// Contas marcadas como administrador (no Supabase, app_metadata.papel).
   final admins = <String>{};
   final _criadoEm = <String, DateTime>{};
+
+  /// Como a opção "Confirm email" do Supabase.
+  bool exigeConfirmacao = false;
+  final _semConfirmar = <String>{};
+
+  /// Último código enviado para cada e-mail, como numa caixa de entrada.
+  final codigos = <String, String>{};
+  var _proximoCodigo = 100001;
+
+  void _enviarCodigo(String email) => codigos[email] = '${_proximoCodigo++}';
+
+  void _usarCodigo(String email, String codigo) {
+    if (codigos[email] != codigo) throw const CodigoInvalido();
+    codigos.remove(email);
+  }
+
+  void _trocarSenha(String email, String senha) {
+    final u = _usuarios[email]!;
+    _usuarios[email] = (id: u.id, senha: senha, nome: u.nome);
+  }
+
   var _proximo = 1;
 
   bool contaExiste(String id) => _usuarios.values.any((u) => u.id == id);
@@ -50,12 +71,22 @@ class NuvemFalsa implements ServicoNuvem {
     required String senha,
   }) async {
     _exigirRede();
+    if (_servidor._semConfirmar.contains(email)) {
+      // Como no Supabase: manda outro código e mantém a primeira senha.
+      _servidor._enviarCodigo(email);
+      throw const EmailNaoConfirmado(codigoEnviado: true);
+    }
     if (_servidor._usuarios.containsKey(email)) {
       throw const EmailJaCadastrado();
     }
     final id = 'usuario-${_servidor._proximo++}';
     _servidor._usuarios[email] = (id: id, senha: senha, nome: nome);
     _servidor._criadoEm[id] = DateTime(2026, 12, 1);
+    if (_servidor.exigeConfirmacao) {
+      _servidor._semConfirmar.add(email);
+      _servidor._enviarCodigo(email);
+      throw const EmailNaoConfirmado(codigoEnviado: true);
+    }
     return usuarioConectado = id;
   }
 
@@ -66,7 +97,60 @@ class NuvemFalsa implements ServicoNuvem {
     if (usuario == null || usuario.senha != senha) {
       throw const CredenciaisInvalidas();
     }
+    if (_servidor._semConfirmar.contains(email)) {
+      throw const EmailNaoConfirmado();
+    }
     return usuarioConectado = usuario.id;
+  }
+
+  @override
+  Future<String> confirmarEmail({
+    required String email,
+    required String senha,
+    required String codigo,
+  }) async {
+    _exigirRede();
+    _servidor
+      .._usarCodigo(email, codigo)
+      .._semConfirmar.remove(email)
+      .._trocarSenha(email, senha);
+    return usuarioConectado = _servidor._usuarios[email]!.id;
+  }
+
+  @override
+  Future<void> reenviarConfirmacao(String email) async {
+    _exigirRede();
+    if (_servidor._semConfirmar.contains(email)) _servidor._enviarCodigo(email);
+  }
+
+  @override
+  Future<void> enviarCodigoSenha(String email) async {
+    _exigirRede();
+    if (_servidor._usuarios.containsKey(email)) _servidor._enviarCodigo(email);
+  }
+
+  @override
+  Future<void> confirmarCodigoSenha({
+    required String email,
+    required String codigo,
+  }) async {
+    _exigirRede();
+    _servidor
+      .._usarCodigo(email, codigo)
+      .._semConfirmar.remove(email);
+    usuarioConectado = _servidor._usuarios[email]!.id;
+  }
+
+  @override
+  Future<String> trocarSenha(String senha) async {
+    _exigirRede();
+    final id = usuarioConectado;
+    if (id == null) throw const SemSessao();
+    final email = _servidor._usuarios.entries
+        .singleWhere((e) => e.value.id == id)
+        .key;
+    _servidor._trocarSenha(email, senha);
+    return id;
   }
 
   @override
@@ -80,6 +164,10 @@ class NuvemFalsa implements ServicoNuvem {
     return RetratoConta(
       perfil: _servidor.perfis[usuario],
       progresso: _servidor.progresso[usuario] ?? const ProgressoNuvem(),
+      nomeCadastro: _servidor._usuarios.values
+          .where((u) => u.id == usuario)
+          .firstOrNull
+          ?.nome,
     );
   }
 
@@ -122,7 +210,8 @@ class NuvemFalsa implements ServicoNuvem {
     }
     return [
       for (final MapEntry(key: email, value: u) in _servidor._usuarios.entries)
-        if (!_servidor.admins.contains(u.id))
+        if (!_servidor.admins.contains(u.id) &&
+            !_servidor._semConfirmar.contains(email))
           AlunoPainel(
             idNuvem: u.id,
             nome: _servidor.perfis[u.id]?.nome ?? u.nome,

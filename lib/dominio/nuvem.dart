@@ -20,7 +20,8 @@ abstract interface class ServicoNuvem {
   /// Identificador do usuário com sessão aberta na nuvem, ou nulo.
   String? get usuarioConectado;
 
-  /// Cria a conta e devolve o identificador do usuário.
+  /// Cria a conta e devolve o identificador do usuário. Lança
+  /// [EmailNaoConfirmado] quando falta digitar o código enviado por e-mail.
   Future<String> criarConta({
     required String nome,
     required String email,
@@ -29,6 +30,31 @@ abstract interface class ServicoNuvem {
 
   /// Confere e-mail e senha e devolve o identificador do usuário.
   Future<String> entrar({required String email, required String senha});
+
+  /// Confirma o cadastro com o código do e-mail, abre a sessão e deixa valendo
+  /// a [senha] digitada agora. Devolve o identificador do usuário.
+  Future<String> confirmarEmail({
+    required String email,
+    required String senha,
+    required String codigo,
+  });
+
+  Future<void> reenviarConfirmacao(String email);
+
+  /// Envia o código para criar uma senha nova. Não diz se o e-mail tem conta,
+  /// para não revelar a estranhos quem usa o app.
+  Future<void> enviarCodigoSenha(String email);
+
+  /// Confere o código de [enviarCodigoSenha] e abre a sessão que permite
+  /// [trocarSenha].
+  Future<void> confirmarCodigoSenha({
+    required String email,
+    required String codigo,
+  });
+
+  /// Troca a senha de quem está com a sessão aberta e devolve o identificador
+  /// do usuário.
+  Future<String> trocarSenha(String senha);
 
   Future<void> sair();
 
@@ -63,6 +89,19 @@ class SemInternet extends FalhaNuvem {
 /// E-mail ou senha não conferem (a nuvem não diz qual dos dois).
 class CredenciaisInvalidas extends FalhaNuvem {
   const CredenciaisInvalidas();
+}
+
+/// Falta confirmar o e-mail com o código enviado.
+class EmailNaoConfirmado extends FalhaNuvem {
+  const EmailNaoConfirmado({this.codigoEnviado = false});
+
+  /// Verdadeiro quando um código acabou de ser enviado.
+  final bool codigoEnviado;
+}
+
+/// Código errado, vencido ou já usado (a nuvem não diz qual).
+class CodigoInvalido extends FalhaNuvem {
+  const CodigoInvalido();
 }
 
 class EmailJaCadastrado extends FalhaNuvem {
@@ -156,11 +195,18 @@ class ProgressoNuvem {
 
 /// Perfil e progresso de uma conta.
 class RetratoConta {
-  const RetratoConta({this.perfil, this.progresso = const ProgressoNuvem()});
+  const RetratoConta({
+    this.perfil,
+    this.progresso = const ProgressoNuvem(),
+    this.nomeCadastro,
+  });
 
   /// Nulo quando a conta ainda não enviou o perfil.
   final PerfilNuvem? perfil;
   final ProgressoNuvem progresso;
+
+  /// Nome digitado ao criar a conta, para quando ainda não há perfil.
+  final String? nomeCadastro;
 }
 
 Map<K, DateTime> _juntarDatas<K>(Map<K, DateTime> a, Map<K, DateTime> b) => {

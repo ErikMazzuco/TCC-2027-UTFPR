@@ -7,7 +7,9 @@ import '../onboarding/tela_onboarding.dart';
 import '../privacidade/tela_privacidade.dart';
 import 'campo_senha.dart';
 import 'estrutura_acesso.dart';
+import 'tela_confirmar_email.dart';
 import 'tela_criar_conta.dart';
+import 'tela_recuperar_senha.dart';
 
 class TelaLogin extends StatefulWidget {
   const TelaLogin({
@@ -38,22 +40,38 @@ class _TelaLoginState extends State<TelaLogin> with EnvioDeFormulario {
 
   void _entrar() {
     enviar(() async {
-      final conta = await widget.contas.entrar(
-        email: _email.text,
-        senha: _senha.text,
-      );
-      if (mounted) widget.aoEntrar(conta);
+      try {
+        final conta = await widget.contas.entrar(
+          email: _email.text,
+          senha: _senha.text,
+        );
+        if (mounted) widget.aoEntrar(conta);
+      } on ConfirmacaoNecessaria catch (pendente) {
+        await _abrirAcesso(
+          TelaConfirmarEmail(
+            contas: widget.contas,
+            email: _email.text,
+            senha: _senha.text,
+            codigoEnviado: pendente.codigoEnviado,
+          ),
+        );
+      }
     });
   }
 
-  Future<void> _criarConta() async {
-    final conta = await Navigator.of(context).push(
-      MaterialPageRoute<Conta>(
-        builder: (_) => TelaCriarConta(contas: widget.contas),
-      ),
-    );
+  /// Abre uma tela que termina com a pessoa dentro da conta (ou volta sem).
+  Future<void> _abrirAcesso(Widget tela) async {
+    if (!mounted) return;
+    final conta = await Navigator.of(context)
+        .push(MaterialPageRoute<Conta>(builder: (_) => tela));
     if (conta != null && mounted) widget.aoEntrar(conta);
   }
+
+  void _criarConta() => _abrirAcesso(TelaCriarConta(contas: widget.contas));
+
+  void _recuperarSenha() => _abrirAcesso(
+    TelaRecuperarSenha(contas: widget.contas, emailInicial: _email.text),
+  );
 
   void _abrirPrivacidade() {
     Navigator.of(context).push(
@@ -105,7 +123,19 @@ class _TelaLoginState extends State<TelaLogin> with EnvioDeFormulario {
                     (senha ?? '').isEmpty ? 'Digite sua senha' : null,
                 aoConcluir: _entrar,
               ),
-              const SizedBox(height: 24),
+              // Sem a conta online não há como enviar o código.
+              if (widget.contas.nuvemAtiva) ...[
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: enviando ? null : _recuperarSenha,
+                    child: const Text('Esqueci minha senha'),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ] else
+                const SizedBox(height: 24),
               BotaoEnviar(
                 texto: 'Entrar',
                 enviando: enviando,

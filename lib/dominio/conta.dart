@@ -41,6 +41,15 @@ class ErroConta implements Exception {
   String toString() => mensagem;
 }
 
+/// A conta online existe, mas falta digitar o código enviado por e-mail (#47).
+class ConfirmacaoNecessaria extends ErroConta {
+  const ConfirmacaoNecessaria({required this.codigoEnviado})
+    : super('Confirme seu e-mail para entrar.');
+
+  /// Verdadeiro quando um código acabou de sair para o e-mail.
+  final bool codigoEnviado;
+}
+
 const tamanhoMinimoSenha = 8;
 
 String normalizarEmail(String email) => email.trim().toLowerCase();
@@ -56,6 +65,14 @@ String? validarEmail(String? email) {
   final valido = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(texto);
   return valido ? null : 'Confira o e-mail, por exemplo: nome@email.com';
 }
+
+/// Códigos do Supabase têm de 6 a 10 números, conforme a configuração.
+const tamanhoMaximoCodigo = 10;
+
+String? validarCodigo(String? codigo) =>
+    RegExp(r'^\d{6,10}$').hasMatch(codigo ?? '')
+    ? null
+    : 'Digite os números do código que chegou no e-mail';
 
 String? validarSenhaNova(String? senha) =>
     (senha ?? '').length < tamanhoMinimoSenha
