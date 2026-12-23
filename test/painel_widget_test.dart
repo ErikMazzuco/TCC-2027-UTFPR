@@ -41,7 +41,9 @@ void main() {
   testWidgets('admin vê a turma, busca e abre o detalhe de um aluno', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(900, 1600);
+    // Alta o bastante para o detalhe do aluno caber inteiro: a lista só monta
+    // o que está perto da tela.
+    tester.view.physicalSize = const Size(900, 6000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final servidor = ServidorFalso();
