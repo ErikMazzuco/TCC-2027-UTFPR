@@ -31,4 +31,11 @@ A senha de app do Gmail fica só no painel do Supabase. Não a coloque no projet
 - **APK antigo:** a v0.6.0 e as anteriores não têm a tela do código. Quem usa o APK consegue entrar, mas só cria conta nova depois de atualizar.
 - **Turma inteira de uma vez:** com SMTP próprio, o Supabase começa limitado a 30 e-mails por hora. Antes de usar com uma turma, aumente o limite em **Authentication > Rate Limits**.
 
-Quem criou a conta com a confirmação desligada já conta como confirmado e continua entrando normalmente.
+## Ligar e desligar a confirmação
+
+A opção **Confirm email** vale na hora, sem publicar o app de novo:
+
+- **Ligada:** conta nova só entra depois de digitar o código.
+- **Desligada:** conta nova entra direto e fica marcada como confirmada, mesmo que a opção seja ligada depois.
+
+Nos dois casos, quem já tem conta continua entrando normalmente, e "Esqueci minha senha" continua funcionando.

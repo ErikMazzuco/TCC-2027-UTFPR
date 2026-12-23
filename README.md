@@ -74,7 +74,7 @@ Três decisões, baseadas na literatura do TCC, guiam o projeto:
 - [x] Aba de troféus, com o primeiro já conquistável
 - [x] Conta online (Supabase), com o app ainda funcionando sem internet
 - [x] Painel do administrador para acompanhar o progresso dos alunos
-- [ ] Confirmar o e-mail e recuperar a senha por código (telas prontas; falta ligar o envio de e-mails)
+- [x] Confirmar o e-mail e recuperar a senha por código
 - [x] Quizzes com feedback explicativo
 - [x] Desbloqueio do módulo 2 pelo desempenho no quiz
 - [x] Níveis, pontos e troféus ligados à aprendizagem
