@@ -8,6 +8,12 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ## [Não publicado]
 
+---
+
+## [0.8.0] — 2026-12-23
+
+Instala por cima da v0.7.0, sem desinstalar nem perder os dados.
+
 ### Adicionado
 
 - **Entrar com o Google (#61):**
@@ -35,6 +41,7 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 - Com tudo concluído, o Início mostra "Trilha completa!" e convida a revisar as lições, refazer os quizzes e jogar os desafios (#60).
 - Os quatro desafios usam a mesma estrutura de tela, o que evita código repetido. Ao trocar de fase, a tela volta ao topo (#60).
 - README atualizado: situação do projeto, conta online e fontes de cada módulo (#60).
+- O teste do APK no emulador também confere a ida ao Google e a volta ao app, e aceita um APK de teste, sem precisar publicar uma versão (#61).
 
 ---
 
