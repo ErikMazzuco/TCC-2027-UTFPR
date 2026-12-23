@@ -8,6 +8,12 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ## [Não publicado]
 
+---
+
+## [0.7.0] — 2026-12-23
+
+Instala por cima da v0.6.0, sem desinstalar nem perder os dados.
+
 ### Adicionado
 
 - **"Esqueci minha senha" (#47):**
