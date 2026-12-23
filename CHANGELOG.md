@@ -8,6 +8,26 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ## [Não publicado]
 
+### Adicionado
+
+- **Módulo 4, "Segurança no exercício", que completa a trilha (#60):**
+  - Quatro lições: começar e terminar devagar; técnica, respiração e esforço; equipamento, lugar e calor; e sinais para parar.
+  - Quiz de 5 perguntas, com explicação em cada resposta. O módulo abre com a aprovação no quiz do módulo 3.
+  - Fontes: Guia de Atividade Física para a População Brasileira (2021), MedlinePlus (2025 e 2026), Biblioteca Virtual em Saúde (2013) e Ministério da Saúde (2026).
+- **Desafio "Semáforo da segurança" no módulo 4 (#60):**
+  - A pessoa lê uma situação e acende a luz certa: "Pare e busque ajuda", "Ajuste antes de seguir" ou "Pode seguir". São três fases (na rua, na academia e no jogo com os amigos), com 4 situações sorteadas em cada uma.
+  - Ao errar, o app diz para que serve a luz escolhida e dá uma dica, sem entregar a resposta. Sem cronômetro nem vidas.
+  - Cada luz tem cor, ícone e texto, para não depender só da cor. Funciona com teclado, leitor de tela e letra grande.
+  - O último troféu secreto da fileira de jogos foi revelado: "Sinal verde".
+- Dois níveis novos: "Recuperação em dia" e "Movimento seguro". Antes, o nível parava de subir no módulo 2 (#60).
+
+### Alterado
+
+- No módulo 3, a orientação sobre dor no peito agora diz quando é urgência e manda ligar 192, o SAMU. Antes, indicava só a Unidade Básica de Saúde (#60).
+- Com tudo concluído, o Início mostra "Trilha completa!" e convida a revisar as lições, refazer os quizzes e jogar os desafios (#60).
+- Os quatro desafios usam a mesma estrutura de tela, o que evita código repetido. Ao trocar de fase, a tela volta ao topo (#60).
+- README atualizado: situação do projeto, conta online e fontes de cada módulo (#60).
+
 ---
 
 ## [0.7.0] — 2026-12-23

@@ -192,7 +192,7 @@ class BolaTrofeu extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  conquista.secreta ? 'Missão secreta' : 'Missão',
+                  'Missão',
                   style: textos.labelLarge?.copyWith(
                     color: context.cores.destaque,
                     fontWeight: FontWeight.w800,
@@ -284,7 +284,7 @@ IconData iconeDoTrofeu(Conquista conquista) => switch (conquista) {
   Conquista.conexoesCertas => Icons.extension,
   Conquista.jogoSecreto2 => Icons.accessibility,
   Conquista.jogoSecreto3 => Icons.style,
-  _ when conquista.secreta => Icons.question_mark,
+  Conquista.jogoSecreto4 => Icons.traffic,
   _ => switch (conquista.categoria) {
     CategoriaConquista.chegada => Icons.flag,
     CategoriaConquista.quizzes => Icons.chat_bubble,

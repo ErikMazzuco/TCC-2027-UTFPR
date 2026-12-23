@@ -4,6 +4,7 @@ import '../dominio/jogo_memoria.dart';
 import '../dominio/mapa_corpo.dart';
 import '../dominio/modulo.dart';
 import '../dominio/quiz.dart';
+import '../dominio/semaforo_seguranca.dart';
 
 const _guia =
     'Guia de Atividade Física para a População Brasileira '
@@ -18,6 +19,17 @@ const _openstax = 'Betts et al., Anatomy and Physiology 2e (OpenStax, 2022)';
 const _nhlbi =
     'National Heart, Lung, and Blood Institute, How Sleep Works e Sleep '
     'Deprivation and Deficiency (NIH, 2022)';
+
+/// Fontes do Módulo 4 (#60), além do Guia.
+const _medlineLesoes =
+    'MedlinePlus, How to avoid exercise injuries (National Library of '
+    'Medicine, 2026)';
+const _medlineCalor =
+    'MedlinePlus, Heat emergencies (National Library of Medicine, 2025)';
+const _insolacao =
+    'Biblioteca Virtual em Saúde, Insolação (Ministério da Saúde, 2013)';
+const _urgencias =
+    'Ministério da Saúde, Infarto e SAMU 192 (gov.br, acesso em dez. 2026)';
 
 /// Aviso educativo obrigatório segundo o escopo do TCC (Seções 2.4 e 3.2.3).
 const avisoEducativoTcc =
@@ -1093,7 +1105,7 @@ const trilhaInicial = <Modulo>[
             'Um pouco de dor muscular é normal nas primeiras vezes. Aumente '
             'aos poucos e, se sentir um desconforto anormal, procure uma '
             'Unidade Básica de Saúde.',
-        fonte: '$_guia, p. 30 e 31; $_openstax, seção 10.6.',
+        fonte: '$_guia, p. 30 e 31; $_openstax, seção 10.6; $_urgencias.',
         paginas: [
           PaginaLicao(
             'A dor de quem começa',
@@ -1109,9 +1121,10 @@ const trilhaInicial = <Modulo>[
           ),
           PaginaLicao(
             'Quando procurar ajuda',
-            'Dor no peito, tontura ou outro desconforto anormal não são '
-                'cansaço comum. Nesses casos, ou se tiver uma lesão, procure a '
-                'Unidade Básica de Saúde mais próxima.',
+            'Tontura, dor no peito ou outro desconforto anormal não são '
+                'cansaço comum: pare e procure a Unidade Básica de Saúde mais '
+                'próxima. Dor no peito com suor frio, falta de ar ou sensação '
+                'de desmaio é urgência: ligue 192, o SAMU.',
           ),
         ],
       ),
@@ -1234,7 +1247,7 @@ const trilhaInicial = <Modulo>[
             ),
             ParMemoria(
               conceito: 'Desconforto anormal',
-              descricao: 'Sinal para procurar uma Unidade Básica de Saúde',
+              descricao: 'Sinal para parar e procurar atendimento de saúde',
               explicacao:
                   'Dor no peito e tontura são exemplos: não são cansaço comum.',
               licaoId: 'm3-dor',
@@ -1357,7 +1370,7 @@ const trilhaInicial = <Modulo>[
           licaoRelacionadaId: 'm3-dor',
           enunciado:
               'Durante uma caminhada, uma pessoa sente dor no peito e tontura. '
-              'O que o Guia orienta?',
+              'O que ela deve fazer?',
           alternativas: [
             AlternativaQuiz(
               'Continuar, porque dor é normal para quem está começando.',
@@ -1371,13 +1384,14 @@ const trilhaInicial = <Modulo>[
                   'Um desconforto anormal não se resolve com mais '
                   'esforço.',
             ),
-            AlternativaQuiz('Procurar a Unidade Básica de Saúde mais próxima.'),
+            AlternativaQuiz('Parar e procurar atendimento de saúde.'),
           ],
           indiceCorreta: 2,
           explicacao:
-              'Dor no peito e tontura são desconfortos anormais: é preciso '
-              'procurar atendimento de saúde.',
-          fonte: '$_guia, p. 31.',
+              'Dor no peito e tontura não são cansaço comum. Se vierem com '
+              'suor frio, falta de ar ou sensação de desmaio, é urgência: '
+              'ligue 192, o SAMU.',
+          fonte: '$_guia, p. 10 e 31; $_urgencias.',
         ),
         PerguntaQuiz(
           id: 'm3-q5',
@@ -1406,12 +1420,495 @@ const trilhaInicial = <Modulo>[
       ],
     ),
   ),
-  // Só anuncia que a trilha continua (#58). O título fica neutro até o tema e
-  // a fonte serem definidos com o orientador.
   Modulo(
     numero: 4,
-    titulo: 'Novo tema',
-    objetivo: 'Continuar a trilha com um novo tema.',
-    status: StatusModulo.emBreve,
+    titulo: 'Segurança no exercício',
+    objetivo:
+        'Reconhecer os cuidados que deixam o exercício mais seguro e os sinais '
+        'de que é hora de parar.',
+    status: StatusModulo.disponivel,
+    licoes: [
+      Licao(
+        id: 'm4-preparo',
+        titulo: 'Começar e terminar devagar',
+        objetivo: 'Explicar para que servem o aquecimento e a desaceleração.',
+        pontoChave:
+            'Comece devagar para aquecer os músculos e diminua o ritmo aos '
+            'poucos antes de parar. Alongar não substitui o aquecimento.',
+        fonte: '$_medlineLesoes.',
+        paginas: [
+          PaginaLicao(
+            'Aquecer',
+            'Aquecer é começar devagar nos primeiros minutos e só depois '
+                'acelerar. O sangue circula mais, os músculos esquentam e o '
+                'risco de lesão diminui. Antes de correr, por exemplo, dá para '
+                'caminhar em ritmo rápido.',
+          ),
+          PaginaLicao(
+            'Alongar não é aquecer',
+            'O alongamento ajuda a manter a flexibilidade, mas não se sabe ao '
+                'certo se ele evita lesões. E não se deve alongar o músculo '
+                'frio: deixe para depois do aquecimento ou para o fim.',
+          ),
+          PaginaLicao(
+            'Desacelerar',
+            'No fim, diminua o ritmo aos poucos, em vez de parar de repente. '
+                'Assim, os batimentos do coração e a temperatura do corpo '
+                'voltam ao normal.',
+          ),
+        ],
+      ),
+      Licao(
+        id: 'm4-tecnica',
+        titulo: 'Técnica, respiração e esforço',
+        objetivo:
+            'Identificar hábitos que aumentam o risco de lesão e como '
+            'corrigi-los.',
+        pontoChave:
+            'Aprenda o movimento com quem sabe, respire livremente e não '
+            'aumente os dias, o tempo e o esforço de uma vez só.',
+        fonte: '$_medlineLesoes; $_guia, p. 31.',
+        paginas: [
+          PaginaLicao(
+            'Como as lesões acontecem',
+            'Exercitar-se é seguro para quase todo mundo, mas alguns hábitos '
+                'aumentam o risco de lesão: pular o aquecimento, fazer o '
+                'movimento do jeito errado, repetir sempre o mesmo movimento, '
+                'não descansar e exagerar no esforço.',
+          ),
+          PaginaLicao(
+            'Técnica e respiração',
+            'Quem está começando pode pedir a um profissional que mostre o '
+                'jeito certo de cada movimento. Durante o exercício, respire '
+                'livremente: evite prender a respiração.',
+          ),
+          PaginaLicao(
+            'Uma mudança por vez',
+            'Dá para progredir em três coisas: os dias de exercício, o tempo e '
+                'o esforço. Evite aumentar as três de uma vez. O caminho é '
+                'avançar aos poucos.',
+          ),
+        ],
+      ),
+      Licao(
+        id: 'm4-ambiente',
+        titulo: 'Equipamento, lugar e calor',
+        objetivo:
+            'Reconhecer os cuidados com o equipamento, o lugar e o calor.',
+        pontoChave:
+            'Confira o equipamento, escolha um lugar seguro e iluminado e, no '
+            'calor, beba água e evite o sol das 10 às 16 horas.',
+        fonte: '$_medlineLesoes; $_guia, p. 31; $_insolacao.',
+        paginas: [
+          PaginaLicao(
+            'Equipamento certo',
+            'Se possível, use roupas leves e calçados confortáveis. Capacete, '
+                'joelheira e aparelhos precisam servir em você, estar em bom '
+                'estado e ser usados do jeito certo.',
+          ),
+          PaginaLicao(
+            'Lugar seguro',
+            'Procure lugares seguros e iluminados. Ao ar livre, proteja-se com '
+                'boné, camisa de manga longa e protetor solar, se possível.',
+          ),
+          PaginaLicao(
+            'Cuidado com o calor',
+            'Evite o sol entre 10 e 16 horas e beba água antes, durante e '
+                'depois. Sol e calor demais podem causar insolação, que dá dor '
+                'de cabeça, tontura, pele muito quente e confusão. É uma '
+                'emergência.',
+          ),
+        ],
+      ),
+      Licao(
+        id: 'm4-sinais',
+        titulo: 'Sinais para parar',
+        objetivo:
+            'Diferenciar o esforço esperado dos sinais que pedem para parar e '
+            'buscar ajuda.',
+        pontoChave:
+            'Respirar mais rápido é esperado. Com dor, tontura ou enjoo, pare. '
+            'Dor no peito com suor frio, falta de ar ou desmaio é urgência: '
+            'ligue 192, o SAMU.',
+        fonte:
+            '$_guia, p. 8 e 10; $_urgencias; $_medlineLesoes; $_medlineCalor.',
+        paginas: [
+          PaginaLicao(
+            'O que é esperado',
+            'No esforço, o coração bate mais rápido e a respiração acelera. '
+                'Quanto maior a intensidade, mais isso acontece. Se você se '
+                'sente bem, está dentro do esperado. Respeite os seus limites.',
+          ),
+          PaginaLicao(
+            'Quando parar',
+            'Enjoo, tontura, dor durante o exercício, suor excessivo ou outro '
+                'desconforto são avisos do corpo. Pare a atividade e procure '
+                'um profissional de saúde para ver se está tudo bem.',
+          ),
+          PaginaLicao(
+            'Dor no peito é urgência',
+            'Dor no peito com suor frio, palidez, falta de ar ou sensação de '
+                'desmaio pode ser um infarto. Ligue 192, o SAMU: a ligação é '
+                'gratuita e funciona 24 horas por dia.',
+          ),
+          PaginaLicao(
+            'Outras urgências',
+            'Desmaio e confusão também pedem o 192. Uma articulação fora do '
+                'lugar, ou um estalo que impede o movimento, precisa de '
+                'atendimento na hora.',
+          ),
+        ],
+      ),
+    ],
+    desafio: DesafioSemaforo(
+      id: 'm4-desafio-semaforo',
+      titulo: 'Semáforo da segurança',
+      conquista: Conquista.jogoSecreto4,
+      objetivo:
+          'Decidir, em situações de exercício, se dá para seguir, se falta '
+          'ajustar algo ou se é hora de parar.',
+      fonte:
+          'Guia de Atividade Física (2021), p. 8, 10 e 31; MedlinePlus (2025 e '
+          '2026); Biblioteca Virtual em Saúde (2013); Ministério da Saúde '
+          '(2026). A referência completa está em cada lição.',
+      fases: [
+        FaseSemaforo(
+          cenario: Cenario.rua,
+          situacoes: [
+            SituacaoSeguranca(
+              texto:
+                  'Antes de correr, você caminha em ritmo rápido por alguns '
+                  'minutos.',
+              sinal: Sinal.siga,
+              dica: 'Pense no que os músculos precisam antes do esforço forte.',
+              explicacao:
+                  'Isso é aquecer: começar devagar prepara os músculos e ajuda '
+                  'a evitar lesões.',
+              licaoId: 'm4-preparo',
+            ),
+            SituacaoSeguranca(
+              texto:
+                  'No fim da pedalada, você diminui o ritmo aos poucos antes '
+                  'de parar.',
+              sinal: Sinal.siga,
+              dica: 'Pense em como o coração volta ao ritmo normal.',
+              explicacao:
+                  'Desacelerar ajuda os batimentos e a temperatura do corpo a '
+                  'voltarem ao normal.',
+              licaoId: 'm4-preparo',
+            ),
+            SituacaoSeguranca(
+              texto: 'São 13 horas, o sol está forte e você esqueceu a água.',
+              sinal: Sinal.ajuste,
+              dica: 'Repare no horário e no que ficou em casa.',
+              explicacao:
+                  'Evite o sol entre 10 e 16 horas e leve água para antes, '
+                  'durante e depois.',
+              licaoId: 'm4-ambiente',
+            ),
+            SituacaoSeguranca(
+              texto:
+                  'A fivela do capacete quebrou, mas você quer pedalar assim '
+                  'mesmo.',
+              sinal: Sinal.ajuste,
+              dica: 'Repare no estado do equipamento.',
+              explicacao:
+                  'O equipamento de segurança precisa estar em bom estado. '
+                  'Conserte ou troque o capacete antes de pedalar.',
+              licaoId: 'm4-ambiente',
+            ),
+            SituacaoSeguranca(
+              texto: 'No meio da caminhada, você sente tontura e enjoo.',
+              sinal: Sinal.pare,
+              dica: 'Pergunte-se se isso é cansaço comum.',
+              explicacao:
+                  'Tontura e enjoo são avisos do corpo. Pare e procure um '
+                  'profissional de saúde.',
+              licaoId: 'm4-sinais',
+            ),
+            SituacaoSeguranca(
+              texto: 'Você cai na corrida, e o punho parece fora do lugar.',
+              sinal: Sinal.pare,
+              dica: 'Pergunte-se se um punho assim melhora sem atendimento.',
+              explicacao:
+                  'Uma articulação que parece fora do lugar precisa de '
+                  'atendimento na hora.',
+              licaoId: 'm4-sinais',
+            ),
+          ],
+        ),
+        FaseSemaforo(
+          cenario: Cenario.academia,
+          situacoes: [
+            SituacaoSeguranca(
+              texto:
+                  'É a sua primeira vez no aparelho, e você pede a um '
+                  'profissional que mostre o movimento.',
+              sinal: Sinal.siga,
+              dica: 'Pense em quem pode ensinar o jeito certo.',
+              explicacao:
+                  'Aprender o jeito certo de fazer o movimento ajuda a evitar '
+                  'lesões.',
+              licaoId: 'm4-tecnica',
+            ),
+            SituacaoSeguranca(
+              texto:
+                  'Você já regulou o aparelho para o seu tamanho e conferiu se '
+                  'ele está firme.',
+              sinal: Sinal.siga,
+              dica: 'Pense no que um equipamento seguro precisa ter.',
+              explicacao:
+                  'O aparelho serve em você e está em bom estado: é o que se '
+                  'espera de um equipamento seguro.',
+              licaoId: 'm4-ambiente',
+            ),
+            SituacaoSeguranca(
+              texto: 'Você percebe que prende a respiração a cada repetição.',
+              sinal: Sinal.ajuste,
+              dica: 'Repare no jeito de respirar.',
+              explicacao:
+                  'Respire livremente durante o movimento. O Guia orienta a '
+                  'não prender a respiração.',
+              licaoId: 'm4-tecnica',
+            ),
+            SituacaoSeguranca(
+              texto:
+                  'Nesta semana, você quer treinar mais dias, por mais tempo e '
+                  'com mais esforço.',
+              sinal: Sinal.ajuste,
+              dica: 'Conte quantas coisas mudam de uma vez.',
+              explicacao:
+                  'Evite aumentar os dias, o tempo e o esforço juntos. Mude '
+                  'uma coisa por vez.',
+              licaoId: 'm4-tecnica',
+            ),
+            SituacaoSeguranca(
+              texto:
+                  'Um colega para de repente, com dor no peito, suor frio e '
+                  'falta de ar.',
+              sinal: Sinal.pare,
+              dica: 'Pergunte-se se esses sinais são de cansaço comum.',
+              explicacao:
+                  'Pode ser um infarto. Ligue 192, o SAMU: os primeiros '
+                  'minutos são fundamentais.',
+              licaoId: 'm4-sinais',
+            ),
+            SituacaoSeguranca(
+              texto:
+                  'Você ouve um estalo no joelho e não consegue mais apoiar a '
+                  'perna.',
+              sinal: Sinal.pare,
+              dica: 'Repare que a perna deixou de funcionar como antes.',
+              explicacao:
+                  'Um estalo que impede o movimento precisa de atendimento na '
+                  'hora.',
+              licaoId: 'm4-sinais',
+            ),
+          ],
+        ),
+        FaseSemaforo(
+          cenario: Cenario.jogo,
+          situacoes: [
+            SituacaoSeguranca(
+              texto:
+                  'Você corre atrás da bola, respira mais rápido e se sente '
+                  'bem.',
+              sinal: Sinal.siga,
+              dica: 'Pense no que é esperado durante o esforço.',
+              explicacao:
+                  'No esforço, a respiração e o coração aceleram. Se você se '
+                  'sente bem, é o esperado.',
+              licaoId: 'm4-sinais',
+            ),
+            SituacaoSeguranca(
+              texto:
+                  'O jogo é às 18 horas, numa quadra iluminada, e todo mundo '
+                  'levou água.',
+              sinal: Sinal.siga,
+              dica: 'Confira o horário, o lugar e a água.',
+              explicacao:
+                  'Fora das horas mais quentes, com luz e com água, está tudo '
+                  'certo para jogar.',
+              licaoId: 'm4-ambiente',
+            ),
+            SituacaoSeguranca(
+              texto:
+                  'Vocês se atrasaram e querem entrar correndo, sem aquecer.',
+              sinal: Sinal.ajuste,
+              dica: 'Repare no que vocês querem pular.',
+              explicacao:
+                  'Mesmo com atraso, comecem devagar nos primeiros minutos e '
+                  'acelerem depois.',
+              licaoId: 'm4-preparo',
+            ),
+            SituacaoSeguranca(
+              texto:
+                  'A luz da quadra queimou, e alguém sugere jogar no escuro.',
+              sinal: Sinal.ajuste,
+              dica: 'Repare no lugar, e não nas pessoas.',
+              explicacao:
+                  'O Guia orienta a procurar lugares seguros e iluminados. '
+                  'Mudem de quadra ou de horário.',
+              licaoId: 'm4-ambiente',
+            ),
+            SituacaoSeguranca(
+              texto:
+                  'Faz muito calor, e uma pessoa do time fica confusa, com a '
+                  'pele muito quente.',
+              sinal: Sinal.pare,
+              dica: 'Lembre o que o calor demais pode causar.',
+              explicacao:
+                  'Podem ser sinais de insolação, uma emergência. Levem a '
+                  'pessoa para um lugar fresco e liguem 192.',
+              licaoId: 'm4-ambiente',
+            ),
+            SituacaoSeguranca(
+              texto: 'No meio da partida, alguém do time desmaia.',
+              sinal: Sinal.pare,
+              dica: 'Pergunte-se se desmaiar é cansaço comum.',
+              explicacao:
+                  'Desmaio é urgência. Parem o jogo e liguem 192, o SAMU.',
+              licaoId: 'm4-sinais',
+            ),
+          ],
+        ),
+      ],
+    ),
+    quiz: QuizModulo(
+      id: 'm4-quiz',
+      titulo: 'Quiz do módulo 4',
+      objetivo:
+          'Verificar a compreensão dos cuidados antes e durante o exercício e '
+          'dos sinais de que é hora de parar.',
+      minimoAcertos: 4,
+      perguntas: [
+        PerguntaQuiz(
+          id: 'm4-q1',
+          licaoRelacionadaId: 'm4-preparo',
+          enunciado: 'Qual destas opções é um aquecimento antes de correr?',
+          alternativas: [
+            AlternativaQuiz(
+              'Correr o mais rápido possível nos primeiros minutos.',
+              feedback:
+                  'Isso já é o esforço forte. O aquecimento vem antes dele.',
+            ),
+            AlternativaQuiz('Caminhar em ritmo rápido por alguns minutos.'),
+            AlternativaQuiz(
+              'Alongar os músculos ainda frios.',
+              feedback:
+                  'Alongar não é aquecer, e o músculo frio não deve ser '
+                  'alongado.',
+            ),
+          ],
+          indiceCorreta: 1,
+          explicacao:
+              'Começar devagar e só depois acelerar aquece os músculos e ajuda '
+              'a evitar lesões.',
+          fonte: '$_medlineLesoes.',
+        ),
+        PerguntaQuiz(
+          id: 'm4-q2',
+          licaoRelacionadaId: 'm4-tecnica',
+          enunciado:
+              'Uma pessoa prende a respiração toda vez que levanta o peso. O '
+              'que ela deve corrigir?',
+          alternativas: [
+            AlternativaQuiz('A respiração: o certo é respirar livremente.'),
+            AlternativaQuiz(
+              'O peso: ela deve usar uma carga maior.',
+              feedback:
+                  'Mais carga aumenta o esforço e não corrige a respiração.',
+            ),
+            AlternativaQuiz(
+              'Nada: prender a respiração protege o músculo.',
+              feedback: 'O Guia orienta o contrário: não prender a respiração.',
+            ),
+          ],
+          indiceCorreta: 0,
+          explicacao:
+              'Durante a atividade física, a respiração deve ser livre, sem '
+              'prender.',
+          fonte: '$_guia, p. 31.',
+        ),
+        PerguntaQuiz(
+          id: 'm4-q3',
+          licaoRelacionadaId: 'm4-tecnica',
+          enunciado: 'Qual plano segue a ideia de avançar aos poucos?',
+          alternativas: [
+            AlternativaQuiz(
+              'Treinar mais dias, por mais tempo e com mais esforço na mesma '
+              'semana.',
+              feedback: 'Aumentar as três coisas juntas é exagerar no esforço.',
+            ),
+            AlternativaQuiz(
+              'Repetir sempre o mesmo movimento, sem descanso.',
+              feedback: 'Repetir sem descansar é uma das causas de lesão.',
+            ),
+            AlternativaQuiz(
+              'Aumentar só o tempo e manter os dias e o esforço.',
+            ),
+          ],
+          indiceCorreta: 2,
+          explicacao:
+              'Evite aumentar os dias, o tempo e o esforço ao mesmo tempo. '
+              'Mude uma coisa por vez.',
+          fonte: '$_medlineLesoes.',
+        ),
+        PerguntaQuiz(
+          id: 'm4-q4',
+          licaoRelacionadaId: 'm4-ambiente',
+          enunciado:
+              'Faz muito calor, e o treino é ao ar livre. Qual cuidado está '
+              'certo?',
+          alternativas: [
+            AlternativaQuiz(
+              'Treinar ao meio-dia e beber água só no fim.',
+              feedback:
+                  'Meio-dia está entre as horas mais quentes, e a água também '
+                  'vale antes e durante.',
+            ),
+            AlternativaQuiz(
+              'Treinar antes das 10 ou depois das 16 horas e levar água.',
+            ),
+            AlternativaQuiz(
+              'Usar roupa pesada para suar mais.',
+              feedback: 'No calor, o indicado são roupas leves e claras.',
+            ),
+          ],
+          indiceCorreta: 1,
+          explicacao:
+              'Evitar as horas mais quentes, beber água e usar roupas leves '
+              'ajuda a prevenir a insolação.',
+          fonte: '$_insolacao; $_guia, p. 31.',
+        ),
+        PerguntaQuiz(
+          id: 'm4-q5',
+          licaoRelacionadaId: 'm4-sinais',
+          enunciado:
+              'No treino, um colega sente dor no peito, com suor frio e falta '
+              'de ar. O que fazer?',
+          alternativas: [
+            AlternativaQuiz('Ligar para o SAMU, no 192.'),
+            AlternativaQuiz(
+              'Pedir que ele diminua o ritmo e continue.',
+              feedback:
+                  'Não é hora de continuar: esses sinais podem ser de um '
+                  'infarto.',
+            ),
+            AlternativaQuiz(
+              'Esperar até o dia seguinte para ver se passa.',
+              feedback:
+                  'No infarto, o atendimento nos primeiros minutos é '
+                  'fundamental.',
+            ),
+          ],
+          indiceCorreta: 0,
+          explicacao:
+              'Esses sinais podem ser de um infarto, que é uma emergência. A '
+              'ligação para o 192 é gratuita.',
+          fonte: '$_urgencias.',
+        ),
+      ],
+    ),
   ),
 ];

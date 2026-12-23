@@ -54,7 +54,7 @@ flowchart LR
 ```
 
 > [!NOTE]
-> O app ainda está no começo. Hoje já dá para criar uma conta, montar o perfil e estudar as cinco lições do módulo 1, que são liberadas uma a uma. O quiz e o desbloqueio do módulo 2 são as próximas etapas.
+> A trilha está completa, com quatro módulos. Cada um tem lições curtas, um desafio e um quiz, e a aprovação no quiz abre o módulo seguinte. A próxima etapa é a avaliação técnica do app.
 
 Três decisões, baseadas na literatura do TCC, guiam o projeto:
 
@@ -69,24 +69,23 @@ Três decisões, baseadas na literatura do TCC, guiam o projeto:
 - [x] Tela inicial com perfil e trilha
 - [x] Módulo 1 com objetivo e cinco lições
 - [x] Trilha interativa, com progresso salvo e lições liberadas em ordem
-- [x] Módulo 2 bloqueado, com aviso de "Lança em breve"
 - [x] Perfil com foto e redes sociais
-- [x] Aba de troféus, com o primeiro já conquistável
+- [x] Aba de troféus
 - [x] Conta online (Supabase), com o app ainda funcionando sem internet
 - [x] Painel do administrador para acompanhar o progresso dos alunos
 - [x] Confirmar o e-mail e recuperar a senha por código
 - [x] Quizzes com feedback explicativo
-- [x] Desbloqueio do módulo 2 pelo desempenho no quiz
+- [x] Desbloqueio do módulo seguinte pelo desempenho no quiz
 - [x] Níveis, pontos e troféus ligados à aprendizagem
 - [x] Desafio "Ligue os pares" no módulo 1
-- [x] Desafio "Mapa do corpo" no módulo 2
+- [x] Módulo 2 (Grupos musculares) com o desafio "Mapa do corpo"
 - [x] Módulo 3 (Descanso e recuperação) com o desafio "Jogo da memória"
-- [ ] Desafios dos próximos módulos
+- [x] Módulo 4 (Segurança no exercício) com o desafio "Semáforo da segurança"
 - [ ] Avaliação técnica: testes funcionais, inspeção heurística e checklist de requisitos
 
 ## Como rodar
 
-Para só usar o app, abra a [versão publicada](https://erikmazzuco.github.io/TCC-2027-UTFPR/), atualizada a cada envio para a `main`. Suas contas e seu progresso ficam salvos só no navegador do aparelho em que você abrir: nada vai para servidor.
+Para só usar o app, abra a [versão publicada](https://erikmazzuco.github.io/TCC-2027-UTFPR/), atualizada a cada envio para a `main`. A conta e o progresso ficam no aparelho e, com internet, também na conta online, para continuar em outro aparelho.
 
 Para instalar:
 
@@ -180,7 +179,7 @@ lib/
 │   ├── acesso/      login, criar conta e códigos por e-mail
 │   ├── inicio/      trilha de módulos e lições
 │   ├── licao/       páginas de cada lição
-│   ├── desafio/     desafios: pares, mapa do corpo e memória
+│   ├── desafio/     desafios: pares, mapa do corpo, memória e semáforo
 │   ├── painel/      painel do administrador
 │   └── perfil/      perfil, edição e troféus
 ├── dominio/         modelos e regras de negócio
@@ -201,7 +200,14 @@ O banco do aparelho é o principal, e o app funciona **sem internet**. Com conex
 
 ### Conteúdo das lições
 
-Os textos do módulo 1 são adaptados do [Guia de Atividade Física para a População Brasileira](https://bvsms.saude.gov.br/bvs/publicacoes/guia_atividade_fisica_populacao_brasileira.pdf) (Ministério da Saúde, 2021). Cada lição mostra a fonte e a página na última tela.
+Cada lição mostra a fonte na última tela. Os textos são adaptados de:
+
+| Módulo | Fontes |
+| --- | --- |
+| 1 · Fundamentos da atividade física | [Guia de Atividade Física para a População Brasileira](https://bvsms.saude.gov.br/bvs/publicacoes/guia_atividade_fisica_populacao_brasileira.pdf) (Ministério da Saúde, 2021) |
+| 2 · Grupos musculares | Betts et al., *Anatomy and Physiology 2e* (OpenStax, 2022) |
+| 3 · Descanso e recuperação | Betts et al. (2022), Guia (2021), National Heart, Lung, and Blood Institute (NIH, 2022) e Ministério da Saúde (2026) |
+| 4 · Segurança no exercício | Guia (2021), MedlinePlus (2025 e 2026), Biblioteca Virtual em Saúde (2013) e Ministério da Saúde (2026) |
 
 ### Contas e senhas
 

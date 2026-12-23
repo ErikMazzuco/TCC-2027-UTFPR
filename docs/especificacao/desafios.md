@@ -4,7 +4,7 @@ Issue #25. Atende ao objetivo específico 3 do TCC 1 (protótipo com trilhas, qu
 
 ## Definição
 
-> **Desafio** é uma atividade curta e interativa, situada entre as lições e o quiz de um módulo, em que a pessoa usa os conceitos que acabou de estudar para relacionar, localizar ou associar informações, com retorno imediato e explicativo a cada jogada.
+> **Desafio** é uma atividade curta e interativa, situada entre as lições e o quiz de um módulo, em que a pessoa usa os conceitos que acabou de estudar para relacionar, localizar, associar ou classificar informações, com retorno imediato e explicativo a cada jogada.
 
 O desafio trabalha com conceitos. Ele não pede que a pessoa se exercite, não mede desempenho físico e não prescreve treino.
 
@@ -13,7 +13,7 @@ O desafio trabalha com conceitos. Ele não pede que a pessoa se exercite, não m
 | Atividade | Papel | O que a pessoa faz | Efeito na progressão |
 | --- | --- | --- | --- |
 | Lição | Apresentar o conceito | Lê páginas curtas | Libera a próxima lição |
-| Desafio | Praticar o conceito | Relaciona, localiza ou associa, com tentativas livres | Opcional: não bloqueia o quiz |
+| Desafio | Praticar o conceito | Relaciona, localiza, associa ou classifica, com tentativas livres | Opcional: não bloqueia o quiz |
 | Quiz | Verificar a compreensão | Responde a perguntas | A aprovação libera o módulo seguinte |
 
 O desafio não torna a plataforma um jogo completo. Seguindo Studart (2022), perspectiva adotada na Seção 2.1.1, ele é uma mecânica aplicada sobre uma estrutura de ensino que já existe.
@@ -38,6 +38,7 @@ Os valores (20 pontos, número de fases e de itens) são decisões de projeto, e
 | 1 · Fundamentos da atividade física | Ligue os pares | Aplicar os conceitos do módulo a situações do dia a dia, ligando cada uma ao domínio, à intensidade ou à capacidade física certa. | Compreender |
 | 2 · Grupos musculares | Mapa do corpo | Localizar os principais grupos musculares no corpo e relacionar cada um ao movimento que ele faz. | Lembrar e compreender |
 | 3 · Descanso e recuperação | Jogo da memória | Associar os conceitos de cansaço, recuperação e cuidado com o corpo às suas descrições. | Lembrar e compreender |
+| 4 · Segurança no exercício | Semáforo da segurança | Decidir, em situações de exercício, se dá para seguir, se falta ajustar algo ou se é hora de parar. | Compreender (classificar) |
 
 Os processos ficam nas primeiras categorias de Anderson e Krathwohl (2001), como prevê a Seção 2.3 para um conteúdo introdutório. A classificação é do autor e precisa ser conferida com o orientador.
 

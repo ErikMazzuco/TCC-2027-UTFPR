@@ -45,7 +45,8 @@ enum Conquista {
   ),
   chegadaModulo4(
     'Quarta parada',
-    'Chegue ao módulo 4, quando ele for lançado.',
+    'Chegue ao módulo 4: abra o módulo depois de liberá-lo ou conclua a '
+        'primeira lição dele.',
     finalidade: 'Reconhecer a passagem para um novo tema da trilha.',
     categoria: CategoriaConquista.chegada,
     modulo: 4,
@@ -105,15 +106,14 @@ enum Conquista {
   ),
   moduloConcluido4(
     'Trilha completa',
-    'Conclua o módulo 4, quando ele for lançado.',
+    'Conclua o módulo 4: todas as lições e aprovação no quiz.',
     finalidade: 'Celebrar a conclusão de toda a trilha.',
     categoria: CategoriaConquista.modulos,
     modulo: 4,
   ),
 
-  // Jogos: um troféu por jogo. Os que ainda não existem ficam em segredo. O
-  // nome no código é o que está gravado no banco: quando o jogo chega, mudam
-  // só os textos.
+  // Jogos: um troféu por jogo. Os nomes "jogoSecreto" vêm de quando esses
+  // jogos ainda não existiam e ficaram assim porque estão gravados no banco.
   conexoesCertas(
     'Conexões certas',
     'Complete o jogo "Ligue os pares".',
@@ -139,11 +139,12 @@ enum Conquista {
     categoria: CategoriaConquista.jogos,
   ),
   jogoSecreto4(
-    'Troféu secreto',
-    'Este troféu chega junto com um jogo novo. Fique de olho!',
-    finalidade: 'Reservado para um jogo futuro.',
+    'Sinal verde',
+    'Complete o jogo "Semáforo da segurança".',
+    finalidade:
+        'Reconhecer a decisão segura diante de situações de exercício '
+        '(objetivo específico 3 do TCC).',
     categoria: CategoriaConquista.jogos,
-    secreta: true,
   ),
 
   /// Aposentado na grade de quatro fileiras (#54). Continua aqui só porque
@@ -161,7 +162,6 @@ enum Conquista {
     this.categoria,
     this.modulo,
     this.quizzes,
-    this.secreta = false,
   });
 
   final String titulo;
@@ -178,9 +178,6 @@ enum Conquista {
 
   /// Quantos quizzes de módulos diferentes é preciso responder.
   final int? quizzes;
-
-  /// Ainda sem regra: mostra só um ponto de interrogação.
-  final bool secreta;
 
   /// Os que aparecem e contam, na ordem da aba Troféus.
   static final List<Conquista> visiveis = [

@@ -43,6 +43,18 @@ enum NivelAprendizagem {
     'Movimento consciente',
     300,
     'Fundamentos e grupos musculares compreendidos.',
+  ),
+  recuperacaoEmDia(
+    7,
+    'Recuperação em dia',
+    430,
+    'Entendendo o papel do descanso e do sono.',
+  ),
+  movimentoSeguro(
+    8,
+    'Movimento seguro',
+    560,
+    'Decidindo quando seguir, ajustar ou parar.',
   );
 
   const NivelAprendizagem(
@@ -201,8 +213,8 @@ class ResumoProgresso {
       nivel: NivelAprendizagem.paraPontos(pontos),
       proximoPasso:
           proximoPasso ??
-          'Trilha em dia! Revise lições ou refaça os quizzes enquanto o '
-              'próximo módulo não chega.',
+          'Trilha completa! Revise as lições, refaça os quizzes ou jogue os '
+              'desafios quando quiser.',
     );
   }
 }

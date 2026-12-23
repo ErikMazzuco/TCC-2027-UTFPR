@@ -13,9 +13,11 @@ import '../../dominio/mapa_corpo.dart';
 import '../../dominio/modulo.dart';
 import '../../dominio/progresso.dart';
 import '../../dominio/quiz.dart';
+import '../../dominio/semaforo_seguranca.dart';
 import '../desafio/tela_jogo_memoria.dart';
 import '../desafio/tela_ligue_os_pares.dart';
 import '../desafio/tela_mapa_corpo.dart';
+import '../desafio/tela_semaforo.dart';
 import '../licao/tela_licao.dart';
 import '../perfil/aba_trofeus.dart';
 import '../perfil/avatar.dart';
@@ -359,6 +361,11 @@ class _TelaInicioState extends State<TelaInicio> {
             aoConcluir: aoConcluir,
           ),
           DesafioMemoria() => TelaJogoMemoria(
+            modulo: modulo,
+            desafio: desafio,
+            aoConcluir: aoConcluir,
+          ),
+          DesafioSemaforo() => TelaSemaforo(
             modulo: modulo,
             desafio: desafio,
             aoConcluir: aoConcluir,

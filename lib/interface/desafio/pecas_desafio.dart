@@ -36,6 +36,98 @@ String resumoComErros(String feito, int erros) => switch (erros) {
   _ => '$feito com $erros tentativas erradas.',
 };
 
+/// Fase atual e barra de progresso, no topo de todo jogo.
+class CabecalhoFase extends StatelessWidget {
+  const CabecalhoFase({
+    super.key,
+    required this.indice,
+    required this.fases,
+    required this.titulo,
+    required this.feitos,
+    required this.total,
+    required this.unidade,
+  });
+
+  /// Posição da fase, a partir de zero.
+  final int indice;
+  final int fases;
+  final String titulo;
+
+  final int feitos;
+  final int total;
+
+  /// O que a barra conta, no plural: "pares", "perguntas".
+  final String unidade;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Fase ${indice + 1} de $fases · $titulo',
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            color: context.cores.destaque,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 8),
+        LinearProgressIndicator(
+          value: feitos / total,
+          minHeight: 8,
+          borderRadius: BorderRadius.circular(8),
+          backgroundColor: context.cores.bloqueado,
+          semanticsLabel: 'Progresso do desafio: $feitos de $total $unidade',
+        ),
+      ],
+    );
+  }
+}
+
+/// Jogo em cima e retorno da jogada embaixo, sempre à vista.
+class JogoComRetorno extends StatelessWidget {
+  const JogoComRetorno({super.key, required this.jogo, this.aviso, this.botao});
+
+  /// Recebe a altura livre da tela.
+  final Widget Function(BuildContext context, double altura) jogo;
+
+  /// Nulo enquanto não há jogada para comentar.
+  final AvisoDesafio? aviso;
+
+  /// Aparece abaixo do aviso, quando dá para ir adiante.
+  final Widget? botao;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, limites) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: jogo(context, limites.maxHeight)),
+          if (aviso case final aviso?)
+            // Com letra grande, o retorno rola em vez de esconder o jogo.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: limites.maxHeight * 0.45),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Semantics(liveRegion: true, child: aviso),
+                    if (botao case final botao?) ...[
+                      const SizedBox(height: 12),
+                      botao,
+                    ],
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Retorno de uma jogada. Certo e errado nunca dependem só da cor: há ícone e
 /// texto.
 class AvisoDesafio extends StatelessWidget {

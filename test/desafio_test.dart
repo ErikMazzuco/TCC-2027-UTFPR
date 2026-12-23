@@ -136,7 +136,7 @@ void main() {
       expect(com.pontos - sem.pontos, ResumoProgresso.pontosPorDesafio);
       expect(com.licoesConcluidas, sem.licoesConcluidas);
       expect(com.desafiosConcluidos, 1);
-      expect(com.totalDesafiosDisponiveis, 3);
+      expect(com.totalDesafiosDisponiveis, trilhaInicial.length);
     });
 
     test('depois das lições o próximo passo é o desafio, e depois o quiz', () {

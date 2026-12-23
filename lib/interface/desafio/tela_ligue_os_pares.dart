@@ -3,8 +3,8 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../dominio/desafio.dart';
-import '../../dominio/modulo.dart';
 import '../tema.dart';
+import 'casca_desafio.dart';
 import 'pecas_desafio.dart';
 
 /// Desafio "Ligue os pares" (#25): duas colunas, toca-se um item de cada lado.
@@ -12,44 +12,57 @@ import 'pecas_desafio.dart';
 /// Sem cronômetro e sem vidas. O par errado treme, e aparece o que o conceito
 /// escolhido significa. Certo e errado nunca dependem só da cor: há ícone,
 /// texto e anúncio para o leitor de tela.
-class TelaLigueOsPares extends StatefulWidget {
+class TelaLigueOsPares extends TelaDesafio<DesafioPares> {
   const TelaLigueOsPares({
     super.key,
-    required this.modulo,
-    required this.desafio,
-    required this.aoConcluir,
-    this.sorteio,
+    required super.modulo,
+    required super.desafio,
+    required super.aoConcluir,
+    super.sorteio,
   });
-
-  final Modulo modulo;
-  final DesafioPares desafio;
-
-  /// Chamado a cada partida terminada, com o total de erros.
-  final Future<void> Function(int erros) aoConcluir;
-
-  /// Fixo nos testes, para o tabuleiro sair sempre igual.
-  final Random? sorteio;
 
   @override
   State<TelaLigueOsPares> createState() => _TelaLigueOsParesState();
 }
 
-class _TelaLigueOsParesState extends State<TelaLigueOsPares> {
-  late PartidaPares _partida = _novaPartida();
+class _TelaLigueOsParesState extends EstadoDesafio<TelaLigueOsPares> {
+  late PartidaPares _partida;
 
   /// Mensagem da última jogada errada, com o par que tremeu.
   Errou? _ultimoErro;
   (int, int)? _parQueTremeu;
   int _tremidas = 0;
 
-  bool _terminou = false;
-  bool _salvando = false;
+  @override
+  void novaPartida() {
+    _partida = PartidaPares(widget.desafio, sorteio: widget.sorteio);
+    _limparErro();
+  }
 
-  PartidaPares _novaPartida() =>
-      PartidaPares(widget.desafio, sorteio: widget.sorteio);
+  void _limparErro() {
+    _ultimoErro = null;
+    _parQueTremeu = null;
+  }
 
-  bool get _emAndamento =>
-      !_terminou && (_partida.indiceFase > 0 || _partida.ligados.isNotEmpty);
+  @override
+  bool get comecou => _partida.indiceFase > 0 || _partida.ligados.isNotEmpty;
+
+  @override
+  int get erros => _partida.erros;
+
+  @override
+  String get resumo =>
+      resumoComErros('Você ligou os ${widget.desafio.totalPares} pares', erros);
+
+  @override
+  String get elogioSemErros =>
+      'Você já reconhece os conceitos do módulo no dia a dia.';
+
+  @override
+  Iterable<String> get licoesParaRevisar => [
+    for (final (i, fase) in widget.desafio.fases.indexed)
+      if (_partida.errosPorFase[i] > 0) fase.licaoId,
+  ];
 
   void _tocar({int? esquerda, int? direita}) {
     final antes = (_partida.escolhaEsquerda, _partida.escolhaDireita);
@@ -71,70 +84,12 @@ class _TelaLigueOsParesState extends State<TelaLigueOsPares> {
   }
 
   void _proximaFase() {
-    setState(() {
-      _partida.avancar();
-      _ultimoErro = null;
-      _parQueTremeu = null;
-    });
-  }
-
-  Future<void> _finalizar() async {
-    setState(() => _salvando = true);
-    try {
-      await widget.aoConcluir(_partida.erros);
-    } finally {
-      if (mounted) {
-        setState(() {
-          _salvando = false;
-          _terminou = true;
-        });
-      }
-    }
-  }
-
-  void _jogarDeNovo() {
-    setState(() {
-      _partida = _novaPartida();
-      _terminou = false;
-      _ultimoErro = null;
-      _parQueTremeu = null;
-    });
-  }
-
-  Future<void> _confirmarSaida() async {
-    if (await confirmarSaidaDoDesafio(context) && mounted) {
-      Navigator.of(context).pop(_terminou);
-    }
+    _partida.avancar();
+    _limparErro();
   }
 
   @override
-  Widget build(BuildContext context) {
-    return PopScope(
-      canPop: !_emAndamento,
-      onPopInvokedWithResult: (saiu, _) {
-        if (!saiu) _confirmarSaida();
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          leading: CloseButton(
-            onPressed: () => Navigator.of(context).maybePop(_terminou),
-          ),
-          title: Text(widget.desafio.titulo),
-        ),
-        body: SafeArea(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: _terminou ? _resultado() : _tabuleiro(context),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _tabuleiro(BuildContext context) {
+  Widget construirJogo(BuildContext context) {
     final textos = Theme.of(context).textTheme;
     final partida = _partida;
     final fase = partida.fase;
@@ -142,27 +97,18 @@ class _TelaLigueOsParesState extends State<TelaLigueOsPares> {
       for (var i = 0; i < partida.indiceFase; i++)
         widget.desafio.fases[i].conceitos.length,
     ].fold(0, (a, b) => a + b);
-    final ligadosAgora = feitos + partida.ligados.length;
-    final total = widget.desafio.totalPares;
 
     return ListView(
+      controller: rolagem,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
-        Text(
-          'Fase ${partida.indiceFase + 1} de ${widget.desafio.fases.length} · '
-          '${fase.titulo}',
-          style: textos.labelLarge?.copyWith(
-            color: context.cores.destaque,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        const SizedBox(height: 8),
-        LinearProgressIndicator(
-          value: ligadosAgora / total,
-          minHeight: 8,
-          borderRadius: BorderRadius.circular(8),
-          backgroundColor: context.cores.bloqueado,
-          semanticsLabel: 'Progresso do desafio: $ligadosAgora de $total pares',
+        CabecalhoFase(
+          indice: partida.indiceFase,
+          fases: widget.desafio.fases.length,
+          titulo: fase.titulo,
+          feitos: feitos + partida.ligados.length,
+          total: widget.desafio.totalPares,
+          unidade: 'pares',
         ),
         const SizedBox(height: 16),
         Text(
@@ -239,34 +185,15 @@ class _TelaLigueOsParesState extends State<TelaLigueOsPares> {
         ),
         if (partida.faseConcluida) ...[
           const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: _salvando
-                ? null
-                : partida.ultimaFase
-                ? _finalizar
-                : _proximaFase,
-            icon: Icon(partida.ultimaFase ? Icons.flag : Icons.arrow_forward),
-            label: Text(partida.ultimaFase ? 'Ver resultado' : 'Próxima fase'),
+          botaoAvancar(
+            fim: partida.ultimaFase,
+            rotulo: 'Próxima fase',
+            avancar: _proximaFase,
           ),
         ],
       ],
     );
   }
-
-  Widget _resultado() => ResultadoDesafio(
-    desafio: widget.desafio,
-    resumo: resumoComErros(
-      'Você ligou os ${widget.desafio.totalPares} pares',
-      _partida.erros,
-    ),
-    elogioSemErros: 'Você já reconhece os conceitos do módulo no dia a dia.',
-    revisar: [
-      for (final (i, fase) in widget.desafio.fases.indexed)
-        if (_partida.errosPorFase[i] > 0)
-          widget.modulo.buscarLicao(fase.licaoId),
-    ].nonNulls.toList(),
-    aoJogarDeNovo: _jogarDeNovo,
-  );
 }
 
 class _Coluna extends StatelessWidget {

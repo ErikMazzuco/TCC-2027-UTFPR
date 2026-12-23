@@ -12,6 +12,9 @@ import 'package:material_ui/material_ui.dart';
 ///   No escuro é mais claro, para manter o contraste.
 /// - [trofeu], [sobreTrofeu]: dourado dos troféus e o que vai por cima dele.
 /// - [trofeuTexto]: dourado de texto e ícone sobre fundo ou [trofeuSuave].
+/// - [semaforo], [sobreSemaforo], [luzPare], [luzAjuste], [luzSiga]: caixa e
+///   luzes do desafio de segurança (#60). Como num semáforo de verdade, não
+///   mudam de tema.
 @immutable
 class Cores extends ThemeExtension<Cores> {
   const Cores({
@@ -37,6 +40,11 @@ class Cores extends ThemeExtension<Cores> {
   static const sobreVerde = Colors.white;
   static const trofeu = Color(0xFFF2B632);
   static const sobreTrofeu = Color(0xFF14291F);
+  static const semaforo = Color(0xFF232E29);
+  static const sobreSemaforo = Color(0xFFE6EFEA);
+  static const luzPare = Color(0xFFE5484D);
+  static const luzAjuste = trofeu;
+  static const luzSiga = Color(0xFF3DBE82);
 
   static const claro = Cores(
     fundo: Color(0xFFF4F7F2),

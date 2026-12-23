@@ -73,7 +73,6 @@ void main() {
       );
       for (final Desafio d in desafios) {
         expect(d.conquista.categoria, CategoriaConquista.jogos);
-        expect(d.conquista.secreta, isFalse);
       }
     });
   });
