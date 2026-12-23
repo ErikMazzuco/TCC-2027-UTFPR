@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plataforma_fitness/dados/nuvem/nuvem_supabase.dart';
+import 'package:plataforma_fitness/dados/nuvem/volta_do_google.dart';
 import 'package:plataforma_fitness/dominio/nuvem.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -117,7 +119,7 @@ void main() {
         pkceAsyncStorage: _Memoria(),
       ),
     );
-    nuvem = NuvemSupabase(cliente);
+    nuvem = NuvemSupabase(cliente, VoltaDoGoogle());
   });
   tearDown(() async {
     await cliente.dispose();
@@ -254,5 +256,177 @@ void main() {
       nuvem.enviarCodigoSenha(email),
       throwsA(isA<SemInternet>()),
     );
+  });
+
+  group('Google (#61)', () {
+    const links = 'com.llfbandit.app_links/events';
+    const navegador = 'plugins.flutter.io/url_launcher';
+    const mensagens = StandardMethodCodec();
+    late TestDefaultBinaryMessenger sistema;
+    late List<Uri> paginas;
+
+    /// O Android entrega ao app o endereço em que a página do Google terminou.
+    Future<void> receberLink(String endereco) => sistema.handlePlatformMessage(
+      links,
+      mensagens.encodeSuccessEnvelope(endereco),
+      (_) {},
+    );
+
+    /// Espera a biblioteca reconhecer o link como uma volta do Google.
+    Future<void> voltarCom(String parametros) async {
+      final aviso = nuvem.voltasDoGoogle.first;
+      await receberLink('br.edu.utfpr.fittrilha://entrar?$parametros');
+      await aviso;
+    }
+
+    setUp(() async {
+      sistema =
+          TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+      // O teste do Flutter bloqueia a rede; aqui ela só vai até esta máquina.
+      HttpOverrides.global = null;
+      paginas = [];
+      sistema
+        ..setMockMethodCallHandler(
+          const MethodChannel(links),
+          (_) async => null,
+        )
+        ..setMockMethodCallHandler(const MethodChannel(navegador), (
+          pedido,
+        ) async {
+          final dados = pedido.arguments as Map<Object?, Object?>;
+          paginas.add(Uri.parse(dados['url']! as String));
+          return true;
+        });
+
+      auth.respostas['GET settings'] = (
+        200,
+        {
+          'external': {'email': true, 'google': true},
+        },
+      );
+      final volta = VoltaDoGoogle();
+      await Supabase.initialize(
+        url: auth.endereco,
+        publishableKey: 'chave-de-teste',
+        authOptions: FlutterAuthClientOptions(
+          autoRefreshToken: false,
+          localStorage: const EmptyLocalStorage(),
+          pkceAsyncStorage: _Memoria(),
+          detectSessionInUriPredicate: volta.reconhecer,
+        ),
+      );
+      nuvem = NuvemSupabase(
+        Supabase.instance.client,
+        volta,
+        servidor: auth.endereco,
+      );
+    });
+    tearDown(() => Supabase.instance.dispose());
+
+    Map<String, Object?> sessaoDoGoogle() {
+      final dados = sessao();
+      return {
+        ...dados,
+        'user': {
+          ...dados['user']! as Map<String, Object?>,
+          'user_metadata': {'full_name': 'Ana Lima', 'avatar_url': 'https://x'},
+        },
+      };
+    }
+
+    test('abre a página, volta para o app e troca o código', () async {
+      auth.respostas['POST token'] = (200, sessaoDoGoogle());
+      expect(await nuvem.googleLigado(), isTrue);
+
+      await nuvem.abrirGoogle();
+      final pagina = paginas.single;
+      expect(pagina.path, '/auth/v1/authorize');
+      expect(pagina.queryParameters, containsPair('provider', 'google'));
+      expect(
+        pagina.queryParameters,
+        containsPair('redirect_to', 'br.edu.utfpr.fittrilha://entrar'),
+      );
+      expect(
+        pagina.queryParameters,
+        containsPair('prompt', 'select_account'),
+        reason: 'num aparelho dividido, cada pessoa escolhe a sua conta',
+      );
+      expect(await nuvem.receberVoltaDoGoogle(), isNull);
+
+      await voltarCom('code=abc');
+      expect(await nuvem.receberVoltaDoGoogle(), (
+        id: 'usuario-1',
+        email: email,
+      ));
+      expect(auth.pedidos.last.corpo, containsPair('auth_code', 'abc'));
+      expect(
+        auth.pedidos.last.corpo['code_verifier'],
+        isNotEmpty,
+        reason: 'só o aparelho que abriu a página consegue entrar',
+      );
+      expect(await nuvem.receberVoltaDoGoogle(), isNull, reason: 'só uma vez');
+    });
+
+    test('desistir no Google, código vencido e queda da internet', () async {
+      await voltarCom(
+        'error=access_denied&error_description=desistiu#error=access_denied',
+      );
+      await expectLater(nuvem.receberVoltaDoGoogle(), recusa('não foi'));
+
+      auth.recusar('POST token', 404, 'flow_state_not_found');
+      await nuvem.abrirGoogle();
+      await voltarCom('code=velho');
+      await expectLater(nuvem.receberVoltaDoGoogle(), recusa('não foi'));
+
+      auth.recusar('POST token', 503, 'fora_do_ar');
+      await nuvem.abrirGoogle();
+      await voltarCom('code=abc');
+      await expectLater(
+        nuvem.receberVoltaDoGoogle(),
+        throwsA(isA<SemInternet>()),
+      );
+      expect(nuvem.usuarioConectado, isNull);
+    });
+
+    test(
+      'outros links e a entrada com senha não são volta do Google',
+      () async {
+        await receberLink('br.edu.utfpr.fittrilha://entrar');
+        auth.respostas['POST token'] = (200, sessao());
+        await nuvem.entrar(email: email, senha: 'senha-a1');
+        expect(await nuvem.receberVoltaDoGoogle(), isNull);
+      },
+    );
+
+    test('sair esquece a volta que ninguém buscou', () async {
+      auth.respostas['POST logout'] = (204, '');
+      await voltarCom('error=access_denied');
+      await nuvem.sair();
+      expect(await nuvem.receberVoltaDoGoogle(), isNull);
+    });
+
+    test('desligado no Supabase: sem botão e sem abrir a página', () async {
+      auth.respostas['GET settings'] = (
+        200,
+        {
+          'external': {'email': true, 'google': false},
+        },
+      );
+      expect(await nuvem.googleLigado(), isFalse);
+      await expectLater(nuvem.abrirGoogle(), recusa('desligada'));
+      expect(paginas, isEmpty);
+    });
+
+    test('sem internet o botão some e volta com ela', () async {
+      final ligado = auth.respostas.remove('GET settings')!;
+      expect(await nuvem.googleLigado(), isFalse);
+      auth.respostas['GET settings'] = ligado;
+      expect(await nuvem.googleLigado(), isTrue);
+
+      await auth.fechar();
+      expect(await nuvem.googleLigado(), isTrue, reason: 'já sabe a resposta');
+      await expectLater(nuvem.abrirGoogle(), throwsA(isA<SemInternet>()));
+      expect(paginas, isEmpty);
+    });
   });
 }

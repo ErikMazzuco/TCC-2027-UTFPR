@@ -45,6 +45,8 @@ dependencies:
 
   material_ui: ^1.14.0
   supabase_flutter: ^2.18.5
+  http: ^1.7.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

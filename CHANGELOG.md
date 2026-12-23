@@ -10,6 +10,12 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ### Adicionado
 
+- **Entrar com o Google (#61):**
+  - Botão "Continuar com o Google" no login. O app abre a página do Google e volta sozinho, no site, no app instalado e no Android. O botão só aparece com a opção ligada no Supabase e com internet.
+  - Quem já tinha conta com o mesmo e-mail continua nela, com o progresso. A senha de antes segue valendo.
+  - Conta criada pelo Google não tem senha no aparelho. Se a pessoa tentar entrar com senha, o app explica o caminho certo.
+  - Desistir na página do Google volta ao login com uma explicação.
+  - Passo a passo da configuração em `supabase/configurar_google.md`.
 - **Módulo 4, "Segurança no exercício", que completa a trilha (#60):**
   - Quatro lições: começar e terminar devagar; técnica, respiração e esforço; equipamento, lugar e calor; e sinais para parar.
   - Quiz de 5 perguntas, com explicação em cada resposta. O módulo abre com a aprovação no quiz do módulo 3.
@@ -23,6 +29,8 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ### Alterado
 
+- **Aviso de Privacidade 2.3 (#61):** explica o que o Google informa ao app. Como o texto mudou, todos confirmam de novo ao abrir.
+- O perfil e o progresso só vão para a conta online depois do aceite do Aviso de Privacidade (#61).
 - No módulo 3, a orientação sobre dor no peito agora diz quando é urgência e manda ligar 192, o SAMU. Antes, indicava só a Unidade Básica de Saúde (#60).
 - Com tudo concluído, o Início mostra "Trilha completa!" e convida a revisar as lições, refazer os quizzes e jogar os desafios (#60).
 - Os quatro desafios usam a mesma estrutura de tela, o que evita código repetido. Ao trocar de fase, a tela volta ao topo (#60).

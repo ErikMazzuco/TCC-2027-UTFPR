@@ -8,9 +8,9 @@ import '../tema.dart';
 import 'tela_privacidade.dart';
 
 /// Pede o consentimento (LGPD, Art. 7º, I e Art. 8º) de contas que ainda não
-/// o registraram, como as criadas antes da versão 5 do banco ou quando o Aviso
-/// de Privacidade muda de versão. Sem ele, a pessoa só pode sair ou excluir a
-/// conta.
+/// o registraram, como as criadas pelo Google (#61) ou antes da versão 5 do
+/// banco, e quando o Aviso de Privacidade muda de versão. Sem ele, a pessoa só
+/// pode sair ou excluir a conta.
 class TelaConsentimento extends StatefulWidget {
   const TelaConsentimento({
     super.key,
@@ -36,6 +36,11 @@ class _TelaConsentimentoState extends State<TelaConsentimento> {
   bool _aceitou = false;
   bool _enviando = false;
   String? _erro;
+
+  /// Uma conta nova, criada pelo Google, ainda não tem o que manter.
+  String get _oQueContinua => widget.conta.consentimentoLgpdEm == null
+      ? ''
+      : ' Sua conta e seu progresso continuam como estão.';
 
   void _marcar(bool valor) {
     setState(() {
@@ -127,8 +132,7 @@ class _TelaConsentimentoState extends State<TelaConsentimento> {
         children: [
           Text(
             'Ele explica quais dados o FitTrilha guarda, onde ficam e como '
-            'você pode exportá-los ou excluí-los. Sua conta e seu progresso '
-            'continuam como estão.',
+            'você pode exportá-los ou excluí-los.$_oQueContinua',
             style: textos.bodyMedium?.copyWith(height: 1.4),
           ),
           const SizedBox(height: 8),

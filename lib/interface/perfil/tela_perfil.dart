@@ -101,7 +101,8 @@ class CorpoPerfil extends StatelessWidget {
         title: const Text('Sair da conta?'),
         content: const Text(
           'Seu progresso continua salvo neste aparelho. Para entrar de novo, '
-          'você vai precisar do seu e-mail e da sua senha.',
+          'você vai precisar do seu e-mail e da sua senha, ou da sua conta do '
+          'Google.',
         ),
         actions: [
           TextButton(
@@ -304,7 +305,8 @@ class _TelaPerfilState extends State<TelaPerfil>
         title: const Text('Sair da conta?'),
         content: const Text(
           'Seu progresso continua salvo neste aparelho. Para entrar de novo, '
-          'você vai precisar do seu e-mail e da sua senha.',
+          'você vai precisar do seu e-mail e da sua senha, ou da sua conta do '
+          'Google.',
         ),
         actions: [
           TextButton(

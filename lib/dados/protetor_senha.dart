@@ -13,7 +13,10 @@ enum EsquemaSenha {
 
   /// Usado no navegador, onde roda na criptografia nativa. O Argon2id em
   /// JavaScript congelaria a tela.
-  pbkdf2;
+  pbkdf2,
+
+  /// Conta que entra pelo Google (#61): não há senha neste aparelho.
+  nenhuma;
 
   static const padrao = kIsWeb ? pbkdf2 : argon2id;
 
@@ -25,6 +28,7 @@ enum EsquemaSenha {
       hashLength: 32,
     ),
     pbkdf2 => Pbkdf2.hmacSha256(iterations: 600000, bits: 256),
+    nenhuma => throw StateError('Conta sem senha neste aparelho.'),
   };
 }
 
@@ -54,7 +58,12 @@ Future<SenhaProtegida> protegerSenha(String senha) async {
   );
 }
 
+/// Para a conta sem senha neste aparelho: nenhuma senha confere com ela.
+SenhaProtegida get semSenha =>
+    (hash: Uint8List(0), sal: Uint8List(0), esquema: EsquemaSenha.nenhuma);
+
 Future<bool> senhaConfere(String senha, SenhaProtegida salva) async {
+  if (salva.esquema == EsquemaSenha.nenhuma) return false;
   final hash = await _derivar(senha, salva.sal, salva.esquema);
   return constantTimeBytesEquality.equals(hash, salva.hash);
 }

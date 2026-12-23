@@ -49,6 +49,18 @@ class NuvemDesligada implements ServicoNuvem {
   Future<String> trocarSenha(String senha) async => _indisponivel();
 
   @override
+  Future<bool> googleLigado() async => false;
+
+  @override
+  Future<void> abrirGoogle() async => _indisponivel();
+
+  @override
+  Stream<void> get voltasDoGoogle => const Stream.empty();
+
+  @override
+  Future<UsuarioNuvem?> receberVoltaDoGoogle() async => null;
+
+  @override
   Future<void> sair() async {}
 
   @override

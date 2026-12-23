@@ -5,7 +5,7 @@ import 'conta.dart';
 import 'quiz.dart';
 
 /// Versão vigente do Aviso de Privacidade registrado no consentimento (LGPD).
-const versaoAvisoPrivacidade = '2.2 (2026)';
+const versaoAvisoPrivacidade = '2.3 (2026)';
 
 extension ConsentimentoConta on Conta {
   /// Falta o consentimento quando ele nunca foi registrado (contas anteriores à
@@ -27,8 +27,9 @@ class SecaoPrivacidade {
 ///
 /// Versão 2.0: conta online no Supabase (#46). Versão 2.1: acompanhamento
 /// pelo responsável pelo TCC no painel do administrador (#48). Versão 2.2:
-/// códigos por e-mail para confirmar a conta e trocar a senha (#47). Mudar o
-/// texto de forma relevante exige nova versão, para todos consentirem de novo.
+/// códigos por e-mail para confirmar a conta e trocar a senha (#47). Versão
+/// 2.3: entrada com o Google (#61). Mudar o texto de forma relevante exige nova
+/// versão, para todos consentirem de novo.
 const secoesPrivacidadeLgpd = <SecaoPrivacidade>[
   SecaoPrivacidade(
     titulo: '1. Finalidade e contexto acadêmico',
@@ -50,6 +51,11 @@ const secoesPrivacidadeLgpd = <SecaoPrivacidade>[
         'apenas um hash criptográfico com sal aleatório (Argon2id ou PBKDF2), '
         'para você entrar sem internet; na conta online, quem confere a senha '
         'é o Supabase, que também guarda só um hash.\n'
+        '• Entrada com o Google (opcional): se você escolher entrar assim, o '
+        'Google informa seu nome, seu e-mail, o endereço da sua foto e um '
+        'código que identifica a sua conta lá, que ficam na conta online. O '
+        'aplicativo mostra só o nome e o e-mail e nunca recebe a sua senha do '
+        'Google.\n'
         '• Foto de perfil (opcional): exibida no seu perfil; é recortada e '
         'redesenhada no aparelho para remover metadados ocultos (como '
         'localização) antes de ser salva ou enviada.\n'
@@ -70,7 +76,8 @@ const secoesPrivacidadeLgpd = <SecaoPrivacidade>[
         'Cada pessoa só tem acesso aos próprios dados.\n'
         'Os e-mails com códigos são enviados pelo Gmail (Google), que recebe '
         'só o seu endereço de e-mail e a mensagem com o código, e pode '
-        'processá-los fora do Brasil. Fora esses serviços, o aplicativo não '
+        'processá-los fora do Brasil. Se você entrar com o Google, ele também '
+        'sabe que você usa o aplicativo. Fora esses serviços, o aplicativo não '
         'compartilha informações com terceiros e não utiliza rastreadores de '
         'publicidade ou analytics.',
   ),
@@ -89,7 +96,8 @@ const secoesPrivacidadeLgpd = <SecaoPrivacidade>[
     titulo: '5. Base legal e consentimento (Art. 7º, I e Art. 8º)',
     conteudo:
         'O tratamento dos seus dados ocorre mediante seu consentimento livre, '
-        'informado e inequívoco fornecido no momento da criação da conta. '
+        'informado e inequívoco fornecido no momento da criação da conta ou '
+        'na primeira entrada com o Google. '
         'Registramos a data e a versão deste aviso aceitas por você.',
   ),
   SecaoPrivacidade(

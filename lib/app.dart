@@ -57,6 +57,9 @@ class _AppState extends State<App> {
   /// Preenche o login depois de sair, para a pessoa só digitar a senha.
   String? _ultimoEmail;
 
+  /// A volta da página do Google que não deu certo, para o login explicar.
+  String? _erroAoVoltar;
+
   /// Muda quando chegam dados da nuvem, para o Início recarregar.
   int _versaoDosDados = 0;
 
@@ -102,9 +105,21 @@ class _AppState extends State<App> {
       atraso,
     ).wait;
     if (mounted) setState(() => _tema = tema);
-    _conta = conta;
-    _onboardingConcluido = onboarding || conta != null;
+    // Quem acabou de voltar do Google é quem vai usar o app.
+    _conta = await _voltarDoGoogle() ?? conta;
+    _onboardingConcluido = onboarding || _conta != null;
     _sincronizar();
+  }
+
+  /// No navegador, voltar da página do Google abre o app de novo (#61): a
+  /// entrada termina aqui, ainda na tela de abertura.
+  Future<Conta?> _voltarDoGoogle() async {
+    try {
+      return await widget.contas.concluirGoogle();
+    } on ErroConta catch (erro) {
+      _erroAoVoltar = erro.mensagem;
+      return null;
+    }
   }
 
   Future<void> _concluirOnboarding() async {
@@ -132,6 +147,7 @@ class _AppState extends State<App> {
     if (!mounted) return;
     setState(() {
       _ultimoEmail = _conta?.email;
+      _erroAoVoltar = null;
       _conta = null;
     });
   }
@@ -140,6 +156,7 @@ class _AppState extends State<App> {
     if (!mounted) return;
     setState(() {
       _ultimoEmail = null;
+      _erroAoVoltar = null;
       _conta = null;
     });
   }
@@ -194,6 +211,7 @@ class _AppState extends State<App> {
           return TelaLogin(
             contas: widget.contas,
             emailInicial: _ultimoEmail,
+            erroInicial: _erroAoVoltar,
             aoEntrar: (conta) {
               setState(() {
                 _conta = conta;

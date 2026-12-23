@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../dominio/conquista.dart';
@@ -5,28 +9,53 @@ import '../../dominio/nuvem.dart';
 import '../../dominio/painel.dart';
 import '../../dominio/quiz.dart';
 import '../../dominio/rede_social.dart';
+import 'limpar_endereco.dart'
+    if (dart.library.js_interop) 'limpar_endereco_web.dart';
 import 'nuvem_desligada.dart';
+import 'volta_do_google.dart';
 
 /// Endereço e chave pública do projeto, vindos do `.env` (fora do Git) por
 /// `--dart-define-from-file=.env`. Vazios: app só no aparelho.
 const _endereco = String.fromEnvironment('SUPABASE_URL');
 const _chavePublica = String.fromEnvironment('SUPABASE_CHAVE_PUBLICA');
 
+/// Endereço que traz a pessoa de volta da página do Google no celular (#61).
+/// Só o app abre: está no AndroidManifest.xml, no Info.plist e nas "Redirect
+/// URLs" do Supabase.
+const _voltaNoCelular = 'br.edu.utfpr.fittrilha://entrar';
+
 /// Liga o Supabase se o app foi gerado com a configuração; senão, devolve a
 /// nuvem desligada.
 Future<ServicoNuvem> abrirNuvem() async {
   if (_endereco.isEmpty || _chavePublica.isEmpty) return const NuvemDesligada();
-  await Supabase.initialize(url: _endereco, publishableKey: _chavePublica);
-  return NuvemSupabase(Supabase.instance.client);
+  final volta = VoltaDoGoogle();
+  await Supabase.initialize(
+    url: _endereco,
+    publishableKey: _chavePublica,
+    authOptions: FlutterAuthClientOptions(
+      detectSessionInUriPredicate: volta.reconhecer,
+    ),
+  );
+  if (volta.pendente) limparEndereco();
+  return NuvemSupabase(Supabase.instance.client, volta);
 }
 
-/// Conta online no Supabase: Auth para e-mail e senha, tabelas com RLS para o
-/// perfil e o progresso e Storage para a foto (esquema em
+/// Conta online no Supabase: Auth para e-mail e senha ou Google, tabelas com
+/// RLS para o perfil e o progresso e Storage para a foto (esquema em
 /// `supabase/migrations/`).
 class NuvemSupabase implements ServicoNuvem {
-  NuvemSupabase(this._cliente);
+  NuvemSupabase(this._cliente, this._volta, {this._servidor = _endereco}) {
+    _cliente.auth.onAuthStateChange.listen((aviso) {
+      if (aviso.event == AuthChangeEvent.signedIn) _volta.deuCerto();
+    }, onError: _volta.falhou);
+  }
 
   final SupabaseClient _cliente;
+  final VoltaDoGoogle _volta;
+  final String _servidor;
+
+  /// Resposta do Supabase sobre o Google, depois de conhecida.
+  bool? _googleLigado;
 
   static const _bucketFotos = 'fotos';
 
@@ -123,7 +152,87 @@ class NuvemSupabase implements ServicoNuvem {
       });
 
   @override
-  Future<void> sair() => _traduzir(() => _cliente.auth.signOut());
+  Future<bool> googleLigado() async {
+    // No Windows, nenhum programa abre o endereço de volta.
+    final temVolta =
+        kIsWeb ||
+        defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS;
+    if (!temVolta) return false;
+    try {
+      return _googleLigado ??= await _consultarGoogle();
+    } on Exception {
+      // Sem internet: pergunta de novo na próxima vez.
+      return false;
+    }
+  }
+
+  /// Lê no Supabase se a opção do Google está ligada no painel.
+  Future<bool> _consultarGoogle() async {
+    final resposta = await http
+        .get(
+          Uri.parse('$_servidor/auth/v1/settings'),
+          headers: {'apikey': _chavePublica},
+        )
+        .timeout(const Duration(seconds: 8));
+    return switch (jsonDecode(resposta.body)) {
+      {'external': {'google': final bool ligado}} => ligado,
+      // Servidor fora do ar.
+      _ => throw const SemInternet(),
+    };
+  }
+
+  @override
+  Future<void> abrirGoogle() => _traduzir(() async {
+    // Também confere a internet: no app instalado no iPhone, sair para uma
+    // página que não abre deixaria a pessoa sem botão de voltar.
+    if (!await _consultarGoogle()) {
+      throw const RecusaNuvem(
+        'A entrada com o Google está desligada no momento. Use e-mail e senha.',
+      );
+    }
+    final abriu = await _cliente.auth.signInWithOAuth(
+      OAuthProvider.google,
+      redirectTo: kIsWeb ? Uri.base.resolve('.').toString() : _voltaNoCelular,
+      // O aparelho pode ser de mais de uma pessoa: sempre pergunta a conta.
+      queryParams: const {'prompt': 'select_account'},
+    );
+    if (!abriu) {
+      throw const RecusaNuvem(
+        'Não foi possível abrir a página do Google. Tente de novo.',
+      );
+    }
+    // No navegador, a página leva um instante para trocar: até lá, o botão
+    // continua ocupado.
+    if (kIsWeb) await Future<void>.delayed(const Duration(seconds: 3));
+  });
+
+  @override
+  Stream<void> get voltasDoGoogle => _volta.avisos;
+
+  @override
+  Future<UsuarioNuvem?> receberVoltaDoGoogle() async {
+    try {
+      if (!await _volta.receber()) return null;
+    } on AuthRetryableFetchException {
+      throw const SemInternet();
+    } on Exception catch (erro) {
+      debugPrint('Volta do Google: $erro');
+      throw const RecusaNuvem(
+        'A entrada com o Google não foi concluída. Tente de novo ou use '
+        'e-mail e senha.',
+      );
+    }
+    final usuario = _cliente.auth.currentUser;
+    if (usuario == null) throw const SemSessao();
+    return (id: usuario.id, email: usuario.email!);
+  }
+
+  @override
+  Future<void> sair() {
+    _volta.descartar();
+    return _traduzir(() => _cliente.auth.signOut());
+  }
 
   @override
   Future<RetratoConta> baixar(String usuario) => _traduzir(() async {
@@ -137,7 +246,7 @@ class NuvemSupabase implements ServicoNuvem {
 
     return RetratoConta(
       perfil: perfil == null ? null : await _perfil(perfil),
-      nomeCadastro: _cliente.auth.currentUser?.userMetadata?['nome'] as String?,
+      nomeCadastro: _nomeCadastro,
       progresso: ProgressoNuvem(
         licoes: {
           for (final linha in licoes)
@@ -297,6 +406,13 @@ class NuvemSupabase implements ServicoNuvem {
         ),
     ];
   });
+
+  /// O nome digitado ao criar a conta ou, em quem entrou pelo Google, o que
+  /// veio de lá.
+  String? get _nomeCadastro {
+    final dados = _cliente.auth.currentUser?.userMetadata;
+    return (dados?['nome'] ?? dados?['full_name'] ?? dados?['name']) as String?;
+  }
 
   Future<PerfilNuvem> _perfil(Map<String, dynamic> linha) async {
     final caminhoFoto = linha['foto_caminho'] as String?;

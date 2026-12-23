@@ -118,10 +118,14 @@ class SincronizacaoRepositorio {
       final remoto = await _nuvem.baixar(idNuvem);
       final recebeu = await _gravandoNuvem(() => _juntar(usuario.id, remoto));
 
-      final local = await _progresso(usuario.id);
-      final falta = local.diferencaPara(remoto.progresso);
-      if (!falta.vazio) await _nuvem.enviarProgresso(idNuvem, falta);
-      await _enviarPerfilSePreciso(usuario.id, idNuvem);
+      // Quem chegou pelo Google (#61) ainda vai ler o Aviso de Privacidade:
+      // nada sai do aparelho antes do consentimento.
+      if ((await _usuario(usuario.id)).consentimentoLgpdEm != null) {
+        final local = await _progresso(usuario.id);
+        final falta = local.diferencaPara(remoto.progresso);
+        if (!falta.vazio) await _nuvem.enviarProgresso(idNuvem, falta);
+        await _enviarPerfilSePreciso(usuario.id, idNuvem);
+      }
 
       if (recebeu) dadosRecebidos.value++;
       estado.value = EstadoSincronizacao.sincronizada;

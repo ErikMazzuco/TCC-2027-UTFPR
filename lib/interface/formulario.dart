@@ -15,7 +15,9 @@ class BotaoEnviar extends StatelessWidget {
 
   final String texto;
   final bool enviando;
-  final VoidCallback aoEnviar;
+
+  /// Nulo deixa o botão desligado.
+  final VoidCallback? aoEnviar;
   final String? erro;
 
   @override
@@ -88,12 +90,19 @@ mixin EnvioDeFormulario<T extends StatefulWidget> on State<T> {
       ? AutovalidateMode.onUserInteraction
       : AutovalidateMode.disabled;
 
+  /// Confere os campos e, se estiverem certos, faz a [acao].
   Future<void> enviar(Future<void> Function() acao) async {
     if (enviando) return;
     if (!formulario.currentState!.validate()) {
       if (!jaTentouEnviar) setState(() => jaTentouEnviar = true);
       return;
     }
+    await executar(acao);
+  }
+
+  /// Faz uma [acao] que não depende dos campos, mostrando o erro se houver.
+  Future<void> executar(Future<void> Function() acao) async {
+    if (enviando) return;
     setState(() {
       enviando = true;
       erro = null;

@@ -56,6 +56,23 @@ abstract interface class ServicoNuvem {
   /// do usuário.
   Future<String> trocarSenha(String senha);
 
+  /// A entrada pelo Google (#61) está ligada na conta online e funciona nesta
+  /// plataforma. Sem internet, falso.
+  Future<bool> googleLigado();
+
+  /// Abre a página do Google, para a pessoa escolher a conta. No navegador,
+  /// ela troca a página do app, que abre de novo na volta.
+  Future<void> abrirGoogle();
+
+  /// Avisa que alguém voltou da página do Google e falta
+  /// [receberVoltaDoGoogle].
+  Stream<void> get voltasDoGoogle;
+
+  /// Quem voltou da página do Google com a sessão aberta. Cada volta é
+  /// entregue uma vez só: nulo quando não há nenhuma. Lança [FalhaNuvem] se a
+  /// pessoa desistiu ou se a entrada não deu certo.
+  Future<UsuarioNuvem?> receberVoltaDoGoogle();
+
   Future<void> sair();
 
   Future<RetratoConta> baixar(String usuario);
@@ -75,6 +92,9 @@ abstract interface class ServicoNuvem {
   /// Alunos e progresso, para o painel. Só o administrador recebe.
   Future<List<AlunoPainel>> alunos();
 }
+
+/// Usuário da conta online.
+typedef UsuarioNuvem = ({String id, String email});
 
 /// Motivo de uma operação na nuvem não ter dado certo.
 sealed class FalhaNuvem implements Exception {
@@ -205,7 +225,8 @@ class RetratoConta {
   final PerfilNuvem? perfil;
   final ProgressoNuvem progresso;
 
-  /// Nome digitado ao criar a conta, para quando ainda não há perfil.
+  /// Nome digitado ao criar a conta ou informado pelo Google, para quando
+  /// ainda não há perfil.
   final String? nomeCadastro;
 }
 

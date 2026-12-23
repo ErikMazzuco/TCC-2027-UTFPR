@@ -74,6 +74,7 @@ Três decisões, baseadas na literatura do TCC, guiam o projeto:
 - [x] Conta online (Supabase), com o app ainda funcionando sem internet
 - [x] Painel do administrador para acompanhar o progresso dos alunos
 - [x] Confirmar o e-mail e recuperar a senha por código
+- [x] Entrar com o Google
 - [x] Quizzes com feedback explicativo
 - [x] Desbloqueio do módulo seguinte pelo desempenho no quiz
 - [x] Níveis, pontos e troféus ligados à aprendizagem
@@ -108,7 +109,7 @@ flutter pub get
 
 Para usar a conta online, copie o `.env.exemplo` para `.env` e preencha com o endereço e a chave **publishable** do projeto no Supabase. O `.env` não vai para o Git, e o `rodar.bat` o usa sozinho. Sem ele, o app funciona só com o banco do aparelho. Na publicação, os mesmos valores vêm dos segredos do repositório (`SUPABASE_URL` e `SUPABASE_CHAVE_PUBLICA`).
 
-O esquema do banco online fica em `supabase/migrations/`, e o passo a passo do envio de e-mails, em `supabase/configurar_email.md`.
+O esquema do banco online fica em `supabase/migrations/`. O passo a passo do envio de e-mails está em `supabase/configurar_email.md`, e o da entrada com o Google, em `supabase/configurar_google.md`.
 
 <details>
 <summary><b>Painel do administrador</b></summary>
@@ -176,7 +177,7 @@ lib/
 ├── main.dart        ponto de entrada
 ├── app.dart         configuração e nome do app
 ├── interface/       telas, componentes e tema
-│   ├── acesso/      login, criar conta e códigos por e-mail
+│   ├── acesso/      login, Google, criar conta e códigos por e-mail
 │   ├── inicio/      trilha de módulos e lições
 │   ├── licao/       páginas de cada lição
 │   ├── desafio/     desafios: pares, mapa do corpo, memória e semáforo
@@ -217,6 +218,7 @@ Cada lição mostra a fonte na última tela. Os textos são adaptados de:
 - A foto é reduzida e perde os dados ocultos do arquivo, como a localização, antes de ser salva ou enviada.
 - Contas criadas antes da conta online passam para ela no primeiro login com internet, levando o progresso.
 - Para confirmar o e-mail ou trocar uma senha esquecida, a pessoa digita no app um **código** que chega por e-mail. Um link abriria no navegador, fora do app instalado. O envio depende da configuração descrita em `supabase/configurar_email.md` (issue #47).
+- Quem prefere entra com o **Google**, sem criar outra senha: o app abre a página do Google e volta sozinho. Se já existe conta com o mesmo e-mail, a pessoa continua nela, com o progresso. Uma conta criada assim não tem senha no aparelho, então entrar de novo precisa de internet. A configuração está em `supabase/configurar_google.md` (issue #61).
 - O banco do aparelho não é criptografado: as contas separam os perfis no app, mas não protegem os dados de quem tem acesso ao aparelho.
 
 ## Quem faz

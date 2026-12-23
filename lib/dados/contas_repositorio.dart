@@ -24,6 +24,8 @@ class ContasRepositorio {
   static const _codigoSemInternet =
       'Para usar o código é preciso estar conectado à internet.';
   static const _credenciaisInvalidas = ErroConta('E-mail ou senha incorretos.');
+  static const _googleSemInternet =
+      'Para entrar com o Google é preciso estar conectado à internet.';
 
   final Banco _banco;
   final ServicoNuvem _nuvem;
@@ -201,6 +203,32 @@ class ContasRepositorio {
     );
   }
 
+  /// O botão do Google só aparece quando ele está ligado na conta online
+  /// (#61).
+  Future<bool> googleLigado() => _nuvem.googleLigado();
+
+  /// Abre a página do Google. Quem volta dela entra por [concluirGoogle].
+  Future<void> abrirGoogle() =>
+      _naNuvem(_nuvem.abrirGoogle, semInternet: _googleSemInternet);
+
+  /// Avisa que é hora de chamar [concluirGoogle].
+  Stream<void> get voltasDoGoogle => _nuvem.voltasDoGoogle;
+
+  /// Termina a entrada de quem voltou da página do Google. Nulo quando ninguém
+  /// voltou.
+  ///
+  /// Quem já tinha conta com o mesmo e-mail continua nela, com o progresso. Na
+  /// primeira vez, o nome vem do Google e o consentimento é pedido na entrada.
+  Future<Conta?> concluirGoogle() async {
+    final usuario = await _naNuvem(
+      _nuvem.receberVoltaDoGoogle,
+      semInternet: _googleSemInternet,
+    );
+    if (usuario == null) return null;
+    final email = normalizarEmail(usuario.email);
+    return _vincular(await _buscar(email), usuario.id, email);
+  }
+
   Future<Conta> _gravarNova({
     required String nome,
     required String email,
@@ -244,6 +272,12 @@ class ContasRepositorio {
     } on SemInternet {
       return _entrarNoAparelho(local, senha, semInternet: true);
     } on CredenciaisInvalidas {
+      if (local?.esquemaSenha == EsquemaSenha.nenhuma) {
+        throw const ErroConta(
+          'Você entra nesta conta com o Google. Toque em "Continuar com o '
+          'Google".',
+        );
+      }
       // Conta criada antes da conta online: vai para a nuvem com a mesma
       // senha, levando o progresso na próxima sincronização.
       final antiga =
@@ -274,6 +308,12 @@ class ContasRepositorio {
                   'neste aparelho. Conecte-se e tente de novo.'
             : 'Não há conta com este e-mail neste aparelho. Confira se '
                   'digitou certo.',
+      );
+    }
+    if (usuario.esquemaSenha == EsquemaSenha.nenhuma) {
+      throw const ErroConta(
+        'Você entra nesta conta com o Google, e isso precisa de internet. '
+        'Conecte-se e tente de novo.',
       );
     }
     if (!await _senhaConfere(usuario, senha)) {
@@ -314,12 +354,15 @@ class ContasRepositorio {
 
   /// Liga a conta da nuvem ao banco do aparelho, criando a linha local quando
   /// é a primeira vez neste aparelho. O progresso vem na sincronização.
+  ///
+  /// Sem [senha], a pessoa entrou pelo Google: a senha que já estava no
+  /// aparelho, se houver, continua como está.
   Future<Conta> _vincular(
     LinhaUsuario? local,
     String idNuvem,
-    String email,
-    String senha,
-  ) async {
+    String email, [
+    String? senha,
+  ]) async {
     local ??= await (_banco.select(
       _banco.usuarios,
     )..where((u) => u.idNuvem.equals(idNuvem))).getSingleOrNull();
@@ -332,7 +375,7 @@ class ContasRepositorio {
         throw _paraErro(falha);
       }
       final perfil = retrato.perfil;
-      final protegida = await protegerSenha(senha);
+      final protegida = senha == null ? semSenha : await protegerSenha(senha);
       final usuario = await _banco.transaction(() async {
         final usuario = await _banco
             .into(_banco.usuarios)
@@ -376,8 +419,9 @@ class ContasRepositorio {
 
     // A senha pode ter mudado em outro aparelho: a cópia local acompanha,
     // para a entrada sem internet continuar funcionando.
-    final senhaAtual = await _senhaConfere(local, senha);
-    final protegida = senhaAtual ? null : await protegerSenha(senha);
+    final protegida = senha == null || await _senhaConfere(local, senha)
+        ? null
+        : await protegerSenha(senha);
     final atualizado =
         await (_banco.update(
           _banco.usuarios,

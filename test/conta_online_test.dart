@@ -247,6 +247,8 @@ void main() {
       'dois aparelhos: o progresso se soma e o quiz fica com o melhor',
       () async {
         final noCelular = await criarAna(celular);
+        // O aceite do Aviso de Privacidade chega ao outro aparelho no perfil.
+        await celular.sincronizacao.sincronizar();
         final noComputador = await computador.contas.entrar(
           email: 'ana@email.com',
           senha: 'senha-a1',

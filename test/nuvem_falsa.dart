@@ -1,3 +1,4 @@
+import 'package:plataforma_fitness/dados/nuvem/volta_do_google.dart';
 import 'package:plataforma_fitness/dominio/nuvem.dart';
 import 'package:plataforma_fitness/dominio/painel.dart';
 
@@ -6,7 +7,8 @@ import 'package:plataforma_fitness/dominio/painel.dart';
 /// edição mais recente. Vários "aparelhos" podem dividir a mesma instância
 /// por meio de [aparelho].
 class ServidorFalso {
-  final _usuarios = <String, ({String id, String senha, String nome})>{};
+  /// A senha é nula em quem só entrou pelo Google.
+  final _usuarios = <String, ({String id, String? senha, String nome})>{};
   final perfis = <String, PerfilNuvem>{};
   final progresso = <String, ProgressoNuvem>{};
 
@@ -17,6 +19,9 @@ class ServidorFalso {
   /// Como a opção "Confirm email" do Supabase.
   bool exigeConfirmacao = false;
   final _semConfirmar = <String>{};
+
+  /// Como a opção "Enable Sign in with Google" do Supabase.
+  bool google = true;
 
   /// Último código enviado para cada e-mail, como numa caixa de entrada.
   final codigos = <String, String>{};
@@ -34,6 +39,20 @@ class ServidorFalso {
     _usuarios[email] = (id: u.id, senha: senha, nome: u.nome);
   }
 
+  /// Como no Supabase: o e-mail do Google já vem provado, então quem tem conta
+  /// com ele continua nela. Uma senha nunca confirmada deixa de valer.
+  String _entrarComGoogle(String email, String nome) {
+    final atual = _usuarios[email];
+    if (_semConfirmar.remove(email)) {
+      _usuarios[email] = (id: atual!.id, senha: null, nome: atual.nome);
+    }
+    if (atual != null) return atual.id;
+    final id = 'usuario-${_proximo++}';
+    _usuarios[email] = (id: id, senha: null, nome: nome);
+    _criadoEm[id] = DateTime(2026, 12, 1);
+    return id;
+  }
+
   var _proximo = 1;
 
   bool contaExiste(String id) => _usuarios.values.any((u) => u.id == id);
@@ -48,6 +67,25 @@ class NuvemFalsa implements ServicoNuvem {
 
   /// Sem internet, toda operação falha com [SemInternet].
   bool online = true;
+
+  final _volta = VoltaDoGoogle();
+  String? _emailDoGoogle;
+
+  /// Quantas vezes o app abriu a página do Google.
+  int paginasDoGoogle = 0;
+
+  /// A pessoa escolheu a conta na página do Google e voltou para o app.
+  void voltarDoGoogle({required String email, String nome = 'Ana Lima'}) {
+    _volta.reconhecer(Uri.parse('app://entrar?code=123'));
+    usuarioConectado = _servidor._entrarComGoogle(email, nome);
+    _emailDoGoogle = email;
+    _volta.deuCerto();
+  }
+
+  /// A pessoa tocou em cancelar na página do Google.
+  void desistirDoGoogle() => _volta
+    ..reconhecer(Uri.parse('app://entrar?error=access_denied'))
+    ..falhou(const RecusaNuvem('A entrada com o Google não foi concluída.'));
 
   @override
   bool get ativa => true;
@@ -154,7 +192,26 @@ class NuvemFalsa implements ServicoNuvem {
   }
 
   @override
+  Future<bool> googleLigado() async => online && _servidor.google;
+
+  @override
+  Future<void> abrirGoogle() async {
+    _exigirRede();
+    paginasDoGoogle++;
+  }
+
+  @override
+  Stream<void> get voltasDoGoogle => _volta.avisos;
+
+  @override
+  Future<UsuarioNuvem?> receberVoltaDoGoogle() async {
+    if (!await _volta.receber()) return null;
+    return (id: usuarioConectado!, email: _emailDoGoogle!);
+  }
+
+  @override
   Future<void> sair() async {
+    _volta.descartar();
     usuarioConectado = null;
   }
 
